@@ -1136,9 +1136,9 @@ const LK={t:0,fase:'arrivo',on:false,a:0,cif:[0,0,0],rot:[0,0,0],aperto:false,tA
   img:{chiuso:mkImg('img/emb/lucchetto_chiuso_r1.png'),aperto:mkImg('img/emb/lucchetto_aperto_r1.png')}};
 window.__LK=LK;
 const LK_SEGNI=[   // (5 dic, quarte correzioni) cifre scritte A MANO, visibili ma mimetizzate, di misure diverse, senza toccare niente
-  {d:4,n:1,x:57.6,y:40,k:1.5,tipo:'pennarello',col:'rgba(40,32,36,.4)'},   // grande e sbiadita, a pennarello sul pilastro di sinistra
-  {d:7,n:2,x:156,y:45.4,k:.75,tipo:'gesso',col:'rgba(244,238,222,.56)'},     // piccola, col gessetto sull'auto del poster giallo
-  {d:2,n:3,x:217.2,y:42,k:1,tipo:'pennarello',col:'rgba(56,42,50,.47)'}];   // media, a pennarello sul pilastro di destra
+  {d:4,n:1,x:57.6,y:51,k:1.05,tipo:'pennarello',col:'rgba(40,32,36,.42)'},   // media, in alto sul pilastro di sinistra, a pennarello sbiadito
+  {d:7,n:2,x:156,y:45.4,k:.62,tipo:'gesso',col:'rgba(244,238,222,.5)'},     // piccola, col gessetto sull'auto del poster giallo
+  {d:2,n:3,x:121,y:103.5,k:2.6,terra:true,tipo:'gesso',col:'rgba(214,206,196,.3)'}];   // grande, col gesso SUL PAVIMENTO (schiacciata dalla prospettiva), tra le macchie del cemento
 const LK_AUTO=[{n:'delorean',x:96,y:88,ru:1.94,flip:false,img:mkImg('img/emb/delorean_34_r1.png')},   // (5 dic) sul ponte mobile (a terra), il muso verso destra ben visibile
   {n:'kitt',x:182,y:93,ru:2.19,flip:true,led:[.773,.8915,.5164,.5559],img:mkImg('img/emb/kitt_34_r1.png')}];   // (5 dic) a terra nel rettangolo giallo, muso a sinistra col led libero; la coda passa dietro il pilastro di destra
 const LK_DAVANTI=[[61.6,75,16.8,17.6],[212,30,10.4,82]];   // pezzi dello sfondo DAVANTI alle auto: la cassettiera blu (coda della DeLorean) e il pilastro di destra (coda di KITT)
@@ -1147,7 +1147,7 @@ const LK_FONT={5:['111','100','111','001','111'],2:['111','001','111','100','111
 const LK_FIN=[.185,.552,.83,.758],LK_FINA=[.125,.603,.602,.79];   // finestra delle rotelle nelle immagini del lucchetto chiuso / aperto (frazioni x0,y0,x1,y1)
 const LK_TRATTI={4:[[[2.3,0],[.1,3.3],[3.1,3.25]],[[2.25,1.3],[2.35,5.1]]],7:[[[0,.35],[1.4,.15],[2.95,.05],[1.9,2.2],[1.2,5]],[[.9,2.6],[2.4,2.45]]],2:[[[.15,1.2],[.6,.25],[1.6,-.05],[2.6,.4],[2.7,1.4],[1.9,2.7],[.1,4.9],[1.5,4.75],[3.1,4.85]]]};   // cifre scritte a mano (tratti)
 function lkSegno(gg,g){if(!g.col)return;const k=g.k||.9,tr=LK_TRATTI[g.d];let q=g.d*13+7;const rnd=()=>((q=(q*9301+49297)%233280)/233280-.5);   // pennarello: tratto pieno e tondo; gesso: piu' passate sottili e granulose
-  gg.save();gg.translate(g.x-1.5*k,g.y-2.5*k);gg.scale(k,k);gg.transform(1,0,-.14,1,.5,0);gg.strokeStyle=g.col;gg.fillStyle=g.col;gg.lineCap='round';gg.lineJoin='round';
+  gg.save();if(g.terra){gg.translate(g.x-1.5*k,g.y-2.5*k*.34);gg.scale(k,k*.34);gg.transform(1,0,-.35,1,1.5,0)}else{gg.translate(g.x-1.5*k,g.y-2.5*k);gg.scale(k,k);gg.transform(1,0,-.14,1,.5,0)}gg.strokeStyle=g.col;gg.fillStyle=g.col;gg.lineCap='round';gg.lineJoin='round';
   const pass=g.tipo==='gesso'?3:1;for(let p=0;p<pass;p++){gg.lineWidth=g.tipo==='gesso'?.42:.62;gg.globalAlpha=g.tipo==='gesso'?.62:1;const ox=g.tipo==='gesso'?rnd()*.3:0,oy=g.tipo==='gesso'?rnd()*.3:0;
     for(const t of tr){gg.beginPath();t.forEach(([x,y],i)=>{const X=x+ox+rnd()*.12,Y=y+oy+rnd()*.12;i?gg.lineTo(X,Y):gg.moveTo(X,Y)});gg.stroke()}
     for(let i=0;i<g.n;i++){gg.beginPath();gg.arc(1.5-(g.n-1)*.6+i*1.2+rnd()*.15+ox,7+rnd()*.2+oy,.4,0,Math.PI*2);gg.fill()}}
@@ -1182,7 +1182,7 @@ registraScena({
   entra(s){LK.t=0;LK.fase='arrivo';LK.on=false;LK.cif=[0,0,0];LK.rot=[0,0,0];LK.aperto=false;LK.tA=-1;
     const p=s.giocatore,M=s.attori.marco,P=s.attori.piero,F={frontale:false};
     fadeTo(0,.9);s.occupato=true;document.getElementById('bHint').style.display='none';if(p){p.x=236;p.y=110;p.dir='W';p.state='idle'}
-    s.sequenza(async()=>{await pausa(.6);await p.vaiA(62,108,false,'W');p.dir='W';await pausa(.4);
+    s.sequenza(async()=>{await pausa(.6);await p.vaiA(74,108,false,'W');p.dir='W';await pausa(.4);
       await s.dici(M,'Ecco la nostra officina! Per la tua macchina ci servono gli attrezzi buoni.',F);
       await s.dici(P,'Sono nell\'armadietto rosso... chiuso col lucchetto. E la combinazione chi se la ricorda?',F);
       await s.dici(M,'L\'hai scritta tu, in giro per l\'officina! Una cifra per posto.',F);
