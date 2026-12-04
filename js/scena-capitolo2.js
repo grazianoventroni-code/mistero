@@ -1001,82 +1001,97 @@ registraScena({
 });
 
 /* ---------------- (4 dic) OFFICINA DEI FRATELLI GIOVANNINI: Leonardo presenta Marco e Piero, il furto dello spinterogeno, la ladra e' Khora ---------------- */
-const OF={t:0,fase:'arrivo',lite:true,ind:new Set(),k:{st:'dorme',t:0,x:170,y:11},pezzo:null,kimg:null};
+const OF={t:0,fase:'arrivo',lite:true,k:{st:'nascosta',t:0,x:78,y:12.6},pezzo:null,vaso:'giu',bastone:false,nposa:null,p:null,
+  img:{vsu:mkImg('img/emb/vaso_originale_r1.png'),vgiu:mkImg('img/emb/vaso_giu_r1.png'),bast:mkImg('img/emb/bastone_r1.png'),nb:[0,1,2,3].map(i=>mkImg('img/emb/nick_bastone'+i+'.png'))}};
 window.__OF=OF;
-const OF_IND={olio:'Gocce d\'olio fresche... qualcuno ha portato via un pezzo unto. Vanno verso il palazzo.',
-  portone:'Impronte piccole e tonde, sporche d\'olio. Non sono scarpe...',
-  vasi:'Un vaso spostato, la terra smossa. Lassù è passato qualcuno di molto agile.',
-  civico:'Sul campanello c\'è un ciuffo di pelo grigio scuro e bianco.'};
 for(const n of ['marco','piero'])for(let i=0;i<8;i++)cuImg('cu_'+n+'_t'+i);
+const OF_KSC=.22;   // Khora: un gatto vero e' lungo (coda compresa) circa il 40% dell'altezza di un uomo
 function ofMecc(s){const pl=s.giocatore;return pl?pl.altezza()*.93:38}
-function ofKhora(gg,fr,x,y,flip,sc){const c=A.CHARS['khora'];if(!c||!c.ready||!c.img.naturalWidth)return;const f=c.fr[fr];if(!f)return;sc=sc||.16;
+function ofKhora(gg,fr,x,y,flip){const c=A.CHARS['khora'];if(!c||!c.ready||!c.img.naturalWidth)return;const f=c.fr[fr];if(!f)return;const sc=OF_KSC;
   gg.save();gg.imageSmoothingEnabled=false;gg.translate(x,y);if(flip)gg.scale(-1,1);gg.drawImage(c.img,f.x,f.y,c.w,c.h,-c.w*sc/2,-c.h*sc,c.w*sc,c.h*sc);gg.restore()}
-function ofPezzo(gg,x,y,t){gg.save();gg.fillStyle='#2a2a30';gg.beginPath();gg.arc(x,y,1.3,0,Math.PI*2);gg.fill();gg.fillStyle='#c8ccd4';gg.fillRect(x-.4,y-1.6,.8,.8);   // lo spinterogeno: calotta scura e contatto lucido
-  gg.strokeStyle='#c43a2a';gg.lineWidth=.35;gg.beginPath();gg.moveTo(x+1,y-.3);gg.lineTo(x+2.4,y-1);gg.moveTo(x-1,y-.3);gg.lineTo(x-2.4,y-.9);gg.stroke();
-  if(Math.sin(t*6)>.6){gg.fillStyle='rgba(255,255,230,.9)';gg.fillRect(x+.2,y-2.2,.6,.6)}gg.restore()}
-async function ofKhoraFinale(s){const p=s.giocatore,F={frontale:false},K=OF.k;s.occupato=true;OF.fase='finale';
-  K.st='sveglia';K.t=0;await pausa(1.0);                                                     // si alza con lo spinterogeno in bocca
-  K.st='salta';K.t=0;await pausa(.9);A.sfx.plic();OF.pezzo={x:K.x,y:K.y};K.st='scappa';K.t=0;   // salta giu' e lo lascia cadere davanti a Nick
-  await pausa(1.6);K.st='via';
-  await p.vaiA(158,110,false,'W');try{p.pickUp&&p.pickUp()}catch(e){}await pausa(.6);OF.pezzo=null;A.sfx.plic();await pausa(.5);await p.vaiA(150,110,false,'W');p.dir='W';   // Nick raccoglie lo spinterogeno e torna dai fratelli
-  zoomCam(2.4,114,82,1.6);await pausa(1.4);const M=s.attori.marco,P=s.attori.piero;
+function ofPezzo(gg,x,y,t){gg.save();gg.fillStyle='#2a2a30';gg.beginPath();gg.arc(x,y,1.5,0,Math.PI*2);gg.fill();gg.fillStyle='#c8ccd4';gg.fillRect(x-.5,y-1.8,1,.9);   // lo spinterogeno: calotta scura e contatto lucido
+  gg.strokeStyle='#c43a2a';gg.lineWidth=.4;gg.beginPath();gg.moveTo(x+1.1,y-.3);gg.lineTo(x+2.7,y-1.1);gg.moveTo(x-1.1,y-.3);gg.lineTo(x-2.7,y-1);gg.stroke();
+  if(Math.sin(t*6)>.5){gg.fillStyle='rgba(255,255,230,.95)';gg.fillRect(x+.2,y-2.5,.7,.7)}gg.restore()}
+function ofZampa(gg,x,y,a,sc){sc=sc||1;gg.save();gg.translate(x,y);gg.rotate(a||0);gg.beginPath();gg.ellipse(0,0,.75*sc,.6*sc,0,0,Math.PI*2);gg.fill();   // impronta di gatto: cuscinetto + 4 dita
+  for(const [dx,dy] of [[-.9,-1],[-.3,-1.45],[.3,-1.45],[.9,-1]]){gg.beginPath();gg.arc(dx*sc,dy*sc,.3*sc,0,Math.PI*2);gg.fill()}gg.restore()}
+const OF_ZAMPE=(()=>{const z=[];   // dal portone dell'officina, lungo il marciapiede, fino al muro del 42 e su per il pilastro fino al balcone
+  for(let i=0;i<12;i++)z.push([146-i*9,107.6-(i%2)*1.6,-Math.PI/2,1]);
+  for(let i=0;i<9;i++)z.push([43.5+(i%2)*2.4,98-i*9.6,0,.9]);return z})();
+async function ofVaso(s,p){const F={frontale:false};
+  if(!OF.bastone){await s.dici(p,'Lassù c\'è un vaso rovesciato. È troppo in alto, non ci arrivo.',F);return}
+  if(OF.fase!=='indagine')return;OF.fase='vaso';p.dir='N';
+  OF.nposa=1;await pausa(.8);OF.nposa=2;await pausa(.5);OF.vaso='su';try{A.sfx.thud()}catch(e){}await pausa(.7);OF.nposa=3;await pausa(.6);OF.nposa=null;   // Nick alza il bastone e raddrizza il vaso
+  OF.k.st='dorme';await pausa(.8);
+  await s.dici(p,'Ecco chi si nascondeva dietro il vaso!',F);
+  const K=OF.k;K.st='sveglia';K.t=0;await pausa(1.6);                                        // Khora si sveglia: ha in bocca lo spinterogeno
+  K.st='salta';K.t=0;await pausa(1.5);A.sfx.plic();OF.pezzo={x:K.x+3,y:108.5};K.st='scappa';K.t=0;   // salta giu' e lo lascia cadere
+  await pausa(3.2);K.st='via';
+  await p.vaiA(OF.pezzo.x+4,110,false,'W');try{p.pickUp&&p.pickUp()}catch(e){}await pausa(.6);OF.pezzo=null;A.sfx.plic();await pausa(.5);   // Nick raccoglie lo spinterogeno
+  await p.vaiA(150,110,false,'W');p.dir='W';
+  zoomCam(2.4,128,82,1.6);await pausa(1.4);const M=s.attori.marco,P=s.attori.piero;OF.fase='finale';
   await s.dici(M,'Khora! Di nuovo tu!',F);
   await s.dici(P,'Quella gatta ruba tutto quello che luccica!',F);
   await s.dici(p,'Caso risolto. Ora, la mia macchina?',F);
   await s.dici(M,'Entra pure, ti sei guadagnato l\'officina!',F);
-  await pausa(.6);A.setHint('CONTINUA…',true)}                                                // dentro l'officina: il lucchetto e la parete degli attrezzi (da fare)
-async function ofIndizio(s,p,k){if(OF.fase!=='indagine')return;const F={frontale:false};
-  await s.dici(p,OF_IND[k],F);OF.ind.add(k);
-  if(OF.ind.size>=4){await pausa(.4);await s.dici(p,'Ho capito chi è il ladro!',F);OF.fase='accusa'}}
+  await pausa(.6);A.setHint('CONTINUA…',true)}                                                 // dentro l'officina: il lucchetto e la parete degli attrezzi (da fare)
 registraScena({
-  id:'c2-officina',sfondo:'img/scene/officina-3.png',
+  id:'c2-officina',sfondo:'img/scene/officina-3-senza-vaso.png',
   giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:252,y:110,dir:'W'},
-  attori:[{nome:'leonardo',etichetta:'LEONARDO',x:266,y:112,dir:'W',vel:30},{nome:'marco',etichetta:'MARCO',x:78,y:108,dir:'E',visibile:false},{nome:'piero',etichetta:'PIERO',x:97,y:108,dir:'E',visibile:false}],
+  attori:[{nome:'leonardo',etichetta:'LEONARDO',x:266,y:112,dir:'W',vel:24,k:.88},{nome:'marco',etichetta:'MARCO',x:100,y:108,dir:'E',visibile:false},{nome:'piero',etichetta:'PIERO',x:119,y:108,dir:'E',visibile:false}],
   area:[[0,101],[240,101],[240,119],[0,119]],ostacoli:[],rif:[108,1.23],audioPassi:false,ambiente:{stanza:0,vento:.15,pioggia:0,fuoco:0},suggerimento:'',senzaEtichette:true,
   punti:[
-    {nome:'',rect:[108,101,62,10],cammina:{x:142,y:111,dir:'W'},visibile:()=>OF.fase==='indagine',usa:async(s,p)=>ofIndizio(s,p,'olio')},
-    {nome:'',rect:[144,30,14,72],cammina:{x:150,y:109,dir:'N'},visibile:()=>OF.fase==='indagine',usa:async(s,p)=>ofIndizio(s,p,'portone')},
-    {nome:'',rect:[58,0,103,12],cammina:{x:118,y:110,dir:'N'},visibile:()=>OF.fase==='indagine',usa:async(s,p)=>ofIndizio(s,p,'vasi')},
-    {nome:'',rect:[26,49,12,10],cammina:{x:34,y:110,dir:'N'},visibile:()=>OF.fase==='indagine',usa:async(s,p)=>ofIndizio(s,p,'civico')},
-    {nome:'',rect:[71,66,14,42],get cammina(){const p=OF.p;return p?{x:p.x,y:p.y,dir:p.dir}:{x:150,y:110,dir:'W'}},visibile:()=>OF.fase==='accusa',usa:async(s,p)=>{A.sfx.no()}},                        // Marco: sbagliato (solo il suono)
-    {nome:'',rect:[90,66,14,42],get cammina(){const p=OF.p;return p?{x:p.x,y:p.y,dir:p.dir}:{x:150,y:110,dir:'W'}},visibile:()=>OF.fase==='accusa',usa:async(s,p)=>{A.sfx.no()}},                        // Piero: sbagliato
-    {nome:'',rect:[161,2,17,10],get cammina(){const p=OF.p;return p?{x:p.x,y:p.y,dir:p.dir}:{x:150,y:110,dir:'W'}},visibile:()=>OF.fase==='accusa',usa:async(s,p)=>{ofKhoraFinale(s)}}],               // Khora: e' lei!
-  entra(s){try{A.loadChar('khora')}catch(e){}OF.t=0;OF.fase='arrivo';OF.lite=true;OF.ltFine=false;OF.ind=new Set();OF.k={st:'dorme',t:0,x:170,y:11};OF.pezzo=null;OF.p=s.giocatore;const p=s.giocatore,L=s.attori.leonardo,F={frontale:false};
+    {nome:'',rect:[34,101,118,9],cammina:{x:112,y:111,dir:'W'},visibile:()=>OF.fase==='indagine',usa:async(s,p)=>s.dici(p,'Impronte di gatto, sporche d\'olio! Vanno verso il palazzo accanto.',{frontale:false})},
+    {nome:'',rect:[24,14,28,88],cammina:{x:44,y:110,dir:'N'},visibile:()=>OF.fase==='indagine',usa:async(s,p)=>s.dici(p,'Le impronte salgono sul muro... e qui, vicino al numero 42, c\'è un ciuffo di pelo grigio e bianco.',{frontale:false})},
+    {nome:'',rect:[56,0,30,14],cammina:{x:68,y:110,dir:'N'},visibile:()=>OF.fase==='indagine',usa:async(s,p)=>ofVaso(s,p)},
+    {nome:'',rect:[157,46,14,60],cammina:{x:160,y:110,dir:'E'},visibile:()=>OF.fase==='indagine'&&!OF.bastone,usa:async(s,p)=>{OF.bastone=true;OF.nposa=0;await s.dici(p,'Un lungo bastone di ferro. Mi sarà utile!',{frontale:false});await pausa(.3);OF.nposa=null}}],
+  entra(s){try{A.loadChar('khora')}catch(e){}OF.t=0;OF.fase='arrivo';OF.lite=true;OF.ltFine=false;OF.k={st:'nascosta',t:0,x:71,y:12.6};OF.pezzo=null;OF.vaso='giu';OF.bastone=false;OF.nposa=null;OF.p=s.giocatore;
+    const p=s.giocatore,L=s.attori.leonardo,F={frontale:false};
     fadeTo(0,.9);s.occupato=true;document.getElementById('bHint').style.display='none';if(p){p.x=252;p.y=110;p.dir='W';p.state='idle'}
     s.sequenza(async()=>{await pausa(.8);
-      await Promise.all([p.vaiA(150,110,false,'W'),vaiLibero(L,172,112)]);L.dir='W';p.dir='W';await pausa(.5);OF.lite=false;
+      await Promise.all([p.vaiA(150,110,false,'W'),vaiLibero(L,174,112)]);L.dir='W';p.dir='W';await pausa(.5);OF.lite=false;
       await s.dici(L,'Ecco, loro sono miei amici, ti potranno aiutare con la tua macchina. Ora devo andare! Ciao!',F);
       L.dir='E';await vaiLibero(L,266,112);L.visibile=false;await pausa(.4);p.dir='W';
-      zoomCam(2.4,114,82,1.6);await pausa(1.4);const M=s.attori.marco,P=s.attori.piero;   // zoom: Nick e i due fratelli
+      zoomCam(2.4,128,82,1.6);await pausa(1.4);const M=s.attori.marco,P=s.attori.piero;   // zoom: Nick e i due fratelli
       await s.dici(p,'Buongiorno! Mi manda Leonardo. Mi si è fusa la macchina, potete darci un\'occhiata?',F);
       await s.dici(M,'Volentieri, ma oggi non si lavora: qualcuno ci ha rubato lo spinterogeno nuovo!',F);
       await s.dici(P,'Rubato? L\'hai perso te, come sempre!',F);
       await s.dici(M,'Io? Eri tu l\'ultimo a toccarlo!',F);
       await s.dici(p,'Calma, calma. I misteri sono il mio mestiere. Lasciate fare a me.',F);
       await s.dici(P,'Se ce lo ritrovi, la macchina te l\'aggiustiamo gratis!',F);
-      zoomCam(1,120,60,1.6);await pausa(1.0);OF.fase='indagine';s.occupato=false})},                           // ora si indaga: si toccano gli indizi
+      zoomCam(1,120,60,1.6);await pausa(1.0);OF.fase='indagine';s.occupato=false})},                           // ora si indaga
   aggiorna(s,dt){OF.t+=dt;OF.k.t+=dt;const M=s.attori.marco,P=s.attori.piero;if(M)M.visibile=false;if(P)P.visibile=false;
     if(OF.lite&&M&&P){const f=Math.floor(OF.t/1.3)%2;M.talking=f===0;P.talking=f===1}   // all'arrivo i fratelli stanno gia' litigando (gesti, senza parole)
     if(!OF.lite&&OF.ltFine!==true&&M&&P){OF.ltFine=true;M.talking=false;P.talking=false}
-    const K=OF.k;if(K.st==='salta'){const u=Math.min(1,K.t/.9);K.x=170+(156-170)*u;K.y=11+(108-11)*u*u-Math.sin(u*Math.PI)*8}
-    else if(K.st==='scappa'){K.x=156-K.t*120;K.y=108}
+    const K=OF.k;if(K.st==='salta'){const u=Math.min(1,K.t/1.4),e=u<.5?2*u*u:1-2*(1-u)*(1-u);K.x=78+(90-78)*u;K.y=12.6+(108-12.6)*e-Math.sin(u*Math.PI)*6}   // salto lento, si vede bene
+    else if(K.st==='scappa'){K.x=93-K.t*34;K.y=108}
     // zoom: Nick e i fratelli originali in alta risoluzione, animati mentre parlano
-    window.CUP=[];const pl=s.giocatore;if(window.__ZC&&window.__ZC.k>1.02&&pl&&M&&P){pl.visibile=false;const hm=ofMecc(s);
-      window.CUP.push(cuQ('cu_marco_t'+parlaF(M,OF.t,.2),M.x,M.y,hm),cuQ('cu_piero_t'+parlaF(P,OF.t,.6),P.x,P.y,hm),cuQ('cu_nick_t'+parlaF(pl,OF.t,.9),pl.x,pl.y,pl.altezza()*.97))}
-    else if(pl)pl.visibile=true},
-  sotto(gg,s){const t=OF.t;gg.save();
-    gg.fillStyle='rgba(22,16,10,.78)';for(const [x,y,r] of [[166,108,1.3],[158,107,1.1],[149,108,1.2],[139,107.5,1],[129,108,1.1],[118,107,.9]]){gg.beginPath();gg.ellipse(x,y,r,r*.42,0,0,Math.PI*2);gg.fill()}   // gocce d'olio
-    gg.fillStyle='rgba(20,18,30,.55)';for(const [x,y] of [[151,96],[153,90],[150.5,84],[152.5,78]]){gg.beginPath();gg.arc(x,y,.7,0,Math.PI*2);gg.fill();for(const [a,b] of [[-.8,-1],[0,-1.3],[.8,-1]]){gg.beginPath();gg.arc(x+a,y+b,.3,0,Math.PI*2);gg.fill()}}   // impronte sul portone
+    window.CUP=[];const pl=s.giocatore;const z=window.__ZC&&window.__ZC.k>1.02;
+    if(pl)pl.visibile=!(z||OF.nposa!==null);
+    if(z&&pl&&M&&P){const hm=ofMecc(s);window.CUP.push(cuQ('cu_marco_t'+parlaF(M,OF.t,.2),M.x,M.y,hm),cuQ('cu_piero_t'+parlaF(P,OF.t,.6),P.x,P.y,hm),cuQ('cu_nick_t'+parlaF(pl,OF.t,.9),pl.x,pl.y,pl.altezza()*.97))}},
+  sotto(gg,s){const t=OF.t,I=OF.img;gg.save();
+    gg.fillStyle='rgba(24,17,10,.8)';for(const [x,y,a,sc] of OF_ZAMPE)ofZampa(gg,x,y,a,sc);   // impronte di gatto sporche d'olio
+    // ciuffo di pelo sulla targhetta del 42
+    for(const [dx,dy,r,c] of [[0,0,1.7,'#9a9aa0'],[1.5,.5,1.3,'#e8e8ea'],[-1.3,.7,1.2,'#6e6e76'],[.5,1.6,1.1,'#f0f0f2']]){gg.fillStyle=c;gg.beginPath();gg.arc(37.5+dx,52.5+dy,r,0,Math.PI*2);gg.fill()}
+    gg.strokeStyle='#d8d8dc';gg.lineWidth=.3;for(const [a,b] of [[2.6,-.8],[3,1.2],[-2.6,-.4],[1,3]]){gg.beginPath();gg.moveTo(37.5,52.8);gg.lineTo(37.5+a,52.8+b);gg.stroke()}
     gg.restore();
-    // i due meccanici (se non c'e' lo zoom) e Khora sul balcone
+    // Khora dietro il vaso, poi il vaso (rovesciato o rimesso in piedi)
+    const K=OF.k,kh=()=>{if(K.st==='nascosta'||K.st==='dorme')ofKhora(gg,'sleep_curled',K.x,K.y,false);else if(K.st==='sveglia'){ofKhora(gg,K.t<.8?'stretch':'loaf',K.x,K.y,false);ofPezzo(gg,K.x+3.6,K.y-3.4,t)}};
+    if(OF.vaso==='giu')kh();   // nascosta DIETRO il vaso rovesciato; col vaso in piedi si vede accanto
+    if(OF.vaso==='giu'&&I.vgiu.complete&&I.vgiu.naturalWidth){const w=22,h=w*I.vgiu.naturalHeight/I.vgiu.naturalWidth;gg.save();gg.imageSmoothingEnabled=true;gg.drawImage(I.vgiu,59,12.8-h,w,h);gg.restore()}
+    else if(OF.vaso==='su'&&I.vsu.complete)gg.drawImage(I.vsu,58,0,19,13.5);
+    if(OF.vaso==='su')kh();
+    // il bastone appoggiato al pilastro accanto al portone
+    if(!OF.bastone&&I.bast.complete&&I.bast.naturalWidth){const h=58,w=h*I.bast.naturalWidth/I.bast.naturalHeight;gg.save();gg.imageSmoothingEnabled=true;gg.drawImage(I.bast,164-w/2,105-h,w,h);gg.restore()}
+    // i due meccanici (se non c'e' lo zoom)
     const M=s.attori.marco,P=s.attori.piero;if(!(window.__ZC&&window.__ZC.k>1.02)&&M&&P){const hm=ofMecc(s);
       for(const [a,n,sd] of [[M,'marco',.2],[P,'piero',.6]]){const key='cu_'+n+'_t'+parlaF(a,t,sd),im=cuImg(key);if(!(im.complete&&im.naturalWidth))continue;const w=hm*im.naturalWidth/im.naturalHeight,ax=CUAX[key]===undefined?.5:CUAX[key];
         gg.save();gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.globalAlpha=.3;gg.fillStyle='#000';gg.beginPath();gg.ellipse(a.x,a.y,5,1,0,0,Math.PI*2);gg.fill();gg.globalAlpha=1;gg.drawImage(im,a.x-w*ax,a.y-hm,w,hm);gg.restore()}}
-    const K=OF.k;if(K.st==='dorme')ofKhora(gg,'sleep_curled',K.x,K.y,false);else if(K.st==='sveglia'){ofKhora(gg,K.t<.5?'stretch':'loaf',K.x,K.y,true);ofPezzo(gg,K.x-3.2,K.y-3,t)}
     if(OF.pezzo)ofPezzo(gg,OF.pezzo.x,OF.pezzo.y-.6,t)},
-  sopra(gg,s){const K=OF.k,t=OF.t;
-    if(K.st==='salta'){ofKhora(gg,'jump',K.x,K.y,true);ofPezzo(gg,K.x-4.5,K.y-3.5,t)}
-    else if(K.st==='scappa'){const fr=['walk1','walk2','walk3','walk4','walk5','walk6'][Math.floor(K.t*14)%6];ofKhora(gg,fr,K.x,K.y,true)}}
+  sopra(gg,s){const K=OF.k,t=OF.t,pl=s.giocatore;
+    if(OF.nposa!==null&&pl){const n='nick_bastone'+OF.nposa,im=OF.img.nb[OF.nposa];if(im&&im.complete&&im.naturalWidth){const h=pl.altezza()*.97*(CUAX[n+'_h']||1),w=h*im.naturalWidth/im.naturalHeight,ax=CUAX[n]===undefined?.5:CUAX[n];
+      gg.save();gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(im,pl.x-w*ax,pl.y-h,w,h);gg.restore()}}   // Nick col bastone
+    if(K.st==='salta'){ofKhora(gg,K.t<1.1?'jump':'pounce_crouch',K.x,K.y,false);ofPezzo(gg,K.x+4.5,K.y-3.6,t)}
+    else if(K.st==='scappa'){const fr=['walk1','walk2','walk3','walk4','walk5','walk6'][Math.floor(K.t*9)%6];ofKhora(gg,fr,K.x,K.y,true)}}
 });
 
 /* ---------------- (20 nov) PANNELLO: coperchio al buio (torcia dell'attrezzo) + enigma dei fili al buio ----------------

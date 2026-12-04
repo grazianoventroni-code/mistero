@@ -1,7 +1,7 @@
 // Service worker: il gioco funziona offline.
 // - i file del gioco (immagini, audio, icone) sono salvati alla prima apertura (sempre scaricati freschi: cache reload) e serviti dalla memoria del telefono;
 // - la pagina, gli script (.js), gli indici (.json) e questo file si chiedono prima alla rete (cosi' gli aggiornamenti arrivano subito) e, senza rete, si usa la copia salvata.
-const VERSION = "4 dic 13:00";
+const VERSION = "4 dic 18:00";
 const CACHE = "mistero-" + VERSION;
 const FILES = [
   "./",
@@ -620,6 +620,7 @@ const FILES = [
   "img/emb/auto_aiuola_porta_r1.png",
   "img/emb/auto_aiuola_r1.png",
   "img/emb/auto_park_r1.png",
+  "img/emb/bastone_r1.png",
   "img/emb/bb_alto_mangia_r1.png",
   "img/emb/bb_basso_mangia_r1.png",
   "img/emb/bg_bagno.png",
@@ -742,6 +743,10 @@ const FILES = [
   "img/emb/mj_danza_r1.png",
   "img/emb/nick_aiuola_r1.png",
   "img/emb/nick_attrezzo_r1.png",
+  "img/emb/nick_bastone0.png",
+  "img/emb/nick_bastone1.png",
+  "img/emb/nick_bastone2.png",
+  "img/emb/nick_bastone3.png",
   "img/emb/nick_dan_bavero_r2.png",
   "img/emb/nick_fusibile_r1.png",
   "img/emb/nick_john_bavero_r2.png",
@@ -782,6 +787,9 @@ const FILES = [
   "img/emb/spr_matchburn.png",
   "img/emb/spr_palla_carta.png",
   "img/emb/spr_symbol_r2.png",
+  "img/emb/vaso_giu_r1.png",
+  "img/emb/vaso_originale_r1.png",
+  "img/emb/vaso_su_r1.png",
   "img/emb/viale_cartello_sprite.png",
   "img/emb/viale_palo_r1.png",
   "img/scene/biblioteca-cupola.png",
@@ -821,6 +829,7 @@ const FILES = [
   "img/scene/ingresso-firenze-viale.png",
   "img/scene/meccanismo-orologio.png",
   "img/scene/officina-1.png",
+  "img/scene/officina-3-senza-vaso.png",
   "img/scene/officina-3.png",
   "img/scene/officina-4.png",
   "img/scene/pannello-aperto.png",
