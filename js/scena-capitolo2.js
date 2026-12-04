@@ -1376,7 +1376,10 @@ registraScena({
   area:[[0,101],[240,101],[240,119],[0,119]],ostacoli:[[[66,100],[148,100],[148,105],[66,105]]],rif:[110,1.2],audioPassi:false,ambiente:{stanza:0,vento:.2,pioggia:0,fuoco:0},suggerimento:'',senzaEtichette:true,
   entra(s){const p=s.giocatore;fadeTo(0,1.2);s.occupato=true;document.getElementById('bHint').style.display='none';A.musicStart&&A.musicStart('mystery',2);
     if(p){p.x=250;p.y=113;p.dir='W';p.state='idle'}
-    s.sequenza(async()=>{await pausa(.6);await p.vaiA(186,112,false,'W');p.dir='W';await pausa(1.6);p.dir='S';await pausa(1.2);A.setHint('CONTINUA…',true)})}
+    s.sequenza(async()=>{await pausa(.6);await p.vaiA(186,112,false,'W');p.dir='W';
+      A.musicStop&&A.musicStop(.6);await pausa(.4);   // (6 dic 08:20) SOLO PROVA chiesta da Graziano: appena Nick arriva si sente la clip di «Che fine ha fatto Carmen Sandiego» (1:15-1:22); quando e come usarla davvero lo dira' lui
+      try{A.motore.suonaClip('audio/musica/carmen_medaglie_r1.mp3',1)}catch(e){}
+      await pausa(1.6);p.dir='S';await pausa(5.6);A.musicStart&&A.musicStart('mystery',2);await pausa(.6);A.setHint('CONTINUA…',true)})}
 });
 
 /* ---------------- (20 nov) PANNELLO: coperchio al buio (torcia dell'attrezzo) + enigma dei fili al buio ----------------
