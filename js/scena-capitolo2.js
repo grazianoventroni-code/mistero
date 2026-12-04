@@ -1139,8 +1139,8 @@ const LK_SEGNI=[   // (5 dic, quarte correzioni) cifre scritte A MANO, visibili 
   {d:4,n:1,x:57.6,y:40,k:1.5,tipo:'pennarello',col:'rgba(40,32,36,.58)'},   // grande e sbiadita, a pennarello sul pilastro di sinistra
   {d:7,n:2,x:156,y:45.4,k:.75,tipo:'gesso',col:'rgba(244,238,222,.8)'},     // piccola, col gessetto sull'auto del poster giallo
   {d:2,n:3,x:217.2,y:42,k:1,tipo:'pennarello',col:'rgba(56,42,50,.68)'}];   // media, a pennarello sul pilastro di destra
-const LK_AUTO=[{n:'delorean',x:39,y:86,wm:4.6,flip:false,img:mkImg('img/emb/delorean_34_r1.png')},   // (5 dic) a terra a sinistra: in parte dietro il pilastro, il bidone e la cassettiera (che stanno piu' avanti)
-  {n:'kitt',x:140,y:82,wm:5.2,flip:true,led:[.773,.8915,.5164,.5559],img:mkImg('img/emb/kitt_34_r1.png')}];   // piu' in fondo, quindi grande quanto la DeLorean; muso a sinistra, dietro la colonna destra del ponte
+const LK_AUTO=[{n:'delorean',x:39,y:86,ru:1.94,flip:false,img:mkImg('img/emb/delorean_34_r1.png')},   // (5 dic) a terra a sinistra: in parte dietro il pilastro, il bidone e la cassettiera (che stanno piu' avanti)
+  {n:'kitt',x:140,y:82,ru:2.26,flip:true,led:[.773,.8915,.5164,.5559],img:mkImg('img/emb/kitt_34_r1.png')}];   // piu' in fondo, quindi grande quanto la DeLorean; muso a sinistra, dietro la colonna destra del ponte
 const LK_DAVANTI=[[53.6,0,8,94.6],[36.5,79.5,13.6,16],[61.6,75,16.8,17.6],[119.6,52,4.8,33]];   // pezzi dello sfondo DAVANTI alle auto: pilastro sinistro, bidone dell'olio, cassettiera blu, colonna destra del ponte
 const LK_BG=mkImg('img/scene/officina-4.png');
 const LK_FONT={5:['111','100','111','001','111'],2:['111','001','111','100','111'],4:['101','101','111','001','001'],7:['111','001','010','010','010']};
@@ -1193,7 +1193,7 @@ registraScena({
     const M=s.attori.marco,P=s.attori.piero;if(M)M.visibile=false;if(P)P.visibile=false;
     if(LK.on&&LK.aperto&&LK.fase==='indaga'){LK.fase='apre';s.sequenza(()=>lkFinale(s))}},
   sotto(gg,s){const t=LK.t;gg.save();
-    for(const c of LK_AUTO){const im=c.img;if(!(im.complete&&im.naturalWidth))continue;const w=c.wm*s.scala(c.y)*PROSP.PXM,h=w*im.naturalHeight/im.naturalWidth,x0=c.x-w/2,y0=c.y-h,ly0=y0-(c.su||0);   // ingombro vero alla sua profondita'
+    for(const c of LK_AUTO){const im=c.img;if(!(im.complete&&im.naturalWidth))continue;const w=c.ru*ofNickH(s,c.y),h=w*im.naturalHeight/im.naturalWidth,x0=c.x-w/2,y0=c.y-h,ly0=y0-(c.su||0);   // (5 dic) stessa proporzione della 164 approvata (larga 2,1 volte l'altezza dell'uomo alla stessa profondita'): DeLorean 4,2 m -> 1,94, KITT 4,9 m -> 2,26
       gg.save();gg.globalAlpha=.35;gg.fillStyle='#000';gg.beginPath();gg.ellipse(c.x,c.y-1,w*.5,w*.06,0,0,Math.PI*2);gg.fill();gg.globalAlpha=1;
       if(c.su){gg.fillStyle='#1a1d26';gg.fillRect(c.x-w*.36,c.y-c.su-1,w*.72,1.2);gg.fillStyle='#2c3f8a';gg.fillRect(c.x-w*.33,c.y-c.su+.2,2,1);gg.fillRect(c.x+w*.33-2,c.y-c.su+.2,2,1)}   // bracci del ponte sotto la DeLorean
       if(c.flip){gg.translate(c.x*2,0);gg.scale(-1,1)}gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(im,x0,y0-(c.su||0),w,h);
