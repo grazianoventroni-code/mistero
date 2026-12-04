@@ -1137,7 +1137,7 @@ const LK={t:0,fase:'arrivo',on:false,a:0,cif:[0,0,0],rot:[0,0,0],aperto:false,tA
 window.__LK=LK;
 const LK_SEGNI=[   // (5 dic, quarte correzioni) cifre scritte A MANO, visibili ma mimetizzate, di misure diverse, senza toccare niente
   {d:4,n:1,x:57.6,y:51,k:1.05,tipo:'pennarello',col:'rgba(40,32,36,.42)'},   // media, in alto sul pilastro di sinistra, a pennarello sbiadito
-  {d:7,n:2,x:156,y:45.4,k:.62,tipo:'gesso',col:'rgba(244,238,222,.5)'},     // piccola, col gessetto sull'auto del poster giallo
+  {d:7,n:2,x:216.6,y:86,k:.7,tipo:'pennarello',col:'rgba(52,40,46,.5)'},     // piccola, in basso sul pilastro di destra (accanto alla coda di KITT)
   {d:2,n:3,x:121,y:103.5,k:2.6,terra:true,tipo:'gesso',col:'rgba(214,206,196,.3)'}];   // grande, col gesso SUL PAVIMENTO (schiacciata dalla prospettiva), tra le macchie del cemento
 const LK_AUTO=[{n:'delorean',x:96,y:88,ru:1.94,flip:false,img:mkImg('img/emb/delorean_34_r1.png')},   // (5 dic) sul ponte mobile (a terra), il muso verso destra ben visibile
   {n:'kitt',x:182,y:93,ru:2.19,flip:true,led:[.773,.8915,.5164,.5559],img:mkImg('img/emb/kitt_34_r1.png')}];   // (5 dic) a terra nel rettangolo giallo, muso a sinistra col led libero; la coda passa dietro il pilastro di destra
