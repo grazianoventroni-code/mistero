@@ -1061,27 +1061,34 @@ async function ofVaso(s,p){const F={frontale:false};
    Invece dal portone esce Marco alla guida della Panda rossa (vista di fronte, `_strumenti/panda_marco.py`), accosta, scende: «Ecco a te!».
    Nick chiede del ristorante da Settimo, Marco spiega la strada (piazza delle Medaglie d'Oro); parte la musica del mistero ('mystery',
    la stessa del capitolo 1), Nick va verso la piazza -> c2-medaglie. Prova diretta: ?c2-officina&panda */
-const OF_PANDA={marco:mkImg('img/emb/panda_fronte_marco_r1.png'),vuota:mkImg('img/emb/panda_fronte_vuota_r1.png'),kitt:mkImg('img/emb/kitt_34_r1.png'),delo:mkImg('img/emb/delorean_34_r1.png')};
-function ofPandaDisegna(gg,s){const a=OF.pa;if(!a)return;const im=OF_PANDA[a.im];if(!(im.complete&&im.naturalWidth))return;const w=ofNickH(s,a.y)*.86,h=w*im.naturalHeight/im.naturalWidth;
-  gg.save();gg.globalAlpha=.35;gg.fillStyle='#000';gg.beginPath();gg.ellipse(a.x,a.y-.4,w*.55,w*.09,0,0,Math.PI*2);gg.fill();gg.globalAlpha=1;
-  gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(im,a.x-w/2,a.y-h+(a.sb||0),w,h);gg.restore()}
+const OF_PANDA={marco:mkImg('img/emb/panda_fronte_marco_r1.png'),vuota:mkImg('img/emb/panda_fronte_vuota_r1.png'),m34:mkImg('img/emb/panda_34_marco_r1.png'),v34:mkImg('img/emb/panda_34_vuota_r1.png'),ombre:{},kitt:mkImg('img/emb/kitt_34_r1.png'),delo:mkImg('img/emb/delorean_34_r1.png')};
+function ofPandaDisegna(gg,s){const a=OF.pa;if(!a)return;const im=OF_PANDA[a.im];if(!(im.complete&&im.naturalWidth))return;
+  const tq=a.im.endsWith('34'),w=ofNickH(s,a.y)*(tq?1.33:1.0),h=w*im.naturalHeight/im.naturalWidth,x0=a.x-w/2,y0=a.y-h+(a.sb||0);   // (6 dic) come la 164: il tetto arriva a circa il 91% dell'uomo alla stessa profondita' (la Panda e' alta e squadrata: di 3/4 larga 1,33 uomini, di fronte 1,0)
+  gg.save();gg.globalAlpha=.35*(1-(a.buio||0));gg.fillStyle='#000';gg.beginPath();gg.ellipse(a.x,a.y-.4,w*.52,w*(tq?.13:.09),0,0,Math.PI*2);gg.fill();gg.globalAlpha=1;
+  gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(im,x0,y0,w,h);
+  if(a.buio>0){let o=OF_PANDA.ombre[a.im];if(!o){o=document.createElement('canvas');o.width=im.naturalWidth;o.height=im.naturalHeight;const c=o.getContext('2d');c.drawImage(im,0,0);c.globalCompositeOperation='source-in';c.fillStyle='#07080c';c.fillRect(0,0,o.width,o.height);OF_PANDA.ombre[a.im]=o}
+    gg.globalAlpha=a.buio*.92;gg.drawImage(o,x0,y0,w,h);gg.globalAlpha=1;
+    if(!tq){gg.globalCompositeOperation='lighter';for(const fx of [.19,.81]){const gx=x0+fx*w,gy=y0+.55*h,r=w*.16;const gr=gg.createRadialGradient(gx,gy,0,gx,gy,r);gr.addColorStop(0,'rgba(255,240,190,'+(.9*a.buio+.25)+')');gr.addColorStop(1,'rgba(255,220,150,0)');gg.fillStyle=gr;gg.fillRect(gx-r,gy-r,r*2,r*2)}}}   // i fari accesi nel buio in fondo all'officina
+  gg.restore()}
 function ofSogno(gg,s){if(OF.sogno<0)return;const pl=s.giocatore;if(!pl)return;const u=OF.t-OF.sogno,a=Math.min(1,u/.4)*Math.max(0,Math.min(1,(OF.sognoFine-OF.t)/.4));if(a<=0)return;   // la nuvoletta: KITT o la DeLorean?
   const hx=pl.x,hy=pl.y-ofNickH(s,pl.y),cx=hx-22,cy=hy-17;gg.save();gg.globalAlpha=a;gg.fillStyle='#f4efe2';gg.strokeStyle='#2a2420';gg.lineWidth=.6;
   for(const [x,y,r] of [[hx-4,hy-2,1.2],[hx-8,hy-5,1.8]]){gg.beginPath();gg.arc(x,y,r,0,Math.PI*2);gg.fill();gg.stroke()}
   gg.beginPath();for(const [x,y,r] of [[cx-12,cy,7],[cx-5,cy-5,8],[cx+5,cy-5,8],[cx+12,cy,7],[cx+4,cy+5,7],[cx-5,cy+5,7]])gg.moveTo(x+r,y),gg.arc(x,y,r,0,Math.PI*2);gg.stroke();gg.fill();
-  const im=Math.floor(u/1.3)%2?OF_PANDA.kitt:OF_PANDA.delo;if(im.complete&&im.naturalWidth){const w=27,h=w*im.naturalHeight/im.naturalWidth;gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(im,cx-w/2,cy-h/2+1,w,h)}
+  const im=u<1.75?OF_PANDA.delo:OF_PANDA.kitt;if(im.complete&&im.naturalWidth){const w=27,h=w*im.naturalHeight/im.naturalWidth;gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(im,cx-w/2,cy-h/2+1,w,h)}
   stella(gg,cx+12,cy-6,Math.max(0,Math.sin(OF.t*5))**4);gg.restore()}
 function ofTween(o,k,v,dur){const v0=o[k],t0=performance.now();return new Promise(r=>{const iv=setInterval(()=>{const u=Math.min(1,(performance.now()-t0)/1000/dur);o[k]=v0+(v-v0)*(u<.5?2*u*u:1-2*(1-u)*(1-u));if(u>=1){clearInterval(iv);r()}},16)})}
 function ofPanda(s){const p=s.giocatore,M=s.attori.marco,L=s.attori.leonardo,F={frontale:false},clip=n=>{try{A.motore.suonaClip('audio/effetti/'+n+'.mp3',.9)}catch(e){}};
   OF.fase='panda';OF.vaso='su';OF.bastone='posato';OF.ciuffo=false;OF.k.st='via';OF.lite=false;OF.ltFine=false;OF.pa=null;OF.pm=null;OF.sogno=-1;OF.sognoFine=0;if(L)L.visibile=false;
   fadeTo(0,.9);s.occupato=true;document.getElementById('bHint').style.display='none';if(p){p.x=100;p.y=103;p.dir='S';p.state='idle'}
   s.sequenza(async()=>{await pausa(.6);await p.vaiA(176,111,false,'W');p.dir='W';await pausa(.6);
-    OF.sogno=OF.t;OF.sognoFine=OF.t+5.2;await pausa(5.6);   // Nick sogna: KITT? la DeLorean?
-    OF.pa={x:96,y:97,im:'marco',sb:0};A.setEng&&A.setEng(.15,true);await pausa(.6);   // dal portone esce la Panda, Marco al volante
+    OF.sogno=OF.t;OF.sognoFine=OF.t+3.5;await pausa(3.9);   // Nick sogna: KITT? la DeLorean?
+    OF.pa={x:97,y:90,im:'marco',sb:0,buio:1};A.setEng&&A.setEng(.12,true);await pausa(.9);   // in fondo all'officina si accendono i fari: la Panda, Marco al volante
     const sob=setInterval(()=>{if(OF.pa)OF.pa.sb=Math.sin(performance.now()/55)*.25},30);
-    await Promise.all([ofTween(OF.pa,'y',114,3.2),ofTween(OF.pa,'x',112,3.2)]);
+    await Promise.all([ofTween(OF.pa,'y',105,2.8),ofTween(OF.pa,'buio',0,2.4)]);   // esce dal buio
+    await ofTween(OF.pa,'y',110,1.0);
+    OF.pa.im='m34';await Promise.all([ofTween(OF.pa,'x',90,1.3),ofTween(OF.pa,'y',115,1.3)]);   // gira e accosta di tre quarti
     A.setEng&&A.setEng(0,false);clearInterval(sob);OF.pa.sb=0;clip('freno_mano_r1');await pausa(.9);
-    clip('sportello_apre_r1');await pausa(.4);OF.pa.im='vuota';OF.pm=true;if(M){M.x=OF.pa.x+19;M.y=114;M.dir='E'}await pausa(.5);clip('sportello_chiude_r1');await pausa(.6);
+    clip('sportello_apre_r1');await pausa(.4);OF.pa.im='v34';OF.pm=true;if(M){M.x=OF.pa.x+29;M.y=116;M.dir='E'}await pausa(.5);clip('sportello_chiude_r1');await pausa(.5);
     await s.dici(M,'Ecco a te!',F);
     await pausa(1.2);   // Nick e' un po' sorpreso...
     await s.dici(p,'Ehm... va bene, grazie!',F);
@@ -1128,8 +1135,8 @@ registraScena({
     if(pl){const posaN=(OF.nm!==null&&OF.nm!==undefined)?'nm_'+OF.nm:OF.nposa!==null?'nb_'+OF.nposa:OF.bastone===true?'nb_0':null,pronta=posaN&&cuImg(posaN).complete&&cuImg(posaN).naturalWidth>0;pl.visibile=!(z||pronta)}
     if(z&&pl&&M&&P){const hm=ofMecc(s);window.CUP.push(cuQ('cu_marco_t'+parlaF(M,OF.t,.2),M.x,M.y,hm),cuQ('cu_piero_t'+parlaF(P,OF.t,.6),P.x,P.y,hm),cuQ('cu_nick_t'+parlaF(pl,OF.t,.9),pl.x,pl.y,pl.altezza()*.97))}},
   sotto(gg,s){const t=OF.t,I=OF.img;gg.save();
-    gg.fillStyle='rgba(24,17,10,.8)';for(const [x,y,a,sc] of OF_ZAMPE)ofZampa(gg,x,y,a,sc);   // impronte di gatto sporche d'olio
-    ofTerra(gg);   // (5 dic) mucchietto di terra sul marciapiede, sotto il vaso
+    if(OF.fase!=='panda'){gg.fillStyle='rgba(24,17,10,.8)';for(const [x,y,a,sc] of OF_ZAMPE)ofZampa(gg,x,y,a,sc);   // impronte di gatto sporche d'olio (a caso risolto non servono piu')
+    ofTerra(gg)}   // (5 dic) mucchietto di terra sul marciapiede, sotto il vaso
     // ciuffo di pelo impigliato sulla targhetta del 42 (finche' Nick non lo prende): luccica come le chiavi nella pozzanghera
     if(OF.ciuffo){gg.save();stella(gg,40.5,51.5,Math.max(0,Math.sin(t*2.6))**6);gg.restore();ofCiuffoTarga(gg)}
     gg.restore();
