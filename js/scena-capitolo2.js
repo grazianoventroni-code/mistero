@@ -1135,18 +1135,23 @@ registraScena({
 const LK={t:0,fase:'arrivo',on:false,a:0,cif:[0,0,0],rot:[0,0,0],aperto:false,tA:-1,giusto:[4,7,2],
   img:{chiuso:mkImg('img/emb/lucchetto_chiuso_r1.png'),aperto:mkImg('img/emb/lucchetto_aperto_r1.png')}};
 window.__LK=LK;
-const LK_SEGNI=[   // (5 dic, terze correzioni) cifre VISIBILI ma mimetizzate nel disegno, di misure diverse, senza toccare niente
-  {d:4,n:1,x:57.6,y:40,k:1.5,col:'rgba(58,46,50,.62)'},     // grande e sbiadita, tra lo sporco del pilastro di sinistra
-  {d:7,n:2,x:156,y:45.4,k:.7,col:'rgba(244,236,214,.85)'},  // piccola, come il numero di gara dell'auto nel poster giallo
-  {d:2,n:3,x:217.2,y:42,k:1,col:'rgba(66,52,58,.7)'}];      // media, sul pilastro di destra sopra KITT
-const LK_AUTO=[{n:'delorean',x:106,y:84,su:24,wm:4.6,flip:false,img:mkImg('img/emb/delorean_34_r1.png')},   // sul ponte sollevatore, alzata di circa 1,5 m (y = profondita' del ponte, su = quanto e' alzata)
-  {n:'kitt',x:166,y:92,su:0,wm:5.2,flip:true,led:[.773,.8915,.5164,.5559],img:mkImg('img/emb/kitt_34_r1.png')}];   // nel riquadro giallo, muso a sinistra; la coda passa dietro il pilastro
-const LK_DAVANTI=[[212,30,10.4,82],[206.2,65.5,6.2,28]];   // pezzi dello sfondo che stanno DAVANTI a KITT: il pilastro di destra e la colonnina blu
+const LK_SEGNI=[   // (5 dic, quarte correzioni) cifre scritte A MANO, visibili ma mimetizzate, di misure diverse, senza toccare niente
+  {d:4,n:1,x:57.6,y:40,k:1.5,tipo:'pennarello',col:'rgba(40,32,36,.58)'},   // grande e sbiadita, a pennarello sul pilastro di sinistra
+  {d:7,n:2,x:156,y:45.4,k:.75,tipo:'gesso',col:'rgba(244,238,222,.8)'},     // piccola, col gessetto sull'auto del poster giallo
+  {d:2,n:3,x:217.2,y:42,k:1,tipo:'pennarello',col:'rgba(56,42,50,.68)'}];   // media, a pennarello sul pilastro di destra
+const LK_AUTO=[{n:'delorean',x:39,y:86,wm:4.6,flip:false,img:mkImg('img/emb/delorean_34_r1.png')},   // (5 dic) a terra a sinistra: in parte dietro il pilastro, il bidone e la cassettiera (che stanno piu' avanti)
+  {n:'kitt',x:140,y:82,wm:5.2,flip:true,led:[.773,.8915,.5164,.5559],img:mkImg('img/emb/kitt_34_r1.png')}];   // piu' in fondo, quindi grande quanto la DeLorean; muso a sinistra, dietro la colonna destra del ponte
+const LK_DAVANTI=[[53.6,0,8,94.6],[36.5,79.5,13.6,16],[61.6,75,16.8,17.6],[119.6,52,4.8,33]];   // pezzi dello sfondo DAVANTI alle auto: pilastro sinistro, bidone dell'olio, cassettiera blu, colonna destra del ponte
 const LK_BG=mkImg('img/scene/officina-4.png');
 const LK_FONT={5:['111','100','111','001','111'],2:['111','001','111','100','111'],4:['101','101','111','001','001'],7:['111','001','010','010','010']};
 const LK_FIN=[.185,.552,.83,.758],LK_FINA=[.125,.603,.602,.79];   // finestra delle rotelle nelle immagini del lucchetto chiuso / aperto (frazioni x0,y0,x1,y1)
-function lkSegno(gg,g){if(!g.col)return;const k=g.k||.9;gg.fillStyle=g.col;const f=LK_FONT[g.d];for(let r=0;r<5;r++)for(let c=0;c<3;c++)if(f[r][c]==='1')gg.fillRect(g.x-1.5*k+c*k,g.y-2.5*k+r*k,k*1.05,k*1.05);
-  const dk=Math.max(.5,k*.8);for(let i=0;i<g.n;i++)gg.fillRect(g.x-(g.n-1)*dk+i*dk*2-dk/2,g.y+3.2*k,dk,dk)}   // cifra 3x5 e i puntini dell'ordine sotto
+const LK_TRATTI={4:[[[2.3,0],[.1,3.3],[3.1,3.25]],[[2.25,1.3],[2.35,5.1]]],7:[[[0,.35],[1.4,.15],[2.95,.05],[1.9,2.2],[1.2,5]],[[.9,2.6],[2.4,2.45]]],2:[[[.15,1.2],[.6,.25],[1.6,-.05],[2.6,.4],[2.7,1.4],[1.9,2.7],[.1,4.9],[1.5,4.75],[3.1,4.85]]]};   // cifre scritte a mano (tratti)
+function lkSegno(gg,g){if(!g.col)return;const k=g.k||.9,tr=LK_TRATTI[g.d];let q=g.d*13+7;const rnd=()=>((q=(q*9301+49297)%233280)/233280-.5);   // pennarello: tratto pieno e tondo; gesso: piu' passate sottili e granulose
+  gg.save();gg.translate(g.x-1.5*k,g.y-2.5*k);gg.scale(k,k);gg.transform(1,0,-.14,1,.5,0);gg.strokeStyle=g.col;gg.fillStyle=g.col;gg.lineCap='round';gg.lineJoin='round';
+  const pass=g.tipo==='gesso'?3:1;for(let p=0;p<pass;p++){gg.lineWidth=g.tipo==='gesso'?.42:.62;gg.globalAlpha=g.tipo==='gesso'?.62:1;const ox=g.tipo==='gesso'?rnd()*.3:0,oy=g.tipo==='gesso'?rnd()*.3:0;
+    for(const t of tr){gg.beginPath();t.forEach(([x,y],i)=>{const X=x+ox+rnd()*.12,Y=y+oy+rnd()*.12;i?gg.lineTo(X,Y):gg.moveTo(X,Y)});gg.stroke()}
+    for(let i=0;i<g.n;i++){gg.beginPath();gg.arc(1.5-(g.n-1)*.6+i*1.2+rnd()*.15+ox,7+rnd()*.2+oy,.4,0,Math.PI*2);gg.fill()}}
+  gg.restore()}
 function lkBox(ap){const c=LK.img.chiuso,o=LK.img.aperto,ih=92,iw=c.naturalWidth?ih*c.naturalWidth/c.naturalHeight:62,b={x:(W-iw)/2,y:(H-ih)/2+4,w:iw,h:ih};   // il corpo resta della stessa misura quando l'arco si apre
   if(!ap)return b;const h=104,w=o.naturalWidth?h*o.naturalWidth/o.naturalHeight:86;return {x:b.x,y:b.y+ih-h,w,h}}
 function lkRotelle(gg,b,F,fisse){const fx0=b.x+F[0]*b.w,fx1=b.x+F[2]*b.w,fy0=b.y+F[1]*b.h,fy1=b.y+F[3]*b.h,cw=(fx1-fx0)/3,ch=fy1-fy0;
@@ -1167,7 +1172,7 @@ async function lkFinale(s){const p=s.giocatore,M=s.attori.marco,P=s.attori.piero
 registraScena({
   id:'c2-officina-dentro',sfondo:'img/scene/officina-4.png',
   giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:236,y:110,dir:'W'},
-  attori:[{nome:'marco',etichetta:'MARCO',x:18,y:106,dir:'E',visibile:false},{nome:'piero',etichetta:'PIERO',x:36,y:108,dir:'W',visibile:false}],
+  attori:[{nome:'marco',etichetta:'MARCO',x:191,y:100,dir:'E',visibile:false},{nome:'piero',etichetta:'PIERO',x:205,y:102,dir:'W',visibile:false}],
   area:[[14,93],[208,93],[214,104],[236,104],[236,119],[10,119]],ostacoli:[],orizzonte:58,rif:[100,1.41],audioPassi:false,ambiente:{stanza:.4,vento:0,pioggia:0,fuoco:0},suggerimento:'',senzaEtichette:true,
   punti:[
     {nome:'',rect:[77,60,13,17],cammina:{x:84,y:94,dir:'N'},visibile:()=>LK.fase==='indaga',usa:async(s,p)=>{p.dir='N';await pausa(.3);LK.on=true;LK.a=0}}],
@@ -1177,7 +1182,7 @@ registraScena({
   entra(s){LK.t=0;LK.fase='arrivo';LK.on=false;LK.cif=[0,0,0];LK.rot=[0,0,0];LK.aperto=false;LK.tA=-1;
     const p=s.giocatore,M=s.attori.marco,P=s.attori.piero,F={frontale:false};
     fadeTo(0,.9);s.occupato=true;document.getElementById('bHint').style.display='none';if(p){p.x=236;p.y=110;p.dir='W';p.state='idle'}
-    s.sequenza(async()=>{await pausa(.6);await p.vaiA(196,108,false,'W');p.dir='W';await pausa(.4);
+    s.sequenza(async()=>{await pausa(.6);await p.vaiA(168,108,false,'E');p.dir='E';await pausa(.4);
       await s.dici(M,'Ecco la nostra officina! Per la tua macchina ci servono gli attrezzi buoni.',F);
       await s.dici(P,'Sono nell\'armadietto rosso... chiuso col lucchetto. E la combinazione chi se la ricorda?',F);
       await s.dici(M,'L\'hai scritta tu, in giro per l\'officina! Una cifra per posto.',F);
