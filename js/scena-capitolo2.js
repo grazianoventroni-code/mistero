@@ -1062,14 +1062,27 @@ async function ofVaso(s,p){const F={frontale:false};
    Nick chiede del ristorante da Settimo, Marco spiega la strada (piazza delle Medaglie d'Oro); parte la musica del mistero ('mystery',
    la stessa del capitolo 1), Nick va verso la piazza -> c2-medaglie. Prova diretta: ?c2-officina&panda */
 const OF_PANDA={marco:mkImg('img/emb/panda_fronte_marco_r1.png'),vuota:mkImg('img/emb/panda_fronte_vuota_r1.png'),m34:mkImg('img/emb/panda_34_marco_r1.png'),v34:mkImg('img/emb/panda_34_vuota_r1.png'),ombre:{},kitt:mkImg('img/emb/kitt_34_r1.png'),delo:mkImg('img/emb/delorean_34_r1.png')};
-function ofPandaDisegna(gg,s){const a=OF.pa;if(!a)return;const im=OF_PANDA[a.im];if(!(im.complete&&im.naturalWidth))return;
+function ofPandaDisegna(gg,s){const a=OF.pa;
+  if(OF.buioG>0){gg.save();gg.beginPath();gg.rect(55,28,91,75);gg.clip();const gr=gg.createLinearGradient(0,40,0,103);gr.addColorStop(0,'rgba(4,5,9,'+(.85*OF.buioG)+')');gr.addColorStop(1,'rgba(4,5,9,'+(.45*OF.buioG)+')');gg.fillStyle=gr;gg.fillRect(55,28,91,75);gg.restore()}   // l'officina al buio
+  if(!a)return;const im=OF_PANDA[a.im];if(!(im.complete&&im.naturalWidth))return;
   const tq=a.im.endsWith('34'),w=ofNickH(s,a.y)*(tq?1.33:1.0),h=w*im.naturalHeight/im.naturalWidth,x0=a.x-w/2,y0=a.y-h+(a.sb||0);   // (6 dic) come la 164: il tetto arriva a circa il 91% dell'uomo alla stessa profondita' (la Panda e' alta e squadrata: di 3/4 larga 1,33 uomini, di fronte 1,0)
   gg.save();gg.globalAlpha=.35*(1-(a.buio||0));gg.fillStyle='#000';gg.beginPath();gg.ellipse(a.x,a.y-.4,w*.52,w*(tq?.13:.09),0,0,Math.PI*2);gg.fill();gg.globalAlpha=1;
+  if(a.inc){gg.translate(a.x,a.y);gg.rotate(a.inc);gg.translate(-a.x,-a.y)}   // scende dal gradino del marciapiede
   gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(im,x0,y0,w,h);
   if(a.buio>0){let o=OF_PANDA.ombre[a.im];if(!o){o=document.createElement('canvas');o.width=im.naturalWidth;o.height=im.naturalHeight;const c=o.getContext('2d');c.drawImage(im,0,0);c.globalCompositeOperation='source-in';c.fillStyle='#07080c';c.fillRect(0,0,o.width,o.height);OF_PANDA.ombre[a.im]=o}
-    gg.globalAlpha=a.buio*.92;gg.drawImage(o,x0,y0,w,h);gg.globalAlpha=1;
-    if(!tq){gg.globalCompositeOperation='lighter';for(const fx of [.19,.81]){const gx=x0+fx*w,gy=y0+.55*h,r=w*.16;const gr=gg.createRadialGradient(gx,gy,0,gx,gy,r);gr.addColorStop(0,'rgba(255,240,190,'+(.9*a.buio+.25)+')');gr.addColorStop(1,'rgba(255,220,150,0)');gg.fillStyle=gr;gg.fillRect(gx-r,gy-r,r*2,r*2)}}}   // i fari accesi nel buio in fondo all'officina
-  gg.restore()}
+    gg.globalAlpha=a.buio*.95;gg.drawImage(o,x0,y0,w,h);gg.globalAlpha=1}
+  gg.restore();
+  const t=OF.t,dt=Math.min(.1,t-(OF.fumoT||t));OF.fumoT=t;OF.fumo=OF.fumo||[];   // il fumo che esce con lei
+  if(OF.fumoOn&&Math.random()<dt*14)OF.fumo.push({x:a.x+(Math.random()-.5)*w*.9,y:a.y-2-Math.random()*h*.5,r:3+Math.random()*3,vx:(Math.random()-.5)*4,vy:-2-Math.random()*3,t:0,d:2.5+Math.random()*2});
+  for(const f of OF.fumo){f.t+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.r+=dt*3.2}OF.fumo=OF.fumo.filter(f=>f.t<f.d);
+  gg.save();gg.beginPath();gg.rect(50,24,101,86);gg.clip();
+  for(const f of OF.fumo){const k=Math.sin(Math.PI*f.t/f.d),gr=gg.createRadialGradient(f.x,f.y,0,f.x,f.y,f.r);gr.addColorStop(0,'rgba(150,150,162,'+(.38*k)+')');gr.addColorStop(1,'rgba(150,150,162,0)');gg.fillStyle=gr;gg.fillRect(f.x-f.r,f.y-f.r,f.r*2,f.r*2)}
+  gg.restore();
+  if(!tq&&a.buio>0){gg.save();gg.globalCompositeOperation='lighter';for(const fx of [.19,.81]){const gx=x0+fx*w,gy=y0+.55*h,r=w*.2;const gr=gg.createRadialGradient(gx,gy,0,gx,gy,r);gr.addColorStop(0,'rgba(255,240,190,'+(.85*a.buio+.2)+')');gr.addColorStop(1,'rgba(255,220,150,0)');gg.fillStyle=gr;gg.fillRect(gx-r,gy-r,r*2,r*2)}   // i fari: prima si vedono solo loro
+    gg.globalAlpha=.25*a.buio;const cg=gg.createLinearGradient(0,y0+.55*h,0,y0+.55*h+18);cg.addColorStop(0,'rgba(255,230,170,.6)');cg.addColorStop(1,'rgba(255,230,170,0)');gg.fillStyle=cg;gg.beginPath();gg.moveTo(x0+.1*w,y0+.55*h);gg.lineTo(x0+.9*w,y0+.55*h);gg.lineTo(x0+1.3*w,y0+.55*h+18);gg.lineTo(x0-.3*w,y0+.55*h+18);gg.fill();gg.restore()}}   // il cono di luce nel fumo
+function ofPandaDavanti(s){return !!(OF.pa&&s.giocatore&&OF.pa.y>s.giocatore.y)}
+function ofMarcoP(gg,s){const M=s.attori.marco;if(!OF.pm||!M)return;const hm=ofMecc(s),key='cu_marco_t'+parlaF(M,OF.t,.2),im=cuImg(key);if(!(im.complete&&im.naturalWidth))return;const w=hm*im.naturalWidth/im.naturalHeight,ax=CUAX[key]===undefined?.5:CUAX[key];
+  gg.save();gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.globalAlpha=.3;gg.fillStyle='#000';gg.beginPath();gg.ellipse(M.x,M.y,5,1,0,0,Math.PI*2);gg.fill();gg.globalAlpha=1;gg.drawImage(im,M.x-w*ax,M.y-hm,w,hm);gg.restore()}
 function ofSogno(gg,s){if(OF.sogno<0)return;const pl=s.giocatore;if(!pl)return;const u=OF.t-OF.sogno,a=Math.min(1,u/.4)*Math.max(0,Math.min(1,(OF.sognoFine-OF.t)/.4));if(a<=0)return;   // la nuvoletta: KITT o la DeLorean?
   const hx=pl.x,hy=pl.y-ofNickH(s,pl.y),cx=hx-22,cy=hy-17;gg.save();gg.globalAlpha=a;gg.fillStyle='#f4efe2';gg.strokeStyle='#2a2420';gg.lineWidth=.6;
   for(const [x,y,r] of [[hx-4,hy-2,1.2],[hx-8,hy-5,1.8]]){gg.beginPath();gg.arc(x,y,r,0,Math.PI*2);gg.fill();gg.stroke()}
@@ -1078,25 +1091,30 @@ function ofSogno(gg,s){if(OF.sogno<0)return;const pl=s.giocatore;if(!pl)return;c
   stella(gg,cx+12,cy-6,Math.max(0,Math.sin(OF.t*5))**4);gg.restore()}
 function ofTween(o,k,v,dur){const v0=o[k],t0=performance.now();return new Promise(r=>{const iv=setInterval(()=>{const u=Math.min(1,(performance.now()-t0)/1000/dur);o[k]=v0+(v-v0)*(u<.5?2*u*u:1-2*(1-u)*(1-u));if(u>=1){clearInterval(iv);r()}},16)})}
 function ofPanda(s){const p=s.giocatore,M=s.attori.marco,L=s.attori.leonardo,F={frontale:false},clip=n=>{try{A.motore.suonaClip('audio/effetti/'+n+'.mp3',.9)}catch(e){}};
-  OF.fase='panda';OF.vaso='su';OF.bastone='posato';OF.ciuffo=false;OF.k.st='via';OF.lite=false;OF.ltFine=false;OF.pa=null;OF.pm=null;OF.sogno=-1;OF.sognoFine=0;if(L)L.visibile=false;
+  OF.fase='panda';OF.vaso='su';OF.bastone='posato';OF.ciuffo=false;OF.k.st='via';OF.lite=false;OF.ltFine=false;OF.pa=null;OF.pm=null;OF.sogno=-1;OF.sognoFine=0;OF.buioG=0;OF.fumo=[];OF.fumoOn=false;if(L)L.visibile=false;
   fadeTo(0,.9);s.occupato=true;document.getElementById('bHint').style.display='none';if(p){p.x=100;p.y=103;p.dir='S';p.state='idle'}
   s.sequenza(async()=>{await pausa(.6);await p.vaiA(176,111,false,'W');p.dir='W';await pausa(.6);
-    OF.sogno=OF.t;OF.sognoFine=OF.t+3.5;await pausa(3.9);   // Nick sogna: KITT? la DeLorean?
-    OF.pa={x:97,y:90,im:'marco',sb:0,buio:1};A.setEng&&A.setEng(.12,true);await pausa(.9);   // in fondo all'officina si accendono i fari: la Panda, Marco al volante
+    OF.sogno=OF.t;OF.sognoFine=OF.t+99;await s.dici(p,'Quale bolide mi daranno?',F);   // Nick sogna: la DeLorean? KITT?
+    await pausa(Math.max(.4,3.6-(OF.t-OF.sogno)));OF.sognoFine=OF.t+.4;await pausa(.8);
+    OF.buioG=0;await ofTween(OF,'buioG',1,1.2);OF.fumoOn=true;await pausa(.8);   // le luci dell'officina si spengono, sale il fumo
+    OF.pa={x:97,y:90,im:'marco',sb:0,buio:1,inc:0};A.setEng&&A.setEng(.12,true);await pausa(1.6);   // dal buio e dal fumo spuntano i fari della Panda...
     const sob=setInterval(()=>{if(OF.pa)OF.pa.sb=Math.sin(performance.now()/55)*.25},30);
-    await Promise.all([ofTween(OF.pa,'y',105,2.8),ofTween(OF.pa,'buio',0,2.4)]);   // esce dal buio
-    await ofTween(OF.pa,'y',110,1.0);
-    OF.pa.im='m34';await Promise.all([ofTween(OF.pa,'x',90,1.3),ofTween(OF.pa,'y',115,1.3)]);   // gira e accosta di tre quarti
+    await Promise.all([ofTween(OF.pa,'y',101,3.4),ofTween(OF.pa,'buio',.15,3.4)]);   // ...e lentamente esce
+    OF.fumoOn=false;ofTween(OF,'buioG',0,2.0);await Promise.all([ofTween(OF.pa,'y',109,1.6),ofTween(OF.pa,'buio',0,1.2)]);   // passa la soglia: e' sul marciapiede
+    OF.pa.im='m34';await Promise.all([ofTween(OF.pa,'x',90,1.2),ofTween(OF.pa,'y',113,1.2)]);   // gira di tre quarti verso la strada
+    await Promise.all([ofTween(OF.pa,'y',117,.5),ofTween(OF.pa,'inc',-.06,.5)]);   // la salitina: il muso scende dal marciapiede...
+    await Promise.all([ofTween(OF.pa,'y',120,.6),ofTween(OF.pa,'x',87,.6),ofTween(OF.pa,'inc',.03,.35)]);await ofTween(OF.pa,'inc',0,.25);   // ...poi le ruote dietro: e' sul piano della strada
     A.setEng&&A.setEng(0,false);clearInterval(sob);OF.pa.sb=0;clip('freno_mano_r1');await pausa(.9);
-    clip('sportello_apre_r1');await pausa(.4);OF.pa.im='v34';OF.pm=true;if(M){M.x=OF.pa.x+29;M.y=116;M.dir='E'}await pausa(.5);clip('sportello_chiude_r1');await pausa(.5);
+    clip('sportello_apre_r1');await pausa(.4);OF.pa.im='v34';OF.pm=true;if(M){M.x=OF.pa.x+31;M.y=117;M.dir='E'}await pausa(.5);clip('sportello_chiude_r1');await pausa(.5);
     await s.dici(M,'Ecco a te!',F);
     await pausa(1.2);   // Nick e' un po' sorpreso...
     await s.dici(p,'Ehm... va bene, grazie!',F);
     await s.dici(p,'Ho bisogno anche di un\'informazione: il ristorante da Settimo, lo conoscete? Si trova per caso da queste parti?',F);
-    await s.dici(M,'Dio bono, è qui vicino, non ti serve nemmeno la macchina! Vai verso la piazza che trovi più in fondo, piazza delle Medaglie d\'Oro, la attraversi, prosegui dritto e arrivi da Settimo!',F);
+    await s.dici(M,'Dio bono, è qui vicino, non ti serve nemmeno la macchina!',F);
+    await s.dici(M,'Vai verso la piazza che trovi più in fondo, piazza delle Medaglie d\'Oro, la attraversi, prosegui dritto e arrivi da Settimo!',F);
     A.musicStart&&A.musicStart('mystery',3);await pausa(1.2);   // torna l'alone di mistero
-    p.dir='E';await pausa(2.4);   // Nick guarda lontano, verso la piazza
-    await p.vaiA(236,112,false,'E');await pausa(.2);s.vaiScena('c2-medaglie')})}
+    p.dir='W';await pausa(2.4);   // Nick guarda lontano, verso la piazza
+    await p.vaiA(2,109,false,'W');await pausa(.2);s.vaiScena('c2-medaglie')})}   // se ne va verso sinistra
 registraScena({
   id:'c2-officina',sfondo:'img/scene/officina-3-senza-vaso.png',
   giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:252,y:110,dir:'W'},
@@ -1150,13 +1168,13 @@ registraScena({
     if(K.st==='ringhiera'){ofKhora(gg,'front',K.x,K.y,false,OF_KSC);ofPezzo(gg,K.x,K.y-8,t);stella(gg,K.x+1.5,K.y-9.5,Math.max(0,Math.sin(t*5))**4)}   // seduta sul cornicione davanti alla ringhiera: si vede bene
     // il bastone appoggiato al pilastro accanto al portone (lungo: arriva davvero al balcone)
     if((!OF.bastone||OF.bastone==='posato')&&I.bast.complete&&I.bast.naturalWidth){const h=(CUAX.bastone_nick||1.38)*ofNickH(s,105)*.97,w=h*I.bast.naturalWidth/I.bast.naturalHeight;gg.save();gg.imageSmoothingEnabled=true;gg.drawImage(I.bast,164-w/2,105-h,w,h);gg.restore()}
-    ofPandaDisegna(gg,s);
+    if(OF.fase==='panda'&&!ofPandaDavanti(s)){ofPandaDisegna(gg,s);ofMarcoP(gg,s)}
     // i due meccanici (se non c'e' lo zoom)
     const M=s.attori.marco,P=s.attori.piero;if(!(window.__ZC&&window.__ZC.k>1.02)&&M&&P){const hm=ofMecc(s);
-      for(const [a,n,sd] of [[M,'marco',.2],[P,'piero',.6]]){if(OF.fase==='panda'&&(n==='piero'||!OF.pm))continue;const key='cu_'+n+'_t'+parlaF(a,t,sd),im=cuImg(key);if(!(im.complete&&im.naturalWidth))continue;const w=hm*im.naturalWidth/im.naturalHeight,ax=CUAX[key]===undefined?.5:CUAX[key];
+      for(const [a,n,sd] of [[M,'marco',.2],[P,'piero',.6]]){if(OF.fase==='panda')continue;const key='cu_'+n+'_t'+parlaF(a,t,sd),im=cuImg(key);if(!(im.complete&&im.naturalWidth))continue;const w=hm*im.naturalWidth/im.naturalHeight,ax=CUAX[key]===undefined?.5:CUAX[key];
         gg.save();gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.globalAlpha=.3;gg.fillStyle='#000';gg.beginPath();gg.ellipse(a.x,a.y,5,1,0,0,Math.PI*2);gg.fill();gg.globalAlpha=1;gg.drawImage(im,a.x-w*ax,a.y-hm,w,hm);gg.restore()}}
     if(OF.pezzo)ofPezzo(gg,OF.pezzo.x,OF.pezzo.y-.6,t)},
-  sopra(gg,s){const K=OF.k,t=OF.t,pl=s.giocatore;ofSogno(gg,s);
+  sopra(gg,s){const K=OF.k,t=OF.t,pl=s.giocatore;if(OF.fase==='panda'&&ofPandaDavanti(s)){ofPandaDisegna(gg,s);ofMarcoP(gg,s)}ofSogno(gg,s);   // la Panda (e Marco) davanti a Nick quando e' piu' vicina
     if(OF.cu>=0&&OF.img.ciuffo.complete){const a=Math.min(1,(t-OF.cu)/.22)*(OF.cuF>=0?Math.max(0,1-(t-OF.cuF)/.3):1),w=64,x=(W-w)/2,y=(H-w)/2-4;   // primo piano, come gli altri oggetti
       gg.save();gg.globalAlpha=.82*a;gg.fillStyle='#05070c';gg.fillRect(0,0,W,H);gg.globalAlpha=a;gg.fillStyle='#d8cfb0';gg.fillRect(x-3,y-3,w+6,w+6);gg.fillStyle='#1c130d';gg.fillRect(x-2,y-2,w+4,w+4);gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(OF.img.ciuffo,x,y,w,w);gg.restore()}
     const posa=(n,flip,cima)=>{const im=cuImg(n);if(!(im.complete&&im.naturalWidth)||!pl)return;const hb=ofNickH(s,pl.y)*.97,h=hb*(CUAX[n+'_h']||1),w=h*im.naturalWidth/im.naturalHeight,ax=CUAX[n]===undefined?.5:CUAX[n],x0=pl.x-w*ax,y0=pl.y-h,mf=CUAX[n+'_mani'];
