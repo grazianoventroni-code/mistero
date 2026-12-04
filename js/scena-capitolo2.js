@@ -1056,6 +1056,40 @@ async function ofVaso(s,p){const F={frontale:false};
   await s.dici(p,'Caso risolto. Ora, la mia macchina?',F);
   await s.dici(M,'Entra pure, ti sei guadagnato l\'officina!',F);
   await pausa(.8);s.vaiScena('c2-officina-dentro')}                    // (5 dic) si entra: l'armadietto col lucchetto
+
+/* (6 dic) DOPO L'OFFICINA (testo di Graziano): Nick aspetta fuori la macchina sostitutiva e sogna KITT o la DeLorean (nuvoletta).
+   Invece dal portone esce Marco alla guida della Panda rossa (vista di fronte, `_strumenti/panda_marco.py`), accosta, scende: «Ecco a te!».
+   Nick chiede del ristorante da Settimo, Marco spiega la strada (piazza delle Medaglie d'Oro); parte la musica del mistero ('mystery',
+   la stessa del capitolo 1), Nick va verso la piazza -> c2-medaglie. Prova diretta: ?c2-officina&panda */
+const OF_PANDA={marco:mkImg('img/emb/panda_fronte_marco_r1.png'),vuota:mkImg('img/emb/panda_fronte_vuota_r1.png'),kitt:mkImg('img/emb/kitt_34_r1.png'),delo:mkImg('img/emb/delorean_34_r1.png')};
+function ofPandaDisegna(gg,s){const a=OF.pa;if(!a)return;const im=OF_PANDA[a.im];if(!(im.complete&&im.naturalWidth))return;const w=ofNickH(s,a.y)*.86,h=w*im.naturalHeight/im.naturalWidth;
+  gg.save();gg.globalAlpha=.35;gg.fillStyle='#000';gg.beginPath();gg.ellipse(a.x,a.y-.4,w*.55,w*.09,0,0,Math.PI*2);gg.fill();gg.globalAlpha=1;
+  gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(im,a.x-w/2,a.y-h+(a.sb||0),w,h);gg.restore()}
+function ofSogno(gg,s){if(OF.sogno<0)return;const pl=s.giocatore;if(!pl)return;const u=OF.t-OF.sogno,a=Math.min(1,u/.4)*Math.max(0,Math.min(1,(OF.sognoFine-OF.t)/.4));if(a<=0)return;   // la nuvoletta: KITT o la DeLorean?
+  const hx=pl.x,hy=pl.y-ofNickH(s,pl.y),cx=hx-22,cy=hy-17;gg.save();gg.globalAlpha=a;gg.fillStyle='#f4efe2';gg.strokeStyle='#2a2420';gg.lineWidth=.6;
+  for(const [x,y,r] of [[hx-4,hy-2,1.2],[hx-8,hy-5,1.8]]){gg.beginPath();gg.arc(x,y,r,0,Math.PI*2);gg.fill();gg.stroke()}
+  gg.beginPath();for(const [x,y,r] of [[cx-12,cy,7],[cx-5,cy-5,8],[cx+5,cy-5,8],[cx+12,cy,7],[cx+4,cy+5,7],[cx-5,cy+5,7]])gg.moveTo(x+r,y),gg.arc(x,y,r,0,Math.PI*2);gg.stroke();gg.fill();
+  const im=Math.floor(u/1.3)%2?OF_PANDA.kitt:OF_PANDA.delo;if(im.complete&&im.naturalWidth){const w=27,h=w*im.naturalHeight/im.naturalWidth;gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(im,cx-w/2,cy-h/2+1,w,h)}
+  stella(gg,cx+12,cy-6,Math.max(0,Math.sin(OF.t*5))**4);gg.restore()}
+function ofTween(o,k,v,dur){const v0=o[k],t0=performance.now();return new Promise(r=>{const iv=setInterval(()=>{const u=Math.min(1,(performance.now()-t0)/1000/dur);o[k]=v0+(v-v0)*(u<.5?2*u*u:1-2*(1-u)*(1-u));if(u>=1){clearInterval(iv);r()}},16)})}
+function ofPanda(s){const p=s.giocatore,M=s.attori.marco,L=s.attori.leonardo,F={frontale:false},clip=n=>{try{A.motore.suonaClip('audio/effetti/'+n+'.mp3',.9)}catch(e){}};
+  OF.fase='panda';OF.vaso='su';OF.bastone='posato';OF.ciuffo=false;OF.k.st='via';OF.lite=false;OF.ltFine=false;OF.pa=null;OF.pm=null;OF.sogno=-1;OF.sognoFine=0;if(L)L.visibile=false;
+  fadeTo(0,.9);s.occupato=true;document.getElementById('bHint').style.display='none';if(p){p.x=100;p.y=103;p.dir='S';p.state='idle'}
+  s.sequenza(async()=>{await pausa(.6);await p.vaiA(176,111,false,'W');p.dir='W';await pausa(.6);
+    OF.sogno=OF.t;OF.sognoFine=OF.t+5.2;await pausa(5.6);   // Nick sogna: KITT? la DeLorean?
+    OF.pa={x:96,y:97,im:'marco',sb:0};A.setEng&&A.setEng(.15,true);await pausa(.6);   // dal portone esce la Panda, Marco al volante
+    const sob=setInterval(()=>{if(OF.pa)OF.pa.sb=Math.sin(performance.now()/55)*.25},30);
+    await Promise.all([ofTween(OF.pa,'y',114,3.2),ofTween(OF.pa,'x',112,3.2)]);
+    A.setEng&&A.setEng(0,false);clearInterval(sob);OF.pa.sb=0;clip('freno_mano_r1');await pausa(.9);
+    clip('sportello_apre_r1');await pausa(.4);OF.pa.im='vuota';OF.pm=true;if(M){M.x=OF.pa.x+19;M.y=114;M.dir='E'}await pausa(.5);clip('sportello_chiude_r1');await pausa(.6);
+    await s.dici(M,'Ecco a te!',F);
+    await pausa(1.2);   // Nick e' un po' sorpreso...
+    await s.dici(p,'Ehm... va bene, grazie!',F);
+    await s.dici(p,'Ho bisogno anche di un\'informazione: il ristorante da Settimo, lo conoscete? Si trova per caso da queste parti?',F);
+    await s.dici(M,'Dio bono, è qui vicino, non ti serve nemmeno la macchina! Vai verso la piazza che trovi più in fondo, piazza delle Medaglie d\'Oro, la attraversi, prosegui dritto e arrivi da Settimo!',F);
+    A.musicStart&&A.musicStart('mystery',3);await pausa(1.2);   // torna l'alone di mistero
+    p.dir='E';await pausa(2.4);   // Nick guarda lontano, verso la piazza
+    await p.vaiA(236,112,false,'E');await pausa(.2);s.vaiScena('c2-medaglie')})}
 registraScena({
   id:'c2-officina',sfondo:'img/scene/officina-3-senza-vaso.png',
   giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:252,y:110,dir:'W'},
@@ -1068,7 +1102,8 @@ registraScena({
     {nome:'',rect:[38,14,14,88],cammina:{x:46,y:110,dir:'N'},visibile:()=>OF.fase==='indagine',usa:async(s,p)=>s.dici(p,'Le impronte salgono sul muro, fino al balcone!',{frontale:false})},
     {nome:'',rect:[56,0,30,14],cammina:{x:68,y:110,dir:'N'},visibile:()=>OF.fase==='indagine',usa:async(s,p)=>ofVaso(s,p)},
     {nome:'',rect:[157,46,14,60],cammina:{x:160,y:110,dir:'E'},visibile:()=>OF.fase==='indagine'&&!OF.bastone,usa:async(s,p)=>{OF.bastone=true;try{A.sfx.take&&A.sfx.take()}catch(e){}await s.dici(p,'Un lungo bastone di ferro. Mi sarà utile!',{frontale:false})}}],
-  entra(s){try{A.loadChar('khora')}catch(e){}OF.t=0;OF.fase='arrivo';OF.lite=true;OF.ltFine=false;OF.k={st:'nascosta',t:0,x:78,y:10.6};OF.pezzo=null;OF.vaso='giu';OF.bastone=false;OF.nposa=null;OF.p=s.giocatore;OF.ciuffo=true;OF.cu=-1;OF.cuF=-1;OF.nm=null;
+  entra(s){try{A.loadChar('khora')}catch(e){}OF.t=0;OF.fase='arrivo';OF.lite=true;OF.ltFine=false;OF.k={st:'nascosta',t:0,x:78,y:10.6};OF.pezzo=null;OF.vaso='giu';OF.bastone=false;OF.nposa=null;OF.p=s.giocatore;OF.ciuffo=true;OF.cu=-1;OF.cuF=-1;OF.nm=null;OF.pa=null;OF.pm=null;OF.sogno=-1;
+    if(C2.panda||/[?&]panda/.test(location.search)){C2.panda=false;ofPanda(s);return}   // (6 dic) si esce dall'officina: arriva la Panda
     const p=s.giocatore,L=s.attori.leonardo,F={frontale:false};
     fadeTo(0,.9);s.occupato=true;document.getElementById('bHint').style.display='none';if(p){p.x=252;p.y=110;p.dir='W';p.state='idle'}
     s.sequenza(async()=>{await pausa(.8);
@@ -1108,12 +1143,13 @@ registraScena({
     if(K.st==='ringhiera'){ofKhora(gg,'front',K.x,K.y,false,OF_KSC);ofPezzo(gg,K.x,K.y-8,t);stella(gg,K.x+1.5,K.y-9.5,Math.max(0,Math.sin(t*5))**4)}   // seduta sul cornicione davanti alla ringhiera: si vede bene
     // il bastone appoggiato al pilastro accanto al portone (lungo: arriva davvero al balcone)
     if((!OF.bastone||OF.bastone==='posato')&&I.bast.complete&&I.bast.naturalWidth){const h=(CUAX.bastone_nick||1.38)*ofNickH(s,105)*.97,w=h*I.bast.naturalWidth/I.bast.naturalHeight;gg.save();gg.imageSmoothingEnabled=true;gg.drawImage(I.bast,164-w/2,105-h,w,h);gg.restore()}
+    ofPandaDisegna(gg,s);
     // i due meccanici (se non c'e' lo zoom)
     const M=s.attori.marco,P=s.attori.piero;if(!(window.__ZC&&window.__ZC.k>1.02)&&M&&P){const hm=ofMecc(s);
-      for(const [a,n,sd] of [[M,'marco',.2],[P,'piero',.6]]){const key='cu_'+n+'_t'+parlaF(a,t,sd),im=cuImg(key);if(!(im.complete&&im.naturalWidth))continue;const w=hm*im.naturalWidth/im.naturalHeight,ax=CUAX[key]===undefined?.5:CUAX[key];
+      for(const [a,n,sd] of [[M,'marco',.2],[P,'piero',.6]]){if(OF.fase==='panda'&&(n==='piero'||!OF.pm))continue;const key='cu_'+n+'_t'+parlaF(a,t,sd),im=cuImg(key);if(!(im.complete&&im.naturalWidth))continue;const w=hm*im.naturalWidth/im.naturalHeight,ax=CUAX[key]===undefined?.5:CUAX[key];
         gg.save();gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.globalAlpha=.3;gg.fillStyle='#000';gg.beginPath();gg.ellipse(a.x,a.y,5,1,0,0,Math.PI*2);gg.fill();gg.globalAlpha=1;gg.drawImage(im,a.x-w*ax,a.y-hm,w,hm);gg.restore()}}
     if(OF.pezzo)ofPezzo(gg,OF.pezzo.x,OF.pezzo.y-.6,t)},
-  sopra(gg,s){const K=OF.k,t=OF.t,pl=s.giocatore;
+  sopra(gg,s){const K=OF.k,t=OF.t,pl=s.giocatore;ofSogno(gg,s);
     if(OF.cu>=0&&OF.img.ciuffo.complete){const a=Math.min(1,(t-OF.cu)/.22)*(OF.cuF>=0?Math.max(0,1-(t-OF.cuF)/.3):1),w=64,x=(W-w)/2,y=(H-w)/2-4;   // primo piano, come gli altri oggetti
       gg.save();gg.globalAlpha=.82*a;gg.fillStyle='#05070c';gg.fillRect(0,0,W,H);gg.globalAlpha=a;gg.fillStyle='#d8cfb0';gg.fillRect(x-3,y-3,w+6,w+6);gg.fillStyle='#1c130d';gg.fillRect(x-2,y-2,w+4,w+4);gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(OF.img.ciuffo,x,y,w,w);gg.restore()}
     const posa=(n,flip,cima)=>{const im=cuImg(n);if(!(im.complete&&im.naturalWidth)||!pl)return;const hb=ofNickH(s,pl.y)*.97,h=hb*(CUAX[n+'_h']||1),w=h*im.naturalWidth/im.naturalHeight,ax=CUAX[n]===undefined?.5:CUAX[n],x0=pl.x-w*ax,y0=pl.y-h,mf=CUAX[n+'_mani'];
@@ -1230,7 +1266,13 @@ async function atFinale(s){const p=s.giocatore,M=s.attori.marco,P=s.attori.piero
   await s.dici(p,'Ogni attrezzo al suo posto.',F);
   await s.dici(M,'Però! Ci sai fare davvero.',F);
   await s.dici(P,'Allora al lavoro: la tua macchina è in buone mani!',F);
-  await pausa(.6);A.setHint('CONTINUA…',true)}
+  await s.dici(M,'Bene! Ora possiamo riparare la tua macchina. Dov\'è?',F);   // (6 dic) testo di Graziano
+  await s.dici(p,'È al campo di basket.',F);
+  M.dir='E';P.dir='E';await Promise.all([ofTween(M,'x',M.x+9,1.1),ofTween(P,'x',P.x+9,1.1)]);   // i fratelli si avviano verso l'uscita
+  await s.dici(p,'Aspettate! Io ora sono a piedi, come faccio?',F);
+  await pausa(.3);
+  await s.dici(P,'Non c\'è problema, ti diamo noi un\'auto sostitutiva! Aspettaci qui fuori.',F);
+  await p.vaiA(236,110,false,'E');C2.panda=true;s.vaiScena('c2-officina')}
 async function lkFinale(s){const p=s.giocatore,M=s.attori.marco,P=s.attori.piero,F={frontale:false};s.occupato=true;await pausa(1.3);LK.on=false;LK.fase='aperto';await pausa(.5);
   await s.dici(p,'Quattro, sette, due. Aperto!',F);
   await s.dici(M,'Grande! Adesso abbiamo gli attrezzi per la tua macchina.',F);
@@ -1285,6 +1327,17 @@ registraScena({
       if(!ap){gg.fillStyle='#e8dfc0';for(let i=0;i<3;i++){const cx=f.fx0+f.cw*(i+.5);   // freccine: sopra = +1, sotto = -1
         gg.beginPath();gg.moveTo(cx,f.fy0-6.5);gg.lineTo(cx-2.2,f.fy0-3.5);gg.lineTo(cx+2.2,f.fy0-3.5);gg.fill();gg.beginPath();gg.moveTo(cx,f.fy1+6.5);gg.lineTo(cx-2.2,f.fy1+3.5);gg.lineTo(cx+2.2,f.fy1+3.5);gg.fill()}}}
     gg.restore()}
+});
+
+/* ---------------- (6 dic) PIAZZA DELLE MEDAGLIE D'ORO ----------------
+   Nick arriva a piedi dall'officina (da destra), la musica del mistero continua. Per ora si ferma qui («CONTINUA…»): cosa succede lo decide Graziano. */
+registraScena({
+  id:'c2-medaglie',sfondo:'img/scene/piazza-medaglie-oro.png',
+  giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:250,y:113,dir:'W'},attori:[],
+  area:[[0,101],[240,101],[240,119],[0,119]],ostacoli:[[[66,100],[148,100],[148,105],[66,105]]],rif:[110,1.2],audioPassi:false,ambiente:{stanza:0,vento:.2,pioggia:0,fuoco:0},suggerimento:'',senzaEtichette:true,
+  entra(s){const p=s.giocatore;fadeTo(0,1.2);s.occupato=true;document.getElementById('bHint').style.display='none';A.musicStart&&A.musicStart('mystery',2);
+    if(p){p.x=250;p.y=113;p.dir='W';p.state='idle'}
+    s.sequenza(async()=>{await pausa(.6);await p.vaiA(186,112,false,'W');p.dir='W';await pausa(1.6);p.dir='S';await pausa(1.2);A.setHint('CONTINUA…',true)})}
 });
 
 /* ---------------- (20 nov) PANNELLO: coperchio al buio (torcia dell'attrezzo) + enigma dei fili al buio ----------------
