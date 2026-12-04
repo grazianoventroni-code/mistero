@@ -1001,11 +1001,11 @@ registraScena({
 });
 
 /* ---------------- (4 dic) OFFICINA DEI FRATELLI GIOVANNINI: Leonardo presenta Marco e Piero, il furto dello spinterogeno, la ladra e' Khora ---------------- */
-const OF={t:0,fase:'arrivo',lite:true,k:{st:'nascosta',t:0,x:78,y:12.6},pezzo:null,vaso:'giu',bastone:false,nposa:null,p:null,
-  img:{vsu:mkImg('img/emb/vaso_originale_r1.png'),vgiu:mkImg('img/emb/vaso_giu_r1.png'),bast:mkImg('img/emb/bastone_r1.png'),nb:[0,1,2,3].map(i=>mkImg('img/emb/nick_bastone'+i+'.png'))}};
+const OF={t:0,fase:'arrivo',lite:true,k:{st:'nascosta',t:0,x:78,y:10.6},pezzo:null,vaso:'giu',bastone:false,nposa:null,p:null,ciuffo:true,cu:-1,cuF:-1,
+  img:{vsu:mkImg('img/emb/vaso_originale_r1.png'),vgiu:mkImg('img/emb/vaso_giu_r1.png'),bast:mkImg('img/emb/bastone_r1.png'),ring:mkImg('img/emb/ringhiera_r1.png'),ciuffo:mkImg('img/emb/ciuffo_pp_r1.png'),nb:[0,1,2,3].map(i=>mkImg('img/emb/nick_bastone'+i+'.png'))}};
 window.__OF=OF;
 for(const n of ['marco','piero'])for(let i=0;i<8;i++)cuImg('cu_'+n+'_t'+i);
-const OF_KSC=.22;   // Khora: un gatto vero e' lungo (coda compresa) circa il 40% dell'altezza di un uomo
+const OF_KSC=.34;   // Khora: un gatto vero e' lungo (coda compresa) circa il 40% dell'altezza di un uomo
 function ofMecc(s){const pl=s.giocatore;return pl?pl.altezza()*.93:38}
 function ofKhora(gg,fr,x,y,flip){const c=A.CHARS['khora'];if(!c||!c.ready||!c.img.naturalWidth)return;const f=c.fr[fr];if(!f)return;const sc=OF_KSC;
   gg.save();gg.imageSmoothingEnabled=false;gg.translate(x,y);if(flip)gg.scale(-1,1);gg.drawImage(c.img,f.x,f.y,c.w,c.h,-c.w*sc/2,-c.h*sc,c.w*sc,c.h*sc);gg.restore()}
@@ -1017,6 +1017,8 @@ function ofZampa(gg,x,y,a,sc){sc=sc||1;gg.save();gg.translate(x,y);gg.rotate(a||
 const OF_ZAMPE=(()=>{const z=[];   // dal portone dell'officina, lungo il marciapiede, fino al muro del 42 e su per il pilastro fino al balcone
   for(let i=0;i<12;i++)z.push([146-i*9,107.6-(i%2)*1.6,-Math.PI/2,1]);
   for(let i=0;i<9;i++)z.push([43.5+(i%2)*2.4,98-i*9.6,0,.9]);return z})();
+async function ofCiuffo(s,p){if(!OF.ciuffo)return;p.dir='N';try{p.pickUp&&p.pickUp()}catch(e){}await pausa(.5);OF.ciuffo=false;try{A.sfx.take&&A.sfx.take()}catch(e){}   // Nick prende il ciuffo: primo piano, commento, poi sparisce (non va nell'inventario)
+  OF.cu=OF.t;OF.cuF=-1;await pausa(.5);await s.dici(p,'Un ciuffo di pelo grigio e bianco... è pelo di gatto!',{frontale:false});OF.cuF=OF.t;await pausa(.35);OF.cu=-1}
 async function ofVaso(s,p){const F={frontale:false};
   if(!OF.bastone){await s.dici(p,'Lassù c\'è un vaso rovesciato. È troppo in alto, non ci arrivo.',F);return}
   if(OF.fase!=='indagine')return;OF.fase='vaso';p.dir='N';
@@ -1041,10 +1043,11 @@ registraScena({
   area:[[0,101],[240,101],[240,119],[0,119]],ostacoli:[],rif:[108,1.23],audioPassi:false,ambiente:{stanza:0,vento:.15,pioggia:0,fuoco:0},suggerimento:'',senzaEtichette:true,
   punti:[
     {nome:'',rect:[34,101,118,9],cammina:{x:112,y:111,dir:'W'},visibile:()=>OF.fase==='indagine',usa:async(s,p)=>s.dici(p,'Impronte di gatto, sporche d\'olio! Vanno verso il palazzo accanto.',{frontale:false})},
-    {nome:'',rect:[24,14,28,88],cammina:{x:44,y:110,dir:'N'},visibile:()=>OF.fase==='indagine',usa:async(s,p)=>s.dici(p,'Le impronte salgono sul muro... e qui, vicino al numero 42, c\'è un ciuffo di pelo grigio e bianco.',{frontale:false})},
+    {nome:'',rect:[26,46,13,13],cammina:{x:36,y:110,dir:'N'},visibile:()=>OF.fase==='indagine'&&OF.ciuffo,usa:async(s,p)=>ofCiuffo(s,p)},
+    {nome:'',rect:[38,14,14,88],cammina:{x:46,y:110,dir:'N'},visibile:()=>OF.fase==='indagine',usa:async(s,p)=>s.dici(p,'Le impronte salgono sul muro, fino al balcone!',{frontale:false})},
     {nome:'',rect:[56,0,30,14],cammina:{x:68,y:110,dir:'N'},visibile:()=>OF.fase==='indagine',usa:async(s,p)=>ofVaso(s,p)},
     {nome:'',rect:[157,46,14,60],cammina:{x:160,y:110,dir:'E'},visibile:()=>OF.fase==='indagine'&&!OF.bastone,usa:async(s,p)=>{OF.bastone=true;OF.nposa=0;await s.dici(p,'Un lungo bastone di ferro. Mi sarà utile!',{frontale:false});await pausa(.3);OF.nposa=null}}],
-  entra(s){try{A.loadChar('khora')}catch(e){}OF.t=0;OF.fase='arrivo';OF.lite=true;OF.ltFine=false;OF.k={st:'nascosta',t:0,x:71,y:12.6};OF.pezzo=null;OF.vaso='giu';OF.bastone=false;OF.nposa=null;OF.p=s.giocatore;
+  entra(s){try{A.loadChar('khora')}catch(e){}OF.t=0;OF.fase='arrivo';OF.lite=true;OF.ltFine=false;OF.k={st:'nascosta',t:0,x:78,y:10.6};OF.pezzo=null;OF.vaso='giu';OF.bastone=false;OF.nposa=null;OF.p=s.giocatore;OF.ciuffo=true;OF.cu=-1;OF.cuF=-1;
     const p=s.giocatore,L=s.attori.leonardo,F={frontale:false};
     fadeTo(0,.9);s.occupato=true;document.getElementById('bHint').style.display='none';if(p){p.x=252;p.y=110;p.dir='W';p.state='idle'}
     s.sequenza(async()=>{await pausa(.8);
@@ -1062,7 +1065,7 @@ registraScena({
   aggiorna(s,dt){OF.t+=dt;OF.k.t+=dt;const M=s.attori.marco,P=s.attori.piero;if(M)M.visibile=false;if(P)P.visibile=false;
     if(OF.lite&&M&&P){const f=Math.floor(OF.t/1.3)%2;M.talking=f===0;P.talking=f===1}   // all'arrivo i fratelli stanno gia' litigando (gesti, senza parole)
     if(!OF.lite&&OF.ltFine!==true&&M&&P){OF.ltFine=true;M.talking=false;P.talking=false}
-    const K=OF.k;if(K.st==='salta'){const u=Math.min(1,K.t/1.4),e=u<.5?2*u*u:1-2*(1-u)*(1-u);K.x=78+(90-78)*u;K.y=12.6+(108-12.6)*e-Math.sin(u*Math.PI)*6}   // salto lento, si vede bene
+    const K=OF.k;if(K.st==='salta'){const u=Math.min(1,K.t/1.4),e=u<.5?2*u*u:1-2*(1-u)*(1-u);K.x=78+(90-78)*u;K.y=10.6+(108-10.6)*e-Math.sin(u*Math.PI)*6}   // salto lento, si vede bene
     else if(K.st==='scappa'){K.x=93-K.t*34;K.y=108}
     // zoom: Nick e i fratelli originali in alta risoluzione, animati mentre parlano
     window.CUP=[];const pl=s.giocatore;const z=window.__ZC&&window.__ZC.k>1.02;
@@ -1070,16 +1073,18 @@ registraScena({
     if(z&&pl&&M&&P){const hm=ofMecc(s);window.CUP.push(cuQ('cu_marco_t'+parlaF(M,OF.t,.2),M.x,M.y,hm),cuQ('cu_piero_t'+parlaF(P,OF.t,.6),P.x,P.y,hm),cuQ('cu_nick_t'+parlaF(pl,OF.t,.9),pl.x,pl.y,pl.altezza()*.97))}},
   sotto(gg,s){const t=OF.t,I=OF.img;gg.save();
     gg.fillStyle='rgba(24,17,10,.8)';for(const [x,y,a,sc] of OF_ZAMPE)ofZampa(gg,x,y,a,sc);   // impronte di gatto sporche d'olio
-    // ciuffo di pelo sulla targhetta del 42
-    for(const [dx,dy,r,c] of [[0,0,1.7,'#9a9aa0'],[1.5,.5,1.3,'#e8e8ea'],[-1.3,.7,1.2,'#6e6e76'],[.5,1.6,1.1,'#f0f0f2']]){gg.fillStyle=c;gg.beginPath();gg.arc(37.5+dx,52.5+dy,r,0,Math.PI*2);gg.fill()}
-    gg.strokeStyle='#d8d8dc';gg.lineWidth=.3;for(const [a,b] of [[2.6,-.8],[3,1.2],[-2.6,-.4],[1,3]]){gg.beginPath();gg.moveTo(37.5,52.8);gg.lineTo(37.5+a,52.8+b);gg.stroke()}
+    // ciuffo di pelo impigliato sulla targhetta del 42 (finche' Nick non lo prende)
+    if(OF.ciuffo){gg.fillStyle='#2a2a30';gg.beginPath();gg.ellipse(38,53,3.4,2.4,-.3,0,Math.PI*2);gg.fill();
+      for(const [dx,dy,r,c] of [[0,0,2.2,'#8a8a92'],[1.6,.4,1.6,'#e6e6ea'],[-1.5,.6,1.5,'#5e5e66'],[.4,1.4,1.3,'#f4f4f6'],[-.4,-1,1.2,'#b8b8be']]){gg.fillStyle=c;gg.beginPath();gg.arc(38+dx,53+dy,r,0,Math.PI*2);gg.fill()}
+      gg.strokeStyle='#e8e8ec';gg.lineWidth=.35;for(const [a,b] of [[3.4,-1.4],[3.8,1.2],[-3.4,-.8],[1.2,3.2],[-2,2.8]]){gg.beginPath();gg.moveTo(38,53);gg.lineTo(38+a,53+b);gg.stroke()}}
     gg.restore();
     // Khora dietro il vaso, poi il vaso (rovesciato o rimesso in piedi)
     const K=OF.k,kh=()=>{if(K.st==='nascosta'||K.st==='dorme')ofKhora(gg,'sleep_curled',K.x,K.y,false);else if(K.st==='sveglia'){ofKhora(gg,K.t<.8?'stretch':'loaf',K.x,K.y,false);ofPezzo(gg,K.x+3.6,K.y-3.4,t)}};
     if(OF.vaso==='giu')kh();   // nascosta DIETRO il vaso rovesciato; col vaso in piedi si vede accanto
-    if(OF.vaso==='giu'&&I.vgiu.complete&&I.vgiu.naturalWidth){const w=22,h=w*I.vgiu.naturalHeight/I.vgiu.naturalWidth;gg.save();gg.imageSmoothingEnabled=true;gg.drawImage(I.vgiu,59,12.8-h,w,h);gg.restore()}
+    if(OF.vaso==='giu'&&I.vgiu.complete&&I.vgiu.naturalWidth){const w=22,h=w*I.vgiu.naturalHeight/I.vgiu.naturalWidth;gg.save();gg.imageSmoothingEnabled=true;gg.drawImage(I.vgiu,59,10.8-h,w,h);gg.restore()}
     else if(OF.vaso==='su'&&I.vsu.complete)gg.drawImage(I.vsu,58,0,19,13.5);
     if(OF.vaso==='su')kh();
+    if(I.ring.complete&&I.ring.naturalWidth){gg.save();gg.imageSmoothingEnabled=false;gg.drawImage(I.ring,56,0,32,13.5);gg.restore()}   // la ringhiera sta DAVANTI al vaso e a Khora
     // il bastone appoggiato al pilastro accanto al portone
     if(!OF.bastone&&I.bast.complete&&I.bast.naturalWidth){const h=58,w=h*I.bast.naturalWidth/I.bast.naturalHeight;gg.save();gg.imageSmoothingEnabled=true;gg.drawImage(I.bast,164-w/2,105-h,w,h);gg.restore()}
     // i due meccanici (se non c'e' lo zoom)
@@ -1088,6 +1093,8 @@ registraScena({
         gg.save();gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.globalAlpha=.3;gg.fillStyle='#000';gg.beginPath();gg.ellipse(a.x,a.y,5,1,0,0,Math.PI*2);gg.fill();gg.globalAlpha=1;gg.drawImage(im,a.x-w*ax,a.y-hm,w,hm);gg.restore()}}
     if(OF.pezzo)ofPezzo(gg,OF.pezzo.x,OF.pezzo.y-.6,t)},
   sopra(gg,s){const K=OF.k,t=OF.t,pl=s.giocatore;
+    if(OF.cu>=0&&OF.img.ciuffo.complete){const a=Math.min(1,(t-OF.cu)/.22)*(OF.cuF>=0?Math.max(0,1-(t-OF.cuF)/.3):1),w=64,x=(W-w)/2,y=(H-w)/2-4;   // primo piano, come gli altri oggetti
+      gg.save();gg.globalAlpha=.82*a;gg.fillStyle='#05070c';gg.fillRect(0,0,W,H);gg.globalAlpha=a;gg.fillStyle='#d8cfb0';gg.fillRect(x-3,y-3,w+6,w+6);gg.fillStyle='#1c130d';gg.fillRect(x-2,y-2,w+4,w+4);gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(OF.img.ciuffo,x,y,w,w);gg.restore()}
     if(OF.nposa!==null&&pl){const n='nick_bastone'+OF.nposa,im=OF.img.nb[OF.nposa];if(im&&im.complete&&im.naturalWidth){const h=pl.altezza()*.97*(CUAX[n+'_h']||1),w=h*im.naturalWidth/im.naturalHeight,ax=CUAX[n]===undefined?.5:CUAX[n];
       gg.save();gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(im,pl.x-w*ax,pl.y-h,w,h);gg.restore()}}   // Nick col bastone
     if(K.st==='salta'){ofKhora(gg,K.t<1.1?'jump':'pounce_crouch',K.x,K.y,false);ofPezzo(gg,K.x+4.5,K.y-3.6,t)}
