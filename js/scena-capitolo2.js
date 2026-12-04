@@ -1164,51 +1164,65 @@ function lkRotelle(gg,b,F,fisse){const fx0=b.x+F[0]*b.w,fx1=b.x+F[2]*b.w,fy0=b.y
   return {fx0,fx1,fy0,fy1,cw}}
 function lkRuota(i,d){if(LK.aperto)return;LK.cif[i]=(LK.cif[i]+d+10)%10;LK.rot[i]=-d;try{A.sfx.plic()}catch(e){}
   if(LK.cif.every((v,j)=>v===LK.giusto[j])){LK.aperto=true;LK.tA=LK.t;try{A.sfx.take&&A.sfx.take()}catch(e){}}}
-/* (4 dic) ENIGMA 3 - LA PARETE DEGLI ATTREZZI (dentro l'officina, dopo il lucchetto).
-   Primo piano del pannello forato: in alto le sagome dipinte degli 8 attrezzi (in ordine mescolato), in basso gli attrezzi sparsi, sdraiati.
-   Si trascina ogni attrezzo sulla sua sagoma: giusto = si aggancia (thud), sbagliato = suono di errore e l'attrezzo torna giu'.
-   Le 5 chiavi sono uguali ma di misure diverse: il punto dell'enigma e' riconoscerle a occhio. C'e' un tempo (barra in alto):
-   allo scadere gli attrezzi appesi cadono e si ricomincia (solo suono, niente scritte). Fogli: sprite oggetti/fogli generati/attrezzi-parete-r1.png,
-   parete-forata-r1.png; ritaglio con _strumenti/officina_attrezzi.py. Prova diretta: ?c2-officina-dentro&attrezzi */
+/* (6 dic) ENIGMA 3 - LA PARETE DEGLI ATTREZZI, versione difficile (dentro l'officina, dopo il lucchetto).
+   Niente sagome: sul pannello ci sono solo 10 ganci a distanze irregolari per 8 attrezzi (2 restano vuoti). All'inizio si vede per 5 s la FOTO (polaroid) di come Piero tiene la parete,
+   poi resta piccola appuntata in alto a destra: toccarla la riapre per 2,5 s ma costa 6 s di tempo.
+   Gli attrezzi si appendono a qualunque gancio (e si possono staccare e spostare); il controllo arriva solo a parete PIENA:
+   quelli giusti restano (bloccati), quelli sbagliati cadono giu' con il suono di errore. Le 5 chiavi sono uguali e cambiano solo di misura.
+   Tempo 60 s: allo scadere cade tutto, si rivede la foto e si ricomincia (solo suoni, niente scritte).
+   Fogli: sprite oggetti/fogli generati/attrezzi-parete-r1.png, parete-forata-r1.png; ritaglio con _strumenti/officina_attrezzi.py. Prova diretta: ?c2-officina-dentro&attrezzi */
 const AT_NOMI=['chiave1','chiave2','chiave3','chiave4','chiave5','martello','cacciavite','pinza'];
-const AT={on:false,a:0,T:45,tempo:45,stato:'gioca',tS:0,fl:0,esito:false,drag:null,att:[],sag:{},
+const AT={on:false,a:0,T:60,tempo:60,stato:'gioca',tS:0,fl:0,esito:false,drag:null,att:[],sag:{},foto:0,
   img:Object.fromEntries(AT_NOMI.map(n=>[n,mkImg('img/emb/attrezzo_'+n+'_r1.png')]))};
 const AT_BG=mkImg('img/scene/parete-attrezzi.png');window.__AT=AT;
-const AT_ORD=['chiave3','martello','chiave1','chiave5','pinza','chiave2','cacciavite','chiave4'];   // ordine delle sagome sulla parete (da sinistra)
+const AT_ORD=['chiave3','martello',null,'chiave1','chiave5','pinza','chiave2',null,'cacciavite','chiave4'];   // la parete giusta, gancio per gancio (da sinistra); null = gancio che resta vuoto
+const AT_HX=[20,44,64,80,98,120,142,158,174,198];   // 10 ganci a distanze irregolari per 8 attrezzi
 const AT_RIGHE=[['chiave5','cacciavite','chiave2','pinza'],['martello','chiave1','chiave4','chiave3']];   // come stanno sparsi in basso
-const AT_TOP=13,AT_RY=[84,104];
+const AT_TOP=13,AT_RY=[84,104],AT_MINI={x:212,y:.5,w:24,h:15};   // la foto piccola appuntata in alto a destra
 function atDim(n){const im=AT.img[n];return im.naturalWidth?{w:im.naturalWidth/2,h:im.naturalHeight/2}:{w:10,h:44}}
-function atSlot(i){const d=atDim(AT_ORD[i]);return {x:22+i*28,y:AT_TOP+d.h/2}}
+function atPos(i,n){return {x:AT_HX[i],y:AT_TOP+atDim(n).h/2}}   // l'attrezzo n appeso al gancio i
 function atSag(n,col){const k=n+col;if(AT.sag[k])return AT.sag[k];const im=AT.img[n];if(!im.naturalWidth)return null;
   const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,c.width,c.height);return AT.sag[k]=c}
-function atReset(){AT.att=[];for(let r=0;r<2;r++){const row=AT_RIGHE[r],gap=7,tot=row.reduce((a,n)=>a+atDim(n).h,0)+gap*(row.length-1);let x=(W-tot)/2;
-    row.forEach((n,k)=>{const d=atDim(n),cx=x+d.h/2,rot=(k%2?-1:1)*Math.PI/2+((k*7+r*3)%5-2)*.04;AT.att.push({n,cx,cy:AT_RY[r],rot,hx:cx,hy:AT_RY[r],hr:rot,su:-1,vy:0});x+=d.h+gap})}
-  AT.tempo=AT.T;AT.stato='gioca';AT.tS=0;AT.drag=null}
+function atReset(){AT.att=[];for(let r=0;r<2;r++){const row=AT_RIGHE[r],gap=6,tot=row.reduce((a,n)=>a+atDim(n).h,0)+gap*(row.length-1);let x=(W-tot)/2;
+    row.forEach((n,k)=>{const d=atDim(n),cx=x+d.h/2,rot=(k%2?-1:1)*Math.PI/2+((k*7+r*3)%5-2)*.04;AT.att.push({n,cx,cy:AT_RY[r],rot,hx:cx,hy:AT_RY[r],hr:rot,su:-1,ok:false,vy:0});x+=d.h+gap})}
+  AT.tempo=AT.T;AT.stato='gioca';AT.tS=0;AT.drag=null;AT.foto=5}
 function atColpito(t,x,y){const d=atDim(t.n),c=Math.cos(-t.rot),s=Math.sin(-t.rot),dx=x-t.cx,dy=y-t.cy,lx=dx*c-dy*s,ly=dx*s+dy*c;return Math.abs(lx)<d.w/2+2.5&&Math.abs(ly)<d.h/2+2.5}
-function atSlotVicino(t){let b=-1,bd=1e9;for(let i=0;i<8;i++){if(AT.att.some(q=>q.su===i))continue;const sl=atSlot(i),dx=Math.abs(t.cx-sl.x),dy=Math.abs(t.cy-sl.y);if(dx<11&&dy<14&&dx+dy<bd){bd=dx+dy;b=i}}return b}
+function atGancioVicino(t){const top=t.cy-atDim(t.n).h/2;if(top>AT_TOP+16||top<AT_TOP-14)return -1;let b=-1,bd=13;for(let i=0;i<AT_HX.length;i++){if(AT.att.some(q=>q!==t&&q.su===i))continue;const dx=Math.abs(t.cx-AT_HX[i]);if(dx<bd){bd=dx;b=i}}return b}
 function atDisegna(gg,n,cx,cy,rot,col,k){const im=col?atSag(n,col):AT.img[n];if(!im||!(im.width||im.naturalWidth))return;const d=atDim(n);k=k||1;gg.save();gg.translate(cx,cy);gg.rotate(rot);gg.drawImage(im,-d.w*k/2,-d.h*k/2,d.w*k,d.h*k);gg.restore()}
-function atGiu(s,x,y){if(AT.stato!=='gioca'||AT.a<1)return;for(let i=AT.att.length-1;i>=0;i--){const t=AT.att[i];if(t.su>=0)continue;if(atColpito(t,x,y)){AT.att.splice(i,1);AT.att.push(t);AT.drag=t;t.cx=x;t.cy=y-6;A.sfx.plic();return}}}
+function atDentroFoto(x,y){const m=AT_MINI;return x>m.x-3&&x<m.x+m.w+3&&y>m.y-3&&y<m.y+m.h+3}
+function atGiu(s,x,y){if(AT.a<1)return;if(AT.foto>0){if(AT.foto<4.2)AT.foto=0;return}   // la foto aperta si chiude toccando
+  if(AT.stato!=='gioca')return;
+  if(atDentroFoto(x,y)){AT.foto=2.5;AT.tempo=Math.max(.5,AT.tempo-6);A.sfx.plic();return}   // riguardare la foto costa tempo
+  for(let i=AT.att.length-1;i>=0;i--){const t=AT.att[i];if(t.ok)continue;if(atColpito(t,x,y)){AT.att.splice(i,1);AT.att.push(t);AT.drag=t;t.su=-1;t.giu=false;t.cx=x;t.cy=y-6;A.sfx.plic();return}}}
 function atMuovi(s,x,y){const t=AT.drag;if(!t)return;t.cx=Math.max(4,Math.min(W-4,x));t.cy=Math.max(4,Math.min(H-4,y-6))}
-function atSu(s,x,y){const t=AT.drag;AT.drag=null;if(!t||AT.stato!=='gioca')return;const i=atSlotVicino(t);if(i<0){A.sfx.plic();return}
-  if(AT_ORD[i]!==t.n){A.sfx.no();return}   // sagoma sbagliata: torna giu'
-  t.su=i;A.sfx.thud();if(AT.att.every(q=>q.su>=0)){AT.stato='fatto';AT.tS=0;AT.fl=1;AT.esito=true;try{A.sfx.take()}catch(e){}}}
+function atSu(s,x,y){const t=AT.drag;AT.drag=null;if(!t||AT.stato!=='gioca')return;const i=atGancioVicino(t);if(i<0)return;
+  t.su=i;A.sfx.thud();if(AT.att.every(q=>q.su>=0)){AT.stato='verifica';AT.tS=0}}   // parete piena: si controlla
 function atAggiorna(s,dt){if(AT.on)AT.a=Math.min(1,AT.a+dt/.35);else AT.a=Math.max(0,AT.a-dt/.35);if(AT.a<=0)return;AT.fl=Math.max(0,AT.fl-dt*1.4);
-  if(AT.stato==='gioca'&&AT.on&&AT.a>=1){AT.tempo-=dt;if(AT.tempo<=0){AT.tempo=0;AT.stato='crollo';AT.tS=0;AT.drag=null;AT.fl=1;AT.esito=false;A.sfx.no();for(const t of AT.att)if(t.su>=0){t.vy=-20-Math.random()*30;t.giu=true}}}
+  if(AT.foto>0&&AT.a>=1){AT.foto=Math.max(0,AT.foto-dt)}
+  else if(AT.stato==='gioca'&&AT.on&&AT.a>=1){AT.tempo-=dt;if(AT.tempo<=0){AT.tempo=0;AT.stato='crollo';AT.tS=0;AT.drag=null;AT.fl=1;AT.esito=false;A.sfx.no();for(const t of AT.att)if(t.su>=0){t.vy=-20-Math.random()*30;t.giu=true}}}
   for(const t of AT.att){if(t===AT.drag){t.rot+=(0-t.rot)*Math.min(1,dt*14);continue}
-    if(AT.stato==='crollo'&&t.giu){t.vy+=320*dt;t.cy+=t.vy*dt;t.rot+=dt*(t.n.length%2?3:-3);continue}
-    let tx=t.hx,ty=t.hy,tr=t.hr;if(t.su>=0){const sl=atSlot(t.su);tx=sl.x;ty=sl.y;tr=0}const k=Math.min(1,dt*(t.su>=0?22:10));t.cx+=(tx-t.cx)*k;t.cy+=(ty-t.cy)*k;t.rot+=(tr-t.rot)*k}
+    if(t.giu){t.vy+=320*dt;t.cy+=t.vy*dt;t.rot+=dt*(t.n.length%2?3:-3);if(AT.stato!=='crollo'&&t.cy>H+30){t.giu=false;t.cx=t.hx;t.cy=t.hy-60;t.rot=t.hr}continue}
+    let tx=t.hx,ty=t.hy,tr=t.hr;if(t.su>=0){const p=atPos(t.su,t.n);tx=p.x;ty=p.y;tr=0}const k=Math.min(1,dt*(t.su>=0?22:10));t.cx+=(tx-t.cx)*k;t.cy+=(ty-t.cy)*k;t.rot+=(tr-t.rot)*k}
+  if(AT.stato==='verifica'){AT.tS+=dt;if(AT.tS>.7){let sb=0;for(const t of AT.att){if(AT_ORD[t.su]===t.n)t.ok=true;else{sb++;t.su=-1;t.vy=-15;t.giu=true}}   // gli sbagliati cadono
+      if(sb){AT.stato='gioca';A.sfx.no()}else{AT.stato='fatto';AT.tS=0;AT.fl=1;AT.esito=true;try{A.sfx.take()}catch(e){}}}}
   if(AT.stato==='crollo'){AT.tS+=dt;if(AT.tS>1.1){atReset();A.sfx.thud()}}
   if(AT.stato==='fatto'){AT.tS+=dt;if(AT.tS>1.6&&AT.on){AT.on=false;s.sequenza(()=>atFinale(s))}}}
+function atFoto(gg,x,y,w,rot){const h=w*.5,bo=Math.max(1,w*.045),bb=bo*2;gg.save();gg.translate(x+w/2,y+(h+bo+bb)/2);gg.rotate(rot||0);gg.translate(-w/2,-(h+bo+bb)/2);   // la polaroid della parete in ordine
+  gg.fillStyle='rgba(0,0,0,.4)';gg.fillRect(bo*.6,bo*.8,w+bo*2,h+bo+bb);gg.fillStyle='#ece6d6';gg.fillRect(-bo,-bo,w+bo*2,h+bo+bb);
+  gg.save();gg.beginPath();gg.rect(0,0,w,h);gg.clip();gg.scale(w/W,h/H);if(AT_BG.naturalWidth)gg.drawImage(AT_BG,0,0,W,H);
+  atGanci(gg,-1);for(let i=0;i<AT_ORD.length;i++){const n=AT_ORD[i];if(!n)continue;const p=atPos(i,n);atDisegna(gg,n,p.x,p.y,0)}gg.fillStyle='rgba(255,226,170,.12)';gg.fillRect(0,0,W,H);gg.restore();gg.restore()}
+function atGanci(gg,vic){for(let i=0;i<AT_HX.length;i++){const x=AT_HX[i];gg.fillStyle=i===vic?'#e8dcc0':'#14161c';gg.fillRect(x-1.2,AT_TOP-2.6,2.4,2.4);gg.fillStyle='#8d92a0';gg.fillRect(x-1.2,AT_TOP-2.6,2.4,.6)}}   // i ganci
 function atSopra(gg,s){if(AT.a<=0)return;const t=LK.t;gg.save();gg.globalAlpha=AT.a;gg.fillStyle='#05070c';gg.fillRect(0,0,W,H);
   gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';if(AT_BG.complete&&AT_BG.naturalWidth)gg.drawImage(AT_BG,0,0,W,H);
   gg.fillStyle='rgba(6,8,14,.42)';gg.fillRect(10,74,220,35);gg.fillStyle='#4a2a12';gg.fillRect(10,73,220,1.6);gg.fillStyle='#9a6a30';gg.fillRect(10,73,220,.5);   // la parte bassa del pannello, dove sono sparsi gli attrezzi
-  const vic=AT.drag?atSlotVicino(AT.drag):-1;
-  for(let i=0;i<8;i++){const n=AT_ORD[i],sl=atSlot(i),d=atDim(n);gg.fillStyle='#14161c';gg.fillRect(sl.x-1,AT_TOP-2.5,2,2);gg.fillStyle='#7d8290';gg.fillRect(sl.x-1,AT_TOP-2.5,2,.6);   // gancio
-    if(AT.att.some(q=>q.su===i))continue;gg.globalAlpha=AT.a*(i===vic?.85:.5);atDisegna(gg,n,sl.x,sl.y,0,'#efe6cf');gg.globalAlpha=AT.a}   // la sagoma dipinta
+  const vic=AT.drag?atGancioVicino(AT.drag):-1;
+  atGanci(gg,vic);
   for(const q of AT.att){if(q===AT.drag)continue;gg.globalAlpha=AT.a*.45;atDisegna(gg,q.n,q.cx+1.2,q.cy+1.4,q.rot,'#000');gg.globalAlpha=AT.a;atDisegna(gg,q.n,q.cx,q.cy,q.rot)}
   if(AT.drag){const q=AT.drag;gg.globalAlpha=AT.a*.4;atDisegna(gg,q.n,q.cx+3,q.cy+4,q.rot,'#000',1.04);gg.globalAlpha=AT.a;atDisegna(gg,q.n,q.cx,q.cy,q.rot,null,1.04)}   // l'attrezzo in mano, un po' sollevato
-  const f=AT.tempo/AT.T,bw=200,bx=20;gg.fillStyle='rgba(0,0,0,.65)';gg.fillRect(bx-1,2,bw+2,4);   // il tempo
+  const f=AT.tempo/AT.T,bw=180,bx=20;gg.fillStyle='rgba(0,0,0,.65)';gg.fillRect(bx-1,2,bw+2,4);   // il tempo
   const rr=Math.round(240-60*f),gv=Math.round(70+150*f);gg.fillStyle=f<.22&&AT.stato==='gioca'&&Math.sin(t*14)>0?'#ff3a2a':'rgb('+rr+','+gv+',60)';gg.fillRect(bx,3,bw*f,2);
+  const m=AT_MINI;atFoto(gg,m.x,m.y,m.w*.92,-.07);gg.fillStyle='#c23a2a';gg.fillRect(m.x+m.w*.44,m.y,1.4,1.4);   // la foto appuntata (puntina rossa)
+  if(AT.foto>0){const k=Math.min(1,AT.foto/.25);gg.globalAlpha=AT.a*.7*k;gg.fillStyle='#05070c';gg.fillRect(0,0,W,H);gg.globalAlpha=AT.a*k;atFoto(gg,28,6,184,-.02)}   // la foto ingrandita
   if(AT.fl>0){gg.globalAlpha=Math.min(.4,AT.fl*.45)*AT.a;gg.fillStyle=AT.esito?'#9dff9d':'#ff5a40';gg.fillRect(0,0,W,H)}
   gg.restore()}
 function atApri(){atReset();AT.on=true;AT.a=0;AT.fl=0}
