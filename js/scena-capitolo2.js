@@ -1140,8 +1140,8 @@ const LK_SEGNI=[   // (5 dic, quarte correzioni) cifre scritte A MANO, visibili 
   {d:7,n:2,x:156,y:45.4,k:.75,tipo:'gesso',col:'rgba(244,238,222,.8)'},     // piccola, col gessetto sull'auto del poster giallo
   {d:2,n:3,x:217.2,y:42,k:1,tipo:'pennarello',col:'rgba(56,42,50,.68)'}];   // media, a pennarello sul pilastro di destra
 const LK_AUTO=[{n:'delorean',x:96,y:88,ru:1.94,flip:false,img:mkImg('img/emb/delorean_34_r1.png')},   // (5 dic) sul ponte mobile (a terra), il muso verso destra ben visibile
-  {n:'kitt',x:176,y:84,ru:2.26,flip:true,led:[.773,.8915,.5164,.5559],img:mkImg('img/emb/kitt_34_r1.png')}];   // a destra, muso a sinistra: il led rosso si vede libero
-const LK_DAVANTI=[[61.6,75,16.8,17.6]];   // pezzi dello sfondo DAVANTI alle auto: la cassettiera blu (davanti alla coda della DeLorean)
+  {n:'kitt',x:182,y:93,ru:2.26,flip:true,led:[.773,.8915,.5164,.5559],img:mkImg('img/emb/kitt_34_r1.png')}];   // (5 dic) a terra nel rettangolo giallo, muso a sinistra col led libero; la coda passa dietro il pilastro di destra
+const LK_DAVANTI=[[61.6,75,16.8,17.6],[212,30,10.4,82]];   // pezzi dello sfondo DAVANTI alle auto: la cassettiera blu (coda della DeLorean) e il pilastro di destra (coda di KITT)
 const LK_BG=mkImg('img/scene/officina-4.png');
 const LK_FONT={5:['111','100','111','001','111'],2:['111','001','111','100','111'],4:['101','101','111','001','001'],7:['111','001','010','010','010']};
 const LK_FIN=[.185,.552,.83,.758],LK_FINA=[.125,.603,.602,.79];   // finestra delle rotelle nelle immagini del lucchetto chiuso / aperto (frazioni x0,y0,x1,y1)
