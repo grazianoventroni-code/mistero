@@ -1136,11 +1136,11 @@ const LK={t:0,fase:'arrivo',on:false,a:0,cif:[0,0,0],rot:[0,0,0],aperto:false,tA
   img:{chiuso:mkImg('img/emb/lucchetto_chiuso_r1.png'),aperto:mkImg('img/emb/lucchetto_aperto_r1.png')}};
 window.__LK=LK;
 const LK_SEGNI=[   // (5 dic, quarte correzioni) cifre scritte A MANO, visibili ma mimetizzate, di misure diverse, senza toccare niente
-  {d:4,n:1,x:57.6,y:40,k:1.5,tipo:'pennarello',col:'rgba(40,32,36,.58)'},   // grande e sbiadita, a pennarello sul pilastro di sinistra
-  {d:7,n:2,x:156,y:45.4,k:.75,tipo:'gesso',col:'rgba(244,238,222,.8)'},     // piccola, col gessetto sull'auto del poster giallo
-  {d:2,n:3,x:217.2,y:42,k:1,tipo:'pennarello',col:'rgba(56,42,50,.68)'}];   // media, a pennarello sul pilastro di destra
+  {d:4,n:1,x:57.6,y:40,k:1.5,tipo:'pennarello',col:'rgba(40,32,36,.4)'},   // grande e sbiadita, a pennarello sul pilastro di sinistra
+  {d:7,n:2,x:156,y:45.4,k:.75,tipo:'gesso',col:'rgba(244,238,222,.56)'},     // piccola, col gessetto sull'auto del poster giallo
+  {d:2,n:3,x:217.2,y:42,k:1,tipo:'pennarello',col:'rgba(56,42,50,.47)'}];   // media, a pennarello sul pilastro di destra
 const LK_AUTO=[{n:'delorean',x:96,y:88,ru:1.94,flip:false,img:mkImg('img/emb/delorean_34_r1.png')},   // (5 dic) sul ponte mobile (a terra), il muso verso destra ben visibile
-  {n:'kitt',x:182,y:93,ru:2.26,flip:true,led:[.773,.8915,.5164,.5559],img:mkImg('img/emb/kitt_34_r1.png')}];   // (5 dic) a terra nel rettangolo giallo, muso a sinistra col led libero; la coda passa dietro il pilastro di destra
+  {n:'kitt',x:182,y:93,ru:2.19,flip:true,led:[.773,.8915,.5164,.5559],img:mkImg('img/emb/kitt_34_r1.png')}];   // (5 dic) a terra nel rettangolo giallo, muso a sinistra col led libero; la coda passa dietro il pilastro di destra
 const LK_DAVANTI=[[61.6,75,16.8,17.6],[212,30,10.4,82]];   // pezzi dello sfondo DAVANTI alle auto: la cassettiera blu (coda della DeLorean) e il pilastro di destra (coda di KITT)
 const LK_BG=mkImg('img/scene/officina-4.png');
 const LK_FONT={5:['111','100','111','001','111'],2:['111','001','111','100','111'],4:['101','101','111','001','001'],7:['111','001','010','010','010']};
