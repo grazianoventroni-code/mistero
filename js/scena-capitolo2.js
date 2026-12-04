@@ -1007,6 +1007,7 @@ window.__OF=OF;
 for(const n of ['marco','piero'])for(let i=0;i<8;i++)cuImg('cu_'+n+'_t'+i);
 for(let i=0;i<6;i++)cuImg('nb_'+i);for(let i=0;i<8;i++)cuImg('nw_'+i);for(let i=0;i<3;i++)cuImg('nm_'+i);   // pose di Nick (bastone, ciuffo) precaricate: niente sparizioni
 const OF_KSC=.38;   // Khora: una sola dimensione (5% meno di prima in strada)
+window.__OF=OF;   // per le prove automatiche
 const OF_KFR={sleep_curled:.94,stretch:1.25,loaf:.97,front:.75,jump:1.23,pounce_crouch:1.19};   // i fotogrammi dell'atlante di Khora sono disegnati a scale diverse: questi fattori li riportano alla misura della camminata   // Khora: un gatto vero e' lungo (coda compresa) circa il 40% dell'altezza di un uomo
 function ofNickH(s,y){const pl=s.giocatore;return pl&&pl.c&&pl.c.ready?pl.c.h/RS*s.scala(y):40}   // altezza di Nick a quella profondita'
 function ofMecc(s){return ofNickH(s,108)*.93}   // i fratelli: altezza fissa (non cambia se Nick passa dietro)
@@ -1082,7 +1083,7 @@ function ofPandaDisegna(gg,s,sopra){const a=OF.pa,dav=ofPandaDavanti(s);
   ofNebbia(gg,s,true,dav)}   // buio e nebbia sempre sotto i personaggi
   if(!a||dav!==!!sopra)return;
   let f;if(a.giro!==undefined){const k=Math.min(9,Math.floor(a.giro)),fr=a.giro-k,i=OF_GIRO[k],kA='g'+i+(i===9&&a.vuota?'v':'m');if(k<9&&fr>0){const kB='g'+OF_GIRO[k+1]+'m',A=ofPandaMis(s,kA),B=ofPandaMis(s,kB);   // (6 dic 06:20) tra una posa e la successiva: tutte e due stirate alla stessa sagoma, che cresce piano, e la nuova affiora
-      if(A&&B){const d={w:A.w+(B.w-A.w)*fr,h:A.h+(B.h-A.h)*fr};f=ofPandaAuto(gg,s,kA,1,d);ofPandaAuto(gg,s,kB,ofLiscio(fr),{w:d.w,h:d.h,ns:true})}else f=ofPandaAuto(gg,s,kA,1)}else f=ofPandaAuto(gg,s,kA,1)}   // (6 dic 05:50) la sterzata: 7 pose (da 0 a 45 gradi) in rapida successione, come fotogrammi
+      if(A&&B){const d={w:A.w+(B.w-A.w)*fr,h:A.h+(B.h-A.h)*fr};f=ofPandaAuto(gg,s,kA,1,d);ofPandaAuto(gg,s,kB,ofPasso(fr,.3,.7),{w:d.w,h:d.h,ns:true})}else f=ofPandaAuto(gg,s,kA,1)}else f=ofPandaAuto(gg,s,kA,1)}   // (6 dic 05:50) la sterzata: 7 pose (da 0 a 45 gradi) in rapida successione, come fotogrammi
   else{f=ofPandaAuto(gg,s,a.im,1-(a.mix||0));ofPandaAuto(gg,s,a.im2||a.im,a.mix||0)}   // di fronte -> di tre quarti, in dissolvenza mentre gira
   if(!dav)ofNebbia(gg,s,false);
   if(f&&a.buio>0){const {x0,y0,w,h}=f,k=(1-(a.mix||0))*(a.al===undefined?1:a.al),fd=a.im.endsWith('34d'),FA=a.giro!==undefined?[[.21,.72],[.79,.72]]:fd?[[.91,.6],[.62,.65]]:f.tq?[[.08,.6],[.38,.65]]:[[.19,.55],[.81,.55]];gg.save();gg.globalCompositeOperation='lighter';
@@ -1101,7 +1102,9 @@ function ofTween(o,k,v,dur){const v0=o[k],t0=performance.now();return new Promis
 const ofLiscio=u=>u<=0?0:u>=1?1:u*u*u*(u*(u*6-15)+10),ofPasso=(u,a,b)=>ofLiscio((u-a)/(b-a)),ofGob=(y,a,b)=>y<=a||y>=b?0:Math.sin(Math.PI*(y-a)/(b-a));
 function ofUscita(dur){const a=OF.pa,t0=performance.now(),X0=a.x;return new Promise(r=>{const iv=setInterval(()=>{const q=Math.min(1,(performance.now()-t0)/1000/dur),u=ofLiscio(q);   // una sola curva, velocita' che sale e scende senza scatti
     if(u<.6){a.x=X0;a.y=89+19*(u/.6)}else{const v=(u-.6)/.4,m=1-v;a.x=m*m*X0+2*m*v*X0+v*v*87;a.y=m*m*108+2*m*v*114+v*v*120}   // (6 dic 04:50) dal lato sinistro dell'officina, dritta verso di noi, poi curva verso la strada
-    a.al=ofPasso(q,0,.22);a.buio=1-ofPasso(a.y,102,107.5);   // sagoma nera finche' non spunta dalla nebbia, poi il rossoa.giro=9*ofLiscio(Math.min(1,Math.max(0,(u-.57)/.28)));   // la sterzata: parte piano, gira, si assestaa.inc=-.055*ofGob(a.y,112.5,117)+.03*ofGob(a.y,116.5,120);   // compare in dissolvenza ed esce dal buio; gira; il muso scende dal gradino, poi le ruote dietro
+    a.al=ofPasso(q,0,.22);a.buio=1-ofPasso(a.y,102,107.5);   // sagoma nera finche' non spunta dalla nebbia, poi il rosso
+    a.giro=9*Math.min(1,Math.max(0,(q-.5)/.26));   // (6 dic 07:20) la sterzata: i 10 fotogrammi a passo costante, circa 2 secondi
+    a.inc=-.055*ofGob(a.y,112.5,117)+.03*ofGob(a.y,116.5,120);   // compare in dissolvenza ed esce dal buio; gira; il muso scende dal gradino, poi le ruote dietro
     A.setEng&&A.setEng(.55+1.05*Math.sin(Math.PI*Math.min(1,q*1.25)),true);if(q>=1){a.al=1;a.giro=9;a.inc=0;clearInterval(iv);r()}},16)})}   // rombo potente
 function ofPanda(s){const p=s.giocatore,M=s.attori.marco,L=s.attori.leonardo,F={frontale:false},clip=n=>{try{A.motore.suonaClip('audio/effetti/'+n+'.mp3',.9)}catch(e){}};
   OF.fase='panda';OF.vaso='su';OF.bastone='posato';OF.ciuffo=false;OF.k.st='via';OF.lite=false;OF.ltFine=false;OF.pa=null;OF.pm=null;OF.sogno=-1;OF.sognoFine=0;OF.buioG=1;if(L)L.visibile=false;
@@ -1111,7 +1114,7 @@ function ofPanda(s){const p=s.giocatore,M=s.attori.marco,L=s.attori.leonardo,F={
     await pausa(Math.max(.4,3.6-(OF.t-OF.sogno)));OF.sognoFine=OF.t+.4;await pausa(.8);
     A.musicStart&&A.musicStart('noir80',5);A.setEng&&A.setEng(.4,true);await pausa(1.2);   // nel buio un motore si accende, parte la musica
     for(const v of [1.6,.5,1.8,.6]){A.setEng&&A.setEng(v,true);await pausa(.45)}   // due sgasate
-    OF.pa={x:72,y:89,im:'marco',im2:'m34',giro:0,mix:0,sb:0,buio:1,inc:0,al:0};   // la Panda, Marco al volante, sul lato sinistro dell'officina
+    OF.pa={x:84,y:89,im:'marco',im2:'m34',giro:0,mix:0,sb:0,buio:1,inc:0,al:0};   // la Panda, Marco al volante, sul lato sinistro dell'officina
     const sob=setInterval(()=>{if(OF.pa)OF.pa.sb=Math.sin(performance.now()/55)*.25},30);
     await ofUscita(8.5);   // compare piano piano dal buio e dalla nebbia ed esce fino alla strada
     A.setEng&&A.setEng(0,false);clearInterval(sob);OF.pa.sb=0;clip('freno_mano_r1');await pausa(.9);
