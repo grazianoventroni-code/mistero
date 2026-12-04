@@ -849,7 +849,7 @@ registraScena({
       s.sequenza(async()=>{await pausa(1.0);
         if(esito==='vittoria'){await s.dici(p,"Ce l'ho fatta!",F);await pausa(.3);
           await s.dici(L,'È vero! Bravo! Ti aiuterò! Seguimi, vieni con me!',F);await pausa(.6);
-          try{A.setHint('CONTINUA…',true)}catch(e){}}                       // la scena successiva non c'e' ancora
+          s.vaiScena('c2-officina')}                                        // (4 dic) Leonardo accompagna Nick dai meccanici
         else{await s.dici(p,'Fammi riprovare.',F);await pausa(.3);await s.dici(L,'Vaaaaabene!',F);await pausa(.5);s.vaiScena('c2-basket-gioco')}});
       return}
     BK.camicia=false;
@@ -998,6 +998,85 @@ registraScena({
       gg.strokeStyle='#0c2a14';gg.lineWidth=6.2;gg.beginPath();gg.moveTo(-7.5,0);gg.lineTo(-2.5,6);gg.lineTo(8,-8.5);gg.stroke();
       gg.strokeStyle='#3df06a';gg.lineWidth=3.8;gg.beginPath();gg.moveTo(-7.5,0);gg.lineTo(-2.5,6);gg.lineTo(8,-8.5);gg.stroke();gg.restore()}}   // segno di spunta verde: canestro entrato
     if(MG.msg){const sc=2,w=txtW(MG.msg,sc);R(120-w/2-6,52,w+12,18,'#000');A.txt(MG.msg,120-w/2,57,'#ffe9a0',sc)}}
+});
+
+/* ---------------- (4 dic) OFFICINA DEI FRATELLI GIOVANNINI: Leonardo presenta Marco e Piero, il furto dello spinterogeno, la ladra e' Khora ---------------- */
+const OF={t:0,fase:'arrivo',lite:true,ind:new Set(),k:{st:'dorme',t:0,x:170,y:11},pezzo:null,kimg:null};
+window.__OF=OF;
+const OF_IND={olio:'Gocce d\'olio fresche... qualcuno ha portato via un pezzo unto. Vanno verso il palazzo.',
+  portone:'Impronte piccole e tonde, sporche d\'olio. Non sono scarpe...',
+  vasi:'Un vaso spostato, la terra smossa. Lassù è passato qualcuno di molto agile.',
+  civico:'Sul campanello c\'è un ciuffo di pelo grigio scuro e bianco.'};
+for(const n of ['marco','piero'])for(let i=0;i<8;i++)cuImg('cu_'+n+'_t'+i);
+function ofMecc(s){const pl=s.giocatore;return pl?pl.altezza()*.93:38}
+function ofKhora(gg,fr,x,y,flip,sc){const c=A.CHARS['khora'];if(!c||!c.ready||!c.img.naturalWidth)return;const f=c.fr[fr];if(!f)return;sc=sc||.16;
+  gg.save();gg.imageSmoothingEnabled=false;gg.translate(x,y);if(flip)gg.scale(-1,1);gg.drawImage(c.img,f.x,f.y,c.w,c.h,-c.w*sc/2,-c.h*sc,c.w*sc,c.h*sc);gg.restore()}
+function ofPezzo(gg,x,y,t){gg.save();gg.fillStyle='#2a2a30';gg.beginPath();gg.arc(x,y,1.3,0,Math.PI*2);gg.fill();gg.fillStyle='#c8ccd4';gg.fillRect(x-.4,y-1.6,.8,.8);   // lo spinterogeno: calotta scura e contatto lucido
+  gg.strokeStyle='#c43a2a';gg.lineWidth=.35;gg.beginPath();gg.moveTo(x+1,y-.3);gg.lineTo(x+2.4,y-1);gg.moveTo(x-1,y-.3);gg.lineTo(x-2.4,y-.9);gg.stroke();
+  if(Math.sin(t*6)>.6){gg.fillStyle='rgba(255,255,230,.9)';gg.fillRect(x+.2,y-2.2,.6,.6)}gg.restore()}
+async function ofKhoraFinale(s){const p=s.giocatore,F={frontale:false},K=OF.k;s.occupato=true;OF.fase='finale';
+  K.st='sveglia';K.t=0;await pausa(1.0);                                                     // si alza con lo spinterogeno in bocca
+  K.st='salta';K.t=0;await pausa(.9);A.sfx.plic();OF.pezzo={x:K.x,y:K.y};K.st='scappa';K.t=0;   // salta giu' e lo lascia cadere davanti a Nick
+  await pausa(1.6);K.st='via';
+  await p.vaiA(158,110,false,'W');try{p.pickUp&&p.pickUp()}catch(e){}await pausa(.6);OF.pezzo=null;A.sfx.plic();await pausa(.5);await p.vaiA(150,110,false,'W');p.dir='W';   // Nick raccoglie lo spinterogeno e torna dai fratelli
+  zoomCam(2.4,114,82,1.6);await pausa(1.4);const M=s.attori.marco,P=s.attori.piero;
+  await s.dici(M,'Khora! Di nuovo tu!',F);
+  await s.dici(P,'Quella gatta ruba tutto quello che luccica!',F);
+  await s.dici(p,'Caso risolto. Ora, la mia macchina?',F);
+  await s.dici(M,'Entra pure, ti sei guadagnato l\'officina!',F);
+  await pausa(.6);A.setHint('CONTINUA…',true)}                                                // dentro l'officina: il lucchetto e la parete degli attrezzi (da fare)
+async function ofIndizio(s,p,k){if(OF.fase!=='indagine')return;const F={frontale:false};
+  await s.dici(p,OF_IND[k],F);OF.ind.add(k);
+  if(OF.ind.size>=4){await pausa(.4);await s.dici(p,'Ho capito chi è il ladro!',F);OF.fase='accusa'}}
+registraScena({
+  id:'c2-officina',sfondo:'img/scene/officina-3.png',
+  giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:252,y:110,dir:'W'},
+  attori:[{nome:'leonardo',etichetta:'LEONARDO',x:266,y:112,dir:'W',vel:30},{nome:'marco',etichetta:'MARCO',x:78,y:108,dir:'E',visibile:false},{nome:'piero',etichetta:'PIERO',x:97,y:108,dir:'E',visibile:false}],
+  area:[[0,101],[240,101],[240,119],[0,119]],ostacoli:[],rif:[108,1.23],audioPassi:false,ambiente:{stanza:0,vento:.15,pioggia:0,fuoco:0},suggerimento:'',senzaEtichette:true,
+  punti:[
+    {nome:'',rect:[108,101,62,10],cammina:{x:142,y:111,dir:'W'},visibile:()=>OF.fase==='indagine',usa:async(s,p)=>ofIndizio(s,p,'olio')},
+    {nome:'',rect:[144,30,14,72],cammina:{x:150,y:109,dir:'N'},visibile:()=>OF.fase==='indagine',usa:async(s,p)=>ofIndizio(s,p,'portone')},
+    {nome:'',rect:[58,0,103,12],cammina:{x:118,y:110,dir:'N'},visibile:()=>OF.fase==='indagine',usa:async(s,p)=>ofIndizio(s,p,'vasi')},
+    {nome:'',rect:[26,49,12,10],cammina:{x:34,y:110,dir:'N'},visibile:()=>OF.fase==='indagine',usa:async(s,p)=>ofIndizio(s,p,'civico')},
+    {nome:'',rect:[71,66,14,42],get cammina(){const p=OF.p;return p?{x:p.x,y:p.y,dir:p.dir}:{x:150,y:110,dir:'W'}},visibile:()=>OF.fase==='accusa',usa:async(s,p)=>{A.sfx.no()}},                        // Marco: sbagliato (solo il suono)
+    {nome:'',rect:[90,66,14,42],get cammina(){const p=OF.p;return p?{x:p.x,y:p.y,dir:p.dir}:{x:150,y:110,dir:'W'}},visibile:()=>OF.fase==='accusa',usa:async(s,p)=>{A.sfx.no()}},                        // Piero: sbagliato
+    {nome:'',rect:[161,2,17,10],get cammina(){const p=OF.p;return p?{x:p.x,y:p.y,dir:p.dir}:{x:150,y:110,dir:'W'}},visibile:()=>OF.fase==='accusa',usa:async(s,p)=>{ofKhoraFinale(s)}}],               // Khora: e' lei!
+  entra(s){try{A.loadChar('khora')}catch(e){}OF.t=0;OF.fase='arrivo';OF.lite=true;OF.ltFine=false;OF.ind=new Set();OF.k={st:'dorme',t:0,x:170,y:11};OF.pezzo=null;OF.p=s.giocatore;const p=s.giocatore,L=s.attori.leonardo,F={frontale:false};
+    fadeTo(0,.9);s.occupato=true;document.getElementById('bHint').style.display='none';if(p){p.x=252;p.y=110;p.dir='W';p.state='idle'}
+    s.sequenza(async()=>{await pausa(.8);
+      await Promise.all([p.vaiA(150,110,false,'W'),vaiLibero(L,172,112)]);L.dir='W';p.dir='W';await pausa(.5);OF.lite=false;
+      await s.dici(L,'Ecco, loro sono miei amici, ti potranno aiutare con la tua macchina. Ora devo andare! Ciao!',F);
+      L.dir='E';await vaiLibero(L,266,112);L.visibile=false;await pausa(.4);p.dir='W';
+      zoomCam(2.4,114,82,1.6);await pausa(1.4);const M=s.attori.marco,P=s.attori.piero;   // zoom: Nick e i due fratelli
+      await s.dici(p,'Buongiorno! Mi manda Leonardo. Mi si è fusa la macchina, potete darci un\'occhiata?',F);
+      await s.dici(M,'Volentieri, ma oggi non si lavora: qualcuno ci ha rubato lo spinterogeno nuovo!',F);
+      await s.dici(P,'Rubato? L\'hai perso te, come sempre!',F);
+      await s.dici(M,'Io? Eri tu l\'ultimo a toccarlo!',F);
+      await s.dici(p,'Calma, calma. I misteri sono il mio mestiere. Lasciate fare a me.',F);
+      await s.dici(P,'Se ce lo ritrovi, la macchina te l\'aggiustiamo gratis!',F);
+      zoomCam(1,120,60,1.6);await pausa(1.0);OF.fase='indagine';s.occupato=false})},                           // ora si indaga: si toccano gli indizi
+  aggiorna(s,dt){OF.t+=dt;OF.k.t+=dt;const M=s.attori.marco,P=s.attori.piero;if(M)M.visibile=false;if(P)P.visibile=false;
+    if(OF.lite&&M&&P){const f=Math.floor(OF.t/1.3)%2;M.talking=f===0;P.talking=f===1}   // all'arrivo i fratelli stanno gia' litigando (gesti, senza parole)
+    if(!OF.lite&&OF.ltFine!==true&&M&&P){OF.ltFine=true;M.talking=false;P.talking=false}
+    const K=OF.k;if(K.st==='salta'){const u=Math.min(1,K.t/.9);K.x=170+(156-170)*u;K.y=11+(108-11)*u*u-Math.sin(u*Math.PI)*8}
+    else if(K.st==='scappa'){K.x=156-K.t*120;K.y=108}
+    // zoom: Nick e i fratelli originali in alta risoluzione, animati mentre parlano
+    window.CUP=[];const pl=s.giocatore;if(window.__ZC&&window.__ZC.k>1.02&&pl&&M&&P){pl.visibile=false;const hm=ofMecc(s);
+      window.CUP.push(cuQ('cu_marco_t'+parlaF(M,OF.t,.2),M.x,M.y,hm),cuQ('cu_piero_t'+parlaF(P,OF.t,.6),P.x,P.y,hm),cuQ('cu_nick_t'+parlaF(pl,OF.t,.9),pl.x,pl.y,pl.altezza()*.97))}
+    else if(pl)pl.visibile=true},
+  sotto(gg,s){const t=OF.t;gg.save();
+    gg.fillStyle='rgba(22,16,10,.78)';for(const [x,y,r] of [[166,108,1.3],[158,107,1.1],[149,108,1.2],[139,107.5,1],[129,108,1.1],[118,107,.9]]){gg.beginPath();gg.ellipse(x,y,r,r*.42,0,0,Math.PI*2);gg.fill()}   // gocce d'olio
+    gg.fillStyle='rgba(20,18,30,.55)';for(const [x,y] of [[151,96],[153,90],[150.5,84],[152.5,78]]){gg.beginPath();gg.arc(x,y,.7,0,Math.PI*2);gg.fill();for(const [a,b] of [[-.8,-1],[0,-1.3],[.8,-1]]){gg.beginPath();gg.arc(x+a,y+b,.3,0,Math.PI*2);gg.fill()}}   // impronte sul portone
+    gg.restore();
+    // i due meccanici (se non c'e' lo zoom) e Khora sul balcone
+    const M=s.attori.marco,P=s.attori.piero;if(!(window.__ZC&&window.__ZC.k>1.02)&&M&&P){const hm=ofMecc(s);
+      for(const [a,n,sd] of [[M,'marco',.2],[P,'piero',.6]]){const key='cu_'+n+'_t'+parlaF(a,t,sd),im=cuImg(key);if(!(im.complete&&im.naturalWidth))continue;const w=hm*im.naturalWidth/im.naturalHeight,ax=CUAX[key]===undefined?.5:CUAX[key];
+        gg.save();gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.globalAlpha=.3;gg.fillStyle='#000';gg.beginPath();gg.ellipse(a.x,a.y,5,1,0,0,Math.PI*2);gg.fill();gg.globalAlpha=1;gg.drawImage(im,a.x-w*ax,a.y-hm,w,hm);gg.restore()}}
+    const K=OF.k;if(K.st==='dorme')ofKhora(gg,'sleep_curled',K.x,K.y,false);else if(K.st==='sveglia'){ofKhora(gg,K.t<.5?'stretch':'loaf',K.x,K.y,true);ofPezzo(gg,K.x-3.2,K.y-3,t)}
+    if(OF.pezzo)ofPezzo(gg,OF.pezzo.x,OF.pezzo.y-.6,t)},
+  sopra(gg,s){const K=OF.k,t=OF.t;
+    if(K.st==='salta'){ofKhora(gg,'jump',K.x,K.y,true);ofPezzo(gg,K.x-4.5,K.y-3.5,t)}
+    else if(K.st==='scappa'){const fr=['walk1','walk2','walk3','walk4','walk5','walk6'][Math.floor(K.t*14)%6];ofKhora(gg,fr,K.x,K.y,true)}}
 });
 
 /* ---------------- (20 nov) PANNELLO: coperchio al buio (torcia dell'attrezzo) + enigma dei fili al buio ----------------
