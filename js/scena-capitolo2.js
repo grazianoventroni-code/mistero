@@ -1021,13 +1021,9 @@ function ofPezzo(gg,x,y,t){gg.save();   // (5 dic) le chiavi del ponte mobile: a
   if(Math.sin(t*6)>.5){gg.fillStyle='rgba(255,255,230,.95)';gg.fillRect(x+1.4,y-.8,.7,.7)}gg.restore()}
 function ofZampa(gg,x,y,a,sc){sc=sc||1;gg.save();gg.translate(x,y);gg.rotate(a||0);gg.beginPath();gg.ellipse(0,0,.75*sc,.6*sc,0,0,Math.PI*2);gg.fill();   // impronta di gatto: cuscinetto + 4 dita
   for(const [dx,dy] of [[-.9,-1],[-.3,-1.45],[.3,-1.45],[.9,-1]]){gg.beginPath();gg.arc(dx*sc,dy*sc,.3*sc,0,Math.PI*2);gg.fill()}gg.restore()}
-const OF_PELI=(()=>{const r=[];let q=7;const rnd=()=>(q=(q*9301+49297)%233280)/233280;   // ciuffo come nel primo piano: base scura grigio-bruna, peli che si aprono a ventaglio con le punte color crema
-  for(let i=0;i<46;i++){const a=Math.PI*(.42+.62*rnd()),l=2.4+5.4*rnd()*rnd()+1.6*rnd();r.push({a,l,c:(rnd()-.5)*3.2,w:.18+.34*rnd(),k:rnd()})}return r})();
-function ofCiuffoTarga(gg){const X=39.6,Y=50.6;gg.save();gg.lineCap='round';   // impigliato nell'angolo della targhetta del 42, pende verso il basso a sinistra
-  for(const p of OF_PELI){const ex=X+Math.cos(p.a)*p.l,ey=Y+Math.sin(p.a)*p.l*.9+p.l*.25,mx=(X+ex)/2+p.c,my=(Y+ey)/2-p.c*.3;
-    const gr=gg.createLinearGradient(X,Y,ex,ey);gr.addColorStop(0,'#3a302c');gr.addColorStop(.45,p.k>.5?'#7d7068':'#5e534d');gr.addColorStop(1,p.k>.35?'#eee4d2':'#b8aa98');
-    gg.strokeStyle=gr;gg.lineWidth=p.w;gg.beginPath();gg.moveTo(X,Y);gg.quadraticCurveTo(mx,my,ex,ey);gg.stroke()}
-  gg.fillStyle='#2e2622';gg.beginPath();gg.ellipse(X-.5,Y+.5,1.2,.8,-.6,0,Math.PI*2);gg.fill();gg.restore()}
+const OF_CIUFFO_T=mkImg('img/emb/ciuffo_targa_r2.png');   // (5 dic) ciuffo disegnato con ChatGPT (sprite oggetti/fogli generati/ciuffo-targa-r1.png)
+function ofCiuffoTarga(gg){const im=OF_CIUFFO_T;if(!(im.complete&&im.naturalWidth))return;const h=9.5,w=h*im.naturalWidth/im.naturalHeight;   // il punto attorcigliato (in alto a destra) e' impigliato nell'angolo della targhetta
+  gg.save();gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(im,39.8-.78*w,50.4-.29*h,w,h);gg.restore()}
 function ofTerra(gg){const X=69.5,Y=104.6;gg.save();   // terriccio caduto dal vaso: mucchietto con zolle, briciole sparse e un filo d'erba
   gg.fillStyle='rgba(0,0,0,.35)';gg.beginPath();gg.ellipse(X,Y+.6,8,1.8,0,0,Math.PI*2);gg.fill();
   gg.fillStyle='#1e120a';gg.beginPath();gg.ellipse(X,Y+.3,6.8,3.4,0,Math.PI,0);gg.fill();                 // contorno scuro
@@ -1049,8 +1045,9 @@ async function ofVaso(s,p){const F={frontale:false};
   const K=OF.k;K.st='sveglia';K.t=0;await pausa(.7);                                         // Khora si sveglia dietro il vaso...
   K.st='ringhiera';K.t=0;K.y=15.5;await pausa(1.0);   // ...e salta sulla ringhiera con le chiavi in bocca, miagolando
   await s.dici(p,'Ecco chi si nascondeva dietro il vaso!',F);await pausa(.3);
-  K.st='salta';K.t=0;K.y0=K.y;await pausa(1.5);A.sfx.plic();OF.pezzo={x:K.x+3,y:108.5};K.st='scappa';K.t=0;   // salta giu' e lo lascia cadere
-  await pausa(3.2);K.st='via';
+  K.st='salta';K.t=0;K.y0=K.y;await pausa(1.5);A.sfx.plic();OF.pezzo={x:K.x+3,y:108.5};K.st='saluta';K.t=0;K.y=108;   // salta giu' e lo lascia cadere
+  await pausa(.5);try{A.motore.suonaClip('audio/versi/miao_khora_v2.mp3',1.15)}catch(e){}await pausa(1.1);   // (5 dic) si gira verso di noi e miagola di nuovo...
+  K.st='scappa';K.t=0;K.x0=K.x;await pausa(4.8);K.st='via';   // ...poi se ne va verso DESTRA
   await p.vaiA(OF.pezzo.x+4,110,false,'W');try{p.pickUp&&p.pickUp()}catch(e){}await pausa(.6);OF.pezzo=null;A.sfx.plic();await pausa(.5);   // Nick raccoglie le chiavi
   await p.vaiA(150,110,false,'W');p.dir='W';
   zoomCam(2.4,128,82,1.6);await pausa(1.4);const M=s.attori.marco,P=s.attori.piero;OF.fase='finale';
@@ -1090,7 +1087,7 @@ registraScena({
     if(OF.lite&&M&&P){const f=Math.floor(OF.t/1.3)%2;M.talking=f===0;P.talking=f===1}   // all'arrivo i fratelli stanno gia' litigando (gesti, senza parole)
     if(!OF.lite&&OF.ltFine!==true&&M&&P){OF.ltFine=true;M.talking=false;P.talking=false}
     const K=OF.k;if(K.st==='salta'){const u=Math.min(1,K.t/1.4),e=u<.5?2*u*u:1-2*(1-u)*(1-u);K.x=78+(90-78)*u;K.y=(K.y0||10.6)+(108-(K.y0||10.6))*e-Math.sin(u*Math.PI)*6}   // salto lento, si vede bene
-    else if(K.st==='scappa'){K.x=93-K.t*34;K.y=108}
+    else if(K.st==='scappa'){K.x=(K.x0||90)+K.t*34;K.y=108}
     // zoom: Nick e i fratelli originali in alta risoluzione, animati mentre parlano
     window.CUP=[];const pl=s.giocatore;const z=window.__ZC&&window.__ZC.k>1.02;
     if(pl){const posaN=(OF.nm!==null&&OF.nm!==undefined)?'nm_'+OF.nm:OF.nposa!==null?'nb_'+OF.nposa:OF.bastone===true?'nb_0':null,pronta=posaN&&cuImg(posaN).complete&&cuImg(posaN).naturalWidth>0;pl.visibile=!(z||pronta)}
@@ -1127,7 +1124,8 @@ registraScena({
     else if(OF.nposa!==null)posa('nb_'+OF.nposa,false,OF.nposa===3?2:OF.nposa===4?3:undefined);            // Nick alza/spinge il bastone (lo impugna davvero)
     else if(OF.bastone===true&&pl){const n=pl.dir==='N'?'nb_5':pl.state==='walk'?'nw_'+(Math.floor(((pl.fase%1)+1)%1*8)%8):'nb_0';posa(n,pl.dir==='W')}   // lo porta in mano
     if(K.st==='salta'){const u=Math.min(1,K.t/1.4),sc=OF_KSB+(OF_KSC-OF_KSB)*u;ofKhora(gg,K.t<1.1?'jump':'pounce_crouch',K.x,K.y,false,sc);ofPezzo(gg,K.x+4.5*sc/OF_KSC,K.y-3.6*sc/OF_KSC,t)}
-    else if(K.st==='scappa'){const fr=['walk1','walk2','walk3','walk4','walk5','walk6'][Math.floor(K.t*9)%6];ofKhora(gg,fr,K.x,K.y,true)}}
+    else if(K.st==='saluta')ofKhora(gg,'front',K.x,K.y,false)   // frontale, mentre miagola
+    else if(K.st==='scappa'){const fr=['walk1','walk2','walk3','walk4','walk5','walk6'][Math.floor(K.t*9)%6];ofKhora(gg,fr,K.x,K.y,false)}}   // verso destra
 });
 
 /* ---------------- (5 dic) DENTRO L'OFFICINA: l'armadietto degli attrezzi chiuso col lucchetto a combinazione.
@@ -1137,16 +1135,18 @@ registraScena({
 const LK={t:0,fase:'arrivo',on:false,a:0,cif:[0,0,0],rot:[0,0,0],aperto:false,tA:-1,giusto:[4,7,2],
   img:{chiuso:mkImg('img/emb/lucchetto_chiuso_r1.png'),aperto:mkImg('img/emb/lucchetto_aperto_r1.png')}};
 window.__LK=LK;
-const LK_SEGNI=[   // (5 dic, correzioni) cifre nascoste meglio: due appena visibili, una sotto il carrello; il 5 sul pilastro e' un falso indizio (niente puntini)
-  {d:4,n:1,r:[73,88,21,10],c:{x:84,y:100,dir:'N'},frase:'Giro il carrello... sotto, col gesso, c\'è un 4. Con un puntino.'},
-  {d:7,n:2,x:19.5,y:75.2,col:'rgba(226,222,210,.32)',r:[10,68,19,12],c:{x:22,y:95,dir:'N'},frase:'Su questa gomma, quasi cancellato... un 7. Con due puntini.'},
-  {d:2,n:3,x:43.5,y:88.5,col:'rgba(40,34,30,.38)',r:[35,77,16,20],c:{x:44,y:100,dir:'N'},frase:'Sul bidone dell\'olio, sotto lo sporco... un 2. Con tre puntini.'},
-  {d:5,n:0,x:217,y:66,col:'#1d1a22',r:[211,56,13,22],c:{x:205,y:108,dir:'E'},frase:'Un 5 sul pilastro... ma senza puntini.'}];
-const LK_AUTO=[{n:'delorean',x:106.5,y:88,wm:2.0,img:mkImg('img/emb/delorean_front_r1.png')},{n:'kitt',x:170.5,y:97,wm:2.0,img:mkImg('img/emb/kitt_front_r1.png')}];   // parcheggiate di fronte: la DeLorean sul ponte, KITT nel riquadro giallo
+const LK_SEGNI=[   // (5 dic, terze correzioni) cifre VISIBILI ma mimetizzate nel disegno, di misure diverse, senza toccare niente
+  {d:4,n:1,x:57.6,y:40,k:1.5,col:'rgba(58,46,50,.62)'},     // grande e sbiadita, tra lo sporco del pilastro di sinistra
+  {d:7,n:2,x:156,y:45.4,k:.7,col:'rgba(244,236,214,.85)'},  // piccola, come il numero di gara dell'auto nel poster giallo
+  {d:2,n:3,x:217.2,y:42,k:1,col:'rgba(66,52,58,.7)'}];      // media, sul pilastro di destra sopra KITT
+const LK_AUTO=[{n:'delorean',x:106,y:84,su:24,wm:4.6,flip:false,img:mkImg('img/emb/delorean_34_r1.png')},   // sul ponte sollevatore, alzata di circa 1,5 m (y = profondita' del ponte, su = quanto e' alzata)
+  {n:'kitt',x:166,y:92,su:0,wm:5.2,flip:true,led:[.773,.8915,.5164,.5559],img:mkImg('img/emb/kitt_34_r1.png')}];   // nel riquadro giallo, muso a sinistra; la coda passa dietro il pilastro
+const LK_DAVANTI=[[212,30,10.4,82],[206.2,65.5,6.2,28]];   // pezzi dello sfondo che stanno DAVANTI a KITT: il pilastro di destra e la colonnina blu
+const LK_BG=mkImg('img/scene/officina-4.png');
 const LK_FONT={5:['111','100','111','001','111'],2:['111','001','111','100','111'],4:['101','101','111','001','001'],7:['111','001','010','010','010']};
 const LK_FIN=[.185,.552,.83,.758],LK_FINA=[.125,.603,.602,.79];   // finestra delle rotelle nelle immagini del lucchetto chiuso / aperto (frazioni x0,y0,x1,y1)
-function lkSegno(gg,g){if(!g.col)return;const k=.9;gg.fillStyle=g.col;const f=LK_FONT[g.d];for(let r=0;r<5;r++)for(let c=0;c<3;c++)if(f[r][c]==='1')gg.fillRect(g.x-1.35+c*k,g.y-2.3+r*k,k*1.05,k*1.05);
-  for(let i=0;i<g.n;i++)gg.fillRect(g.x-(g.n-1)*.8+i*1.6-.4,g.y+2.9,.85,.85)}   // cifra 3x5 e i puntini dell'ordine sotto
+function lkSegno(gg,g){if(!g.col)return;const k=g.k||.9;gg.fillStyle=g.col;const f=LK_FONT[g.d];for(let r=0;r<5;r++)for(let c=0;c<3;c++)if(f[r][c]==='1')gg.fillRect(g.x-1.5*k+c*k,g.y-2.5*k+r*k,k*1.05,k*1.05);
+  const dk=Math.max(.5,k*.8);for(let i=0;i<g.n;i++)gg.fillRect(g.x-(g.n-1)*dk+i*dk*2-dk/2,g.y+3.2*k,dk,dk)}   // cifra 3x5 e i puntini dell'ordine sotto
 function lkBox(ap){const c=LK.img.chiuso,o=LK.img.aperto,ih=92,iw=c.naturalWidth?ih*c.naturalWidth/c.naturalHeight:62,b={x:(W-iw)/2,y:(H-ih)/2+4,w:iw,h:ih};   // il corpo resta della stessa misura quando l'arco si apre
   if(!ap)return b;const h=104,w=o.naturalWidth?h*o.naturalWidth/o.naturalHeight:86;return {x:b.x,y:b.y+ih-h,w,h}}
 function lkRotelle(gg,b,F,fisse){const fx0=b.x+F[0]*b.w,fx1=b.x+F[2]*b.w,fy0=b.y+F[1]*b.h,fy1=b.y+F[3]*b.h,cw=(fx1-fx0)/3,ch=fy1-fy0;
@@ -1167,11 +1167,10 @@ async function lkFinale(s){const p=s.giocatore,M=s.attori.marco,P=s.attori.piero
 registraScena({
   id:'c2-officina-dentro',sfondo:'img/scene/officina-4.png',
   giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:236,y:110,dir:'W'},
-  attori:[{nome:'marco',etichetta:'MARCO',x:97,y:100,dir:'E',visibile:false},{nome:'piero',etichetta:'PIERO',x:115,y:102,dir:'W',visibile:false}],
-  area:[[14,93],[208,93],[214,104],[236,104],[236,119],[10,119]],ostacoli:[[[146,92],[195,92],[195,98.5],[146,98.5]]],orizzonte:58,rif:[100,1.41],audioPassi:false,ambiente:{stanza:.4,vento:0,pioggia:0,fuoco:0},suggerimento:'',senzaEtichette:true,
+  attori:[{nome:'marco',etichetta:'MARCO',x:18,y:106,dir:'E',visibile:false},{nome:'piero',etichetta:'PIERO',x:36,y:108,dir:'W',visibile:false}],
+  area:[[14,93],[208,93],[214,104],[236,104],[236,119],[10,119]],ostacoli:[],orizzonte:58,rif:[100,1.41],audioPassi:false,ambiente:{stanza:.4,vento:0,pioggia:0,fuoco:0},suggerimento:'',senzaEtichette:true,
   punti:[
-    {nome:'',rect:[125,61,17,21],cammina:{x:133,y:94,dir:'N'},visibile:()=>LK.fase==='indaga',usa:async(s,p)=>{p.dir='N';await pausa(.3);LK.on=true;LK.a=0}},
-    ...LK_SEGNI.map(g=>({nome:'',rect:g.r,cammina:g.c,visibile:()=>LK.fase==='indaga',usa:async(s,p)=>s.dici(p,g.frase,{frontale:false})}))],
+    {nome:'',rect:[77,60,13,17],cammina:{x:84,y:94,dir:'N'},visibile:()=>LK.fase==='indaga',usa:async(s,p)=>{p.dir='N';await pausa(.3);LK.on=true;LK.a=0}}],
   get giu(){return LK.on?((s,x,y)=>{if(LK.aperto)return;const b=lkBox();if(x<b.x-4||x>b.x+b.w+4||y<b.y-4||y>b.y+b.h+4){LK.on=false;return}
     const fx0=b.x+LK_FIN[0]*b.w,fx1=b.x+LK_FIN[2]*b.w,fy0=b.y+LK_FIN[1]*b.h,fy1=b.y+LK_FIN[3]*b.h,cy=(fy0+fy1)/2;if(x<fx0-3||x>fx1+3)return;
     const i=Math.max(0,Math.min(2,Math.floor((x-fx0)/((fx1-fx0)/3))));lkRuota(i,y<cy?1:-1)}):undefined},
@@ -1189,11 +1188,18 @@ registraScena({
     const M=s.attori.marco,P=s.attori.piero;if(M)M.visibile=false;if(P)P.visibile=false;
     if(LK.on&&LK.aperto&&LK.fase==='indaga'){LK.fase='apre';s.sequenza(()=>lkFinale(s))}},
   sotto(gg,s){const t=LK.t;gg.save();
-    for(const c of LK_AUTO){const im=c.img;if(!(im.complete&&im.naturalWidth))continue;const w=c.wm*s.scala(c.y)*PROSP.PXM,h=w*im.naturalHeight/im.naturalWidth;   // larghezza vera (2 m) alla sua profondita'
-      gg.globalAlpha=.35;gg.fillStyle='#000';gg.beginPath();gg.ellipse(c.x,c.y-.3,w*.55,w*.07,0,0,Math.PI*2);gg.fill();gg.globalAlpha=1;gg.imageSmoothingEnabled=false;gg.drawImage(im,c.x-w/2,c.y-h,w,h)}
+    for(const c of LK_AUTO){const im=c.img;if(!(im.complete&&im.naturalWidth))continue;const w=c.wm*s.scala(c.y)*PROSP.PXM,h=w*im.naturalHeight/im.naturalWidth,x0=c.x-w/2,y0=c.y-h,ly0=y0-(c.su||0);   // ingombro vero alla sua profondita'
+      gg.save();gg.globalAlpha=.35;gg.fillStyle='#000';gg.beginPath();gg.ellipse(c.x,c.y-1,w*.5,w*.06,0,0,Math.PI*2);gg.fill();gg.globalAlpha=1;
+      if(c.su){gg.fillStyle='#1a1d26';gg.fillRect(c.x-w*.36,c.y-c.su-1,w*.72,1.2);gg.fillStyle='#2c3f8a';gg.fillRect(c.x-w*.33,c.y-c.su+.2,2,1);gg.fillRect(c.x+w*.33-2,c.y-c.su+.2,2,1)}   // bracci del ponte sotto la DeLorean
+      if(c.flip){gg.translate(c.x*2,0);gg.scale(-1,1)}gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(im,x0,y0-(c.su||0),w,h);
+      if(c.led){const lx0=x0+c.led[0]*w,lx1=x0+c.led[1]*w,ly=ly0+(c.led[2]+c.led[3])/2*h,lh=Math.max(.7,(c.led[3]-c.led[2])*h),u=(1-Math.cos(t*Math.PI*2/1.6))/2,px=lx0+(lx1-lx0)*u;   // il led di KITT: va e torna
+        gg.globalCompositeOperation='lighter';for(let k=0;k<6;k++){const q=Math.max(0,Math.min(1,u-k*.035*Math.sign(Math.sin(t*Math.PI*2/1.6)))),xx=lx0+(lx1-lx0)*q;gg.fillStyle='rgba(255,'+(k?20:90)+',20,'+(.85-k*.13)+')';gg.fillRect(xx-.7,ly-lh/2,1.4,lh)}
+        gg.fillStyle='rgba(255,40,20,.18)';gg.beginPath();gg.ellipse(px,ly,3,1.6,0,0,Math.PI*2);gg.fill()}
+      gg.restore()}
+    if(LK_BG.complete&&LK_BG.naturalWidth){gg.save();gg.imageSmoothingEnabled=false;for(const [x,y,w,h] of LK_DAVANTI)gg.drawImage(LK_BG,x*2,y*2,w*2,h*2,x,y,w,h);gg.restore()}
     for(const g of LK_SEGNI)lkSegno(gg,g);
-    if(LK.fase!=='aperto'){gg.fillStyle='#2a2a30';gg.fillRect(133.2,67.2,.5,1.6);gg.fillStyle='#b8862e';gg.fillRect(132.7,68.5,1.8,2);gg.fillStyle='#e8c46a';gg.fillRect(132.9,68.7,.6,.8);   // il lucchetto sull'armadietto
-      stella(gg,134.2,68.6,Math.max(0,Math.sin(t*2.4))**6)}
+    if(LK.fase!=='aperto'){gg.fillStyle='#2a2a30';gg.fillRect(83.6,64.2,.5,1.6);gg.fillStyle='#b8862e';gg.fillRect(83.1,65.5,1.8,2);gg.fillStyle='#e8c46a';gg.fillRect(83.3,65.7,.6,.8);   // il lucchetto sull'armadietto
+      stella(gg,84.6,65.6,Math.max(0,Math.sin(t*2.4))**6)}
     gg.restore();
     const M=s.attori.marco,P=s.attori.piero;if(M&&P)for(const [a,n,sd] of [[M,'marco',.2],[P,'piero',.6]]){const hm=ofNickH(s,a.y)*.93,key='cu_'+n+'_t'+parlaF(a,t,sd),im=cuImg(key);if(!(im.complete&&im.naturalWidth))continue;const w=hm*im.naturalWidth/im.naturalHeight,ax=CUAX[key]===undefined?.5:CUAX[key];
       gg.save();gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.globalAlpha=.3;gg.fillStyle='#000';gg.beginPath();gg.ellipse(a.x,a.y,6,1.2,0,0,Math.PI*2);gg.fill();gg.globalAlpha=1;
