@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <script>/* (12 nov) pulizia: a ogni versione nuova si tolgono service worker e memoria vecchi e si ricarica una volta.
    Un service worker rimasto da versioni precedenti serviva script e indice delle voci superati (le voci non si sentivano). BUILD0 lo aggiorna pubblica.py. */
-(function(){var BUILD0='6 dic 03:50';try{if(!('serviceWorker' in navigator)||localStorage.getItem('mistero-build')===BUILD0)return;localStorage.setItem('mistero-build',BUILD0);window.__pulizia=1;
+(function(){var BUILD0='6 dic 04:20';try{if(!('serviceWorker' in navigator)||localStorage.getItem('mistero-build')===BUILD0)return;localStorage.setItem('mistero-build',BUILD0);window.__pulizia=1;
  var t=setTimeout(function(){location.reload()},4000);
  Promise.all([navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}),
    window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0]).then(function(){clearTimeout(t);location.reload()},function(){clearTimeout(t);location.reload()})}catch(e){}})();</script>
@@ -81,11 +81,11 @@ button:active{background:#1a2438;transform:translate(1px,1px)}
 <div id="probe" style="position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"></div>
 <div id="rot"><i></i><div>RUOTA IL TELEFONO<br>IN ORIZZONTALE</div></div>
 
-<script src="js/motore.js?v=6dic0350"></script>
-<script src="js/scena-demo.js?v=6dic0350"></script>
-<script src="js/scena-tutti.js?v=6dic0350"></script>
-<script src="js/scena-ramones.js?v=6dic0350"></script>
-<script src="js/scena-capitolo2.js?v=6dic0350"></script>
+<script src="js/motore.js?v=6dic0420"></script>
+<script src="js/scena-demo.js?v=6dic0420"></script>
+<script src="js/scena-tutti.js?v=6dic0420"></script>
+<script src="js/scena-ramones.js?v=6dic0420"></script>
+<script src="js/scena-capitolo2.js?v=6dic0420"></script>
 <script>
 (()=>{
 "use strict";
@@ -409,7 +409,17 @@ function schedViaggio(step,t){
   if(s===0||s===8)mKick(t,.20);
   if(loop>=1){for(const [st,m,len] of V_MEL[bar])if(st===s)note({t,f:mf(m),dur:len*sd-.05,vol:.12,type:'sawtooth',det:[-6,6],cut:2400,att:.05,rel:.4,vib:6,send:.55,rev:.5,pan:.15})}
 }
-const THEMES={baita:{bpm:60,fn:schedBaita,vol:.75},mattino:{bpm:72,fn:schedMattino,vol:.7},viaggio:{bpm:74,fn:schedViaggio,vol:.9},drive:{bpm:72,fn:schedDrive,vol:.85},mystery:{bpm:58,fn:schedMystery,vol:.7},sogno:{bpm:42,fn:schedDream,vol:.75}};
+/* (6 dic) NOIR 80: tema anni '80 misterioso ed energico (la Panda che esce dal buio). La minore, 116 bpm: basso a ottave in crome,
+   arpeggio in semicrome con eco, pad scuro, cassa dritta, rullante con riverbero, charleston; dal secondo giro una melodia di synth. */
+const N8_CH=[[57,60,64],[53,57,60],[50,53,57],[52,56,59]],N8_B=[33,29,26,28],N8_ARP=[0,1,2,1,0,2,1,2],
+  N8_MEL=[[[0,76,6],[6,74,2],[8,72,4],[12,71,4]],[[0,69,6],[6,72,2],[8,74,8]],[[0,77,4],[4,76,4],[8,74,4],[12,72,4]],[[0,71,8],[8,68,4],[12,71,4]]];
+function schedNoir80(step,t){const sd=MU.sd,bar=Math.floor(step/16)%4,s=step%16,loop=Math.floor(step/64),ch=N8_CH[bar];
+  if(s===0)for(const m of ch)note({t,f:mf(m),dur:16*sd-.2,vol:.032,type:'sawtooth',det:[-12,12],cut:900,att:.8,rel:1.2,rev:.5});
+  if(s%2===0)note({t,f:mf(N8_B[bar]+(s%4===2?12:0)+12),dur:sd*1.6,vol:.17,type:'sawtooth',cut:700,q:4,sweep:2.2,sweepT:.12,rel:.05,det:[0,7]});
+  const m=ch[N8_ARP[s%8]]+12+(s>=8?12:0);note({t,f:mf(m),dur:sd*.8,vol:.035,type:'square',cut:2600,rel:.06,send:.5,pan:s%2?.25:-.25});
+  if(s%4===0)mKick(t,.45);if(s===4||s===12)mNoise(t,1700,.8,.22,.2,'bandpass',.75);if(s%2===1)mNoise(t,8000,1,.03,.03,'highpass',0);
+  if(loop>=1)for(const [st,mm,len] of N8_MEL[bar])if(st===s)note({t,f:mf(mm),dur:len*sd-.05,vol:.06,type:'sawtooth',det:[-7,7],cut:2000,att:.03,rel:.3,vib:9,send:.5,rev:.5})}
+const THEMES={baita:{bpm:60,fn:schedBaita,vol:.75},mattino:{bpm:72,fn:schedMattino,vol:.7},viaggio:{bpm:74,fn:schedViaggio,vol:.9},drive:{bpm:72,fn:schedDrive,vol:.85},mystery:{bpm:58,fn:schedMystery,vol:.7},sogno:{bpm:42,fn:schedDream,vol:.75},noir80:{bpm:116,fn:schedNoir80,vol:.8}};
 function musicStop(fade=2){
   if(!MU.name)return;const old=MU.bus,c=AU.ctx;clearInterval(MU.timer);MU.name=null;
   if(old&&c){old.out.gain.setTargetAtTime(0,c.currentTime,fade/3);setTimeout(()=>{try{old.out.disconnect()}catch(e){}},fade*1000+4500)}
@@ -2184,7 +2194,7 @@ document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(SILENT_EL)SILENT_EL.pause()}else if(AU.ctx)unmuteSilentSwitch();if(AU.ctx){if(document.hidden)AU.ctx.suspend();else AU.ctx.resume()}});
 
 /* aggiornamento automatico: se sul server c'e' una versione piu' nuova di questa, ricarica una volta (cancella anche le copie salvate) */
-const BUILD='6 dic 03:50';
+const BUILD='6 dic 04:20';
 {const ve=document.getElementById('ver');if(ve)ve.textContent='v. '+BUILD;
  if(location.protocol.startsWith('http')){
   fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
