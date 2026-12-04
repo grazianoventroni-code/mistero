@@ -1069,14 +1069,14 @@ function ofNebbia(gg,s,prima,tutta){const a=tutta?null:OF.pa,t=OF.t;if(!(OF.buio
     const x=55+((b.x0+t*b.v)%91+91)%91;for(const xx of [x-91,x,x+91]){gg.save();gg.translate(xx,b.y+Math.sin(t*.35+b.x0)*.6);gg.scale(1,.34);const gr=gg.createRadialGradient(0,0,0,0,0,b.l);gr.addColorStop(0,'rgba(178,184,200,'+(b.a*OF.buioG)+')');gr.addColorStop(1,'rgba(178,184,200,0)');gg.fillStyle=gr;gg.fillRect(-b.l,-b.l,b.l*2,b.l*2);gg.restore()}}
   gg.restore()}
 function ofPandaAuto(gg,s,key,al,dim){const a=OF.pa,im=OF_PANDA[key];al*=(a.al===undefined?1:a.al);if(!(im&&im.complete&&im.naturalWidth)||al<=0)return null;
-  const gi=key[0]==='g',tq=key.endsWith('34')||(gi&&key!=='g0m'),w0=ofNickH(s,a.y)*(gi?1.33*im.naturalWidth/300:tq?1.33:1.0)*(.88+.12*ofPasso(a.y,89,105)),w=dim?dim.w:w0,h=dim?dim.h:w0*im.naturalHeight/im.naturalWidth,x0=a.x-w/2,y0=a.y-h+(a.sb||0);   // (6 dic) come la 164: il tetto arriva a circa il 91% dell'uomo alla stessa profondita' (la Panda e' alta e squadrata: di 3/4 larga 1,33 uomini, di fronte 1,0)
+  const gi=key[0]==='g',tq=key.endsWith('34')||(gi&&key!=='g0m'),w0=ofNickH(s,a.y)*(gi?1.33*im.naturalWidth/300:tq?1.33:1.0)*(.88+.05*ofPasso(a.y,89,105)),w=dim?dim.w:w0,h=dim?dim.h:w0*im.naturalHeight/im.naturalWidth,x0=a.x-w/2,y0=a.y-h+(a.sb||0);   // (6 dic) come la 164: il tetto arriva a circa il 91% dell'uomo alla stessa profondita' (la Panda e' alta e squadrata: di 3/4 larga 1,33 uomini, di fronte 1,0)
   gg.save();gg.globalAlpha=(dim&&dim.ns)?0:al*.35*(1-(a.buio||0));gg.fillStyle='#000';gg.beginPath();gg.ellipse(a.x,a.y-.4,w*.52,w*(tq?.13:.09),0,0,Math.PI*2);gg.fill();
   if(a.inc){gg.translate(a.x,a.y);gg.rotate(a.inc);gg.translate(-a.x,-a.y)}   // scende dal gradino del marciapiede
   gg.globalAlpha=al;gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';if(!(a.buio>=1))gg.drawImage(im,x0,y0,w,h);   // (6 dic 05:50) nel buio e' solo una sagoma nera: del rosso non si vede niente
   if(a.buio>0){let o=OF_PANDA.ombre[key];if(!o){o=document.createElement('canvas');o.width=im.naturalWidth;o.height=im.naturalHeight;const c=o.getContext('2d');c.drawImage(im,0,0);c.globalCompositeOperation='source-in';c.fillStyle='#07080c';c.fillRect(0,0,o.width,o.height);OF_PANDA.ombre[key]=o}
     gg.globalAlpha=al*Math.min(1,a.buio);gg.drawImage(o,x0,y0,w,h)}
   gg.restore();return {x0,y0,w,h,tq}}
-function ofPandaMis(s,key){const im=OF_PANDA[key],a=OF.pa;if(!(im&&im.naturalWidth))return null;const w=ofNickH(s,a.y)*1.33*im.naturalWidth/300*(.88+.12*ofPasso(a.y,89,105));return {w,h:w*im.naturalHeight/im.naturalWidth}}
+function ofPandaMis(s,key){const im=OF_PANDA[key],a=OF.pa;if(!(im&&im.naturalWidth))return null;const w=ofNickH(s,a.y)*1.33*im.naturalWidth/300*(.88+.05*ofPasso(a.y,89,105));return {w,h:w*im.naturalHeight/im.naturalWidth}}
 const OF_GIRO=[0,1,2,3,4,5,6,7,8,9];   // (6 dic 06:50) 10 fotogrammi, da 0 a 45 gradi ogni 5
 function ofPandaDisegna(gg,s,sopra){const a=OF.pa,dav=ofPandaDavanti(s);
   if(!sopra){  if(OF.buioG>0){gg.save();gg.beginPath();gg.rect(55,28,91,75);gg.clip();const gr=gg.createLinearGradient(0,40,0,103);gr.addColorStop(0,'rgba(4,5,9,'+(.86*OF.buioG)+')');gr.addColorStop(1,'rgba(4,5,9,'+(.5*OF.buioG)+')');gg.fillStyle=gr;gg.fillRect(55,28,91,75);gg.restore()}   // l'officina e' al buio
@@ -1118,7 +1118,7 @@ function ofPanda(s){const p=s.giocatore,M=s.attori.marco,L=s.attori.leonardo,F={
     const sob=setInterval(()=>{if(OF.pa)OF.pa.sb=Math.sin(performance.now()/55)*.25},30);
     await ofUscita(8.5);   // compare piano piano dal buio e dalla nebbia ed esce fino alla strada
     A.setEng&&A.setEng(0,false);clearInterval(sob);OF.pa.sb=0;clip('freno_mano_r1');await pausa(.9);
-    clip('sportello_apre_r1');await pausa(.4);OF.pa.vuota=true;OF.pm=true;if(M){M.x=OF.pa.x+31;M.y=117;M.dir='E'}await pausa(.5);clip('sportello_chiude_r1');await pausa(.5);
+    clip('sportello_apre_r1');await pausa(.4);OF.pa.vuota=true;OF.pm=true;if(M){M.x=OF.pa.x+29;M.y=117;M.dir='E'}await pausa(.5);clip('sportello_chiude_r1');await pausa(.5);
     A.musicStop&&A.musicStop(4);
     await s.dici(M,'Ecco a te!',F);
     await pausa(1.2);   // Nick e' un po' sorpreso...
