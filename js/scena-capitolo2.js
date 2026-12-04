@@ -1005,13 +1005,14 @@ const OF={t:0,fase:'arrivo',lite:true,k:{st:'nascosta',t:0,x:78,y:10.6},pezzo:nu
   img:{vsu:mkImg('img/emb/vaso_originale_r1.png'),vgiu:mkImg('img/emb/vaso_giu_r1.png'),bast:mkImg('img/emb/bastone_r1.png'),ring:mkImg('img/emb/ringhiera_r1.png'),ciuffo:mkImg('img/emb/ciuffo_pp_r1.png'),alza:mkImg('img/emb/nick_alza_r1.png'),spinge:mkImg('img/emb/nick_spinge_r1.png')}};
 window.__OF=OF;
 for(const n of ['marco','piero'])for(let i=0;i<8;i++)cuImg('cu_'+n+'_t'+i);
-for(let i=0;i<6;i++)cuImg('nb_'+i);for(let i=0;i<3;i++)cuImg('nm_'+i);   // pose di Nick (bastone, ciuffo) precaricate: niente sparizioni
-const OF_KSC=.4;   // Khora: un gatto vero e' lungo (coda compresa) circa il 40% dell'altezza di un uomo
+for(let i=0;i<6;i++)cuImg('nb_'+i);for(let i=0;i<8;i++)cuImg('nw_'+i);for(let i=0;i<3;i++)cuImg('nm_'+i);   // pose di Nick (bastone, ciuffo) precaricate: niente sparizioni
+const OF_KSC=.38;   // Khora: una sola dimensione (5% meno di prima in strada)
+const OF_KFR={sleep_curled:.94,stretch:1.25,loaf:.97,front:.75,jump:1.23,pounce_crouch:1.19};   // i fotogrammi dell'atlante di Khora sono disegnati a scale diverse: questi fattori li riportano alla misura della camminata   // Khora: un gatto vero e' lungo (coda compresa) circa il 40% dell'altezza di un uomo
 function ofNickH(s,y){const pl=s.giocatore;return pl&&pl.c&&pl.c.ready?pl.c.h/RS*s.scala(y):40}   // altezza di Nick a quella profondita'
 function ofMecc(s){return ofNickH(s,108)*.93}   // i fratelli: altezza fissa (non cambia se Nick passa dietro)
 const OF_KSB=OF_KSC,OF_LB=74;   // OF_LB: lunghezza del bastone (px logici)
    // sul balcone Khora si disegna piu' grande (in strada OF_KSC va bene)
-function ofKhora(gg,fr,x,y,flip,scl){const c=A.CHARS['khora'];if(!c||!c.ready||!c.img.naturalWidth)return;const f=c.fr[fr];if(!f)return;const sc=scl||OF_KSC;
+function ofKhora(gg,fr,x,y,flip,scl){const c=A.CHARS['khora'];if(!c||!c.ready||!c.img.naturalWidth)return;const f=c.fr[fr];if(!f)return;const sc=(scl||OF_KSC)*(OF_KFR[fr]||1);
   gg.save();gg.imageSmoothingEnabled=false;gg.translate(x,y);if(flip)gg.scale(-1,1);gg.drawImage(c.img,f.x,f.y,c.w,c.h,-c.w*sc/2,-c.h*sc,c.w*sc,c.h*sc);gg.restore()}
 function ofPezzo(gg,x,y,t){gg.save();gg.fillStyle='#2a2a30';gg.beginPath();gg.arc(x,y,1.5,0,Math.PI*2);gg.fill();gg.fillStyle='#c8ccd4';gg.fillRect(x-.5,y-1.8,1,.9);   // lo spinterogeno: calotta scura e contatto lucido
   gg.strokeStyle='#c43a2a';gg.lineWidth=.4;gg.beginPath();gg.moveTo(x+1.1,y-.3);gg.lineTo(x+2.7,y-1.1);gg.moveTo(x-1.1,y-.3);gg.lineTo(x-2.7,y-1);gg.stroke();
@@ -1106,7 +1107,7 @@ registraScena({
       else gg.drawImage(im,x0,y0,w,h);gg.restore()};
     if(OF.nm!==null&&OF.nm!==undefined)posa('nm_'+OF.nm,false);                                              // Nick prende il ciuffo dal muro
     else if(OF.nposa!==null)posa('nb_'+OF.nposa,false,OF.nposa===3?2:OF.nposa===4?3:undefined);            // Nick alza/spinge il bastone (lo impugna davvero)
-    else if(OF.bastone===true&&pl){const n=pl.dir==='N'?'nb_5':pl.state==='walk'?(Math.floor(pl.fase*2)%2?'nb_1':'nb_2'):'nb_0';posa(n,pl.dir==='W')}   // lo porta in mano
+    else if(OF.bastone===true&&pl){const n=pl.dir==='N'?'nb_5':pl.state==='walk'?'nw_'+(Math.floor(((pl.fase%1)+1)%1*8)%8):'nb_0';posa(n,pl.dir==='W')}   // lo porta in mano
     if(K.st==='salta'){const u=Math.min(1,K.t/1.4),sc=OF_KSB+(OF_KSC-OF_KSB)*u;ofKhora(gg,K.t<1.1?'jump':'pounce_crouch',K.x,K.y,false,sc);ofPezzo(gg,K.x+4.5*sc/OF_KSC,K.y-3.6*sc/OF_KSC,t)}
     else if(K.st==='scappa'){const fr=['walk1','walk2','walk3','walk4','walk5','walk6'][Math.floor(K.t*9)%6];ofKhora(gg,fr,K.x,K.y,true)}}
 });
