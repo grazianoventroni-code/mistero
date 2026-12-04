@@ -1061,7 +1061,7 @@ async function ofVaso(s,p){const F={frontale:false};
    Invece dal portone esce Marco alla guida della Panda rossa (vista di fronte, `_strumenti/panda_marco.py`), accosta, scende: «Ecco a te!».
    Nick chiede del ristorante da Settimo, Marco spiega la strada (piazza delle Medaglie d'Oro); parte la musica del mistero ('mystery',
    la stessa del capitolo 1), Nick va verso la piazza -> c2-medaglie. Prova diretta: ?c2-officina&panda */
-const OF_PANDA={marco:mkImg('img/emb/panda_fronte_marco_r1.png'),vuota:mkImg('img/emb/panda_fronte_vuota_r1.png'),m34:mkImg('img/emb/panda_34_marco_r1.png'),v34:mkImg('img/emb/panda_34_vuota_r1.png'),m34d:mkImg('img/emb/panda_34d_marco_r1.png'),v34d:mkImg('img/emb/panda_34d_vuota_r1.png'),g0m:mkImg('img/emb/panda_giro0_marco_r1.png'),g1m:mkImg('img/emb/panda_giro1_marco_r1.png'),g2m:mkImg('img/emb/panda_giro2_marco_r1.png'),g3m:mkImg('img/emb/panda_giro3_marco_r1.png'),g3v:mkImg('img/emb/panda_giro3_vuota_r1.png'),ombre:{},kitt:mkImg('img/emb/kitt_34_r1.png'),delo:mkImg('img/emb/delorean_34_r1.png')};
+const OF_PANDA={marco:mkImg('img/emb/panda_fronte_marco_r1.png'),vuota:mkImg('img/emb/panda_fronte_vuota_r1.png'),m34:mkImg('img/emb/panda_34_marco_r1.png'),v34:mkImg('img/emb/panda_34_vuota_r1.png'),m34d:mkImg('img/emb/panda_34d_marco_r1.png'),v34d:mkImg('img/emb/panda_34d_vuota_r1.png'),g0m:mkImg('img/emb/panda_giro0_marco_r2.png'),g1m:mkImg('img/emb/panda_giro1_marco_r2.png'),g2m:mkImg('img/emb/panda_giro2_marco_r2.png'),g3m:mkImg('img/emb/panda_giro3_marco_r2.png'),g4m:mkImg('img/emb/panda_giro4_marco_r2.png'),g5m:mkImg('img/emb/panda_giro5_marco_r2.png'),g6m:mkImg('img/emb/panda_giro6_marco_r2.png'),g6v:mkImg('img/emb/panda_giro6_vuota_r2.png'),ombre:{},kitt:mkImg('img/emb/kitt_34_r1.png'),delo:mkImg('img/emb/delorean_34_r1.png')};
 const OF_NEBBIA=Array.from({length:24},(_,i)=>({y:83+(i%9)*2.3,x0:(i*37)%91,v:(i%2?1:-1)*(.35+(i*13)%7*.09),l:18+(i*11)%16,a:.12+(i*7)%5*.028}));   // (6 dic) il banco di nebbia sul pavimento dell'officina
 function ofNebbia(gg,s,prima,tutta){const a=tutta?null:OF.pa,t=OF.t;if(!(OF.buioG>0))return;gg.save();gg.beginPath();gg.rect(55,28,91,78);gg.clip();
   for(const b of OF_NEBBIA){if(a&&((b.y<a.y)!==prima))continue;if(!a&&!prima)continue;
@@ -1071,15 +1071,16 @@ function ofPandaAuto(gg,s,key,al){const a=OF.pa,im=OF_PANDA[key];al*=(a.al===und
   const gi=key[0]==='g',tq=key.endsWith('34')||(gi&&key!=='g0m'),w=ofNickH(s,a.y)*(gi?1.33*im.naturalWidth/300:tq?1.33:1.0)*(.88+.12*ofPasso(a.y,89,105)),h=w*im.naturalHeight/im.naturalWidth,x0=a.x-w/2,y0=a.y-h+(a.sb||0);   // (6 dic) come la 164: il tetto arriva a circa il 91% dell'uomo alla stessa profondita' (la Panda e' alta e squadrata: di 3/4 larga 1,33 uomini, di fronte 1,0)
   gg.save();gg.globalAlpha=al*.35*(1-(a.buio||0));gg.fillStyle='#000';gg.beginPath();gg.ellipse(a.x,a.y-.4,w*.52,w*(tq?.13:.09),0,0,Math.PI*2);gg.fill();
   if(a.inc){gg.translate(a.x,a.y);gg.rotate(a.inc);gg.translate(-a.x,-a.y)}   // scende dal gradino del marciapiede
-  gg.globalAlpha=al;gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(im,x0,y0,w,h);
+  gg.globalAlpha=al;gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';if(!(a.buio>=1))gg.drawImage(im,x0,y0,w,h);   // (6 dic 05:50) nel buio e' solo una sagoma nera: del rosso non si vede niente
   if(a.buio>0){let o=OF_PANDA.ombre[key];if(!o){o=document.createElement('canvas');o.width=im.naturalWidth;o.height=im.naturalHeight;const c=o.getContext('2d');c.drawImage(im,0,0);c.globalCompositeOperation='source-in';c.fillStyle='#07080c';c.fillRect(0,0,o.width,o.height);OF_PANDA.ombre[key]=o}
-    gg.globalAlpha=al*a.buio*.95;gg.drawImage(o,x0,y0,w,h)}
+    gg.globalAlpha=al*Math.min(1,a.buio);gg.drawImage(o,x0,y0,w,h)}
   gg.restore();return {x0,y0,w,h,tq}}
+const OF_GIRO=[0,2,1,3,4,5,6];   // ordine delle pose dalla frontale ai tre quarti (la 1 del foglio 2 e' piu' girata della 2)
 function ofPandaDisegna(gg,s,sopra){const a=OF.pa,dav=ofPandaDavanti(s);
   if(!sopra){  if(OF.buioG>0){gg.save();gg.beginPath();gg.rect(55,28,91,75);gg.clip();const gr=gg.createLinearGradient(0,40,0,103);gr.addColorStop(0,'rgba(4,5,9,'+(.86*OF.buioG)+')');gr.addColorStop(1,'rgba(4,5,9,'+(.5*OF.buioG)+')');gg.fillStyle=gr;gg.fillRect(55,28,91,75);gg.restore()}   // l'officina e' al buio
   ofNebbia(gg,s,true,dav)}   // buio e nebbia sempre sotto i personaggi
   if(!a||dav!==!!sopra)return;
-  let f;if(a.giro!==undefined){const i=Math.min(3,Math.round(a.giro));f=ofPandaAuto(gg,s,'g'+i+(i===3&&a.vuota?'v':'m'),1)}   // (6 dic 05:20) la rotazione: 4 pose (0, 15, 30, 45 gradi) che si susseguono a scatti netti, come fotogrammi
+  let f;if(a.giro!==undefined){const i=OF_GIRO[Math.min(6,Math.round(a.giro))];f=ofPandaAuto(gg,s,'g'+i+(i===6&&a.vuota?'v':'m'),1)}   // (6 dic 05:50) la sterzata: 7 pose (da 0 a 45 gradi) in rapida successione, come fotogrammi
   else{f=ofPandaAuto(gg,s,a.im,1-(a.mix||0));ofPandaAuto(gg,s,a.im2||a.im,a.mix||0)}   // di fronte -> di tre quarti, in dissolvenza mentre gira
   if(!dav)ofNebbia(gg,s,false);
   if(f&&a.buio>0){const {x0,y0,w,h}=f,k=(1-(a.mix||0))*(a.al===undefined?1:a.al),fd=a.im.endsWith('34d'),FA=a.giro!==undefined?[[.21,.72],[.79,.72]]:fd?[[.91,.6],[.62,.65]]:f.tq?[[.08,.6],[.38,.65]]:[[.19,.55],[.81,.55]];gg.save();gg.globalCompositeOperation='lighter';
@@ -1098,8 +1099,8 @@ function ofTween(o,k,v,dur){const v0=o[k],t0=performance.now();return new Promis
 const ofLiscio=u=>u<=0?0:u>=1?1:u*u*u*(u*(u*6-15)+10),ofPasso=(u,a,b)=>ofLiscio((u-a)/(b-a)),ofGob=(y,a,b)=>y<=a||y>=b?0:Math.sin(Math.PI*(y-a)/(b-a));
 function ofUscita(dur){const a=OF.pa,t0=performance.now(),X0=a.x;return new Promise(r=>{const iv=setInterval(()=>{const q=Math.min(1,(performance.now()-t0)/1000/dur),u=ofLiscio(q);   // una sola curva, velocita' che sale e scende senza scatti
     if(u<.6){a.x=X0;a.y=89+19*(u/.6)}else{const v=(u-.6)/.4,m=1-v;a.x=m*m*X0+2*m*v*X0+v*v*87;a.y=m*m*108+2*m*v*114+v*v*120}   // (6 dic 04:50) dal lato sinistro dell'officina, dritta verso di noi, poi curva verso la strada
-    a.al=ofPasso(q,0,.22);a.buio=1-ofPasso(u,.12,.5);a.giro=3*Math.min(1,Math.max(0,(u-.58)/.3));a.inc=-.055*ofGob(a.y,112.5,117)+.03*ofGob(a.y,116.5,120);   // compare in dissolvenza ed esce dal buio; gira; il muso scende dal gradino, poi le ruote dietro
-    A.setEng&&A.setEng(.55+1.05*Math.sin(Math.PI*Math.min(1,q*1.25)),true);if(q>=1){a.al=1;a.giro=3;a.inc=0;clearInterval(iv);r()}},16)})}   // rombo potente
+    a.al=ofPasso(q,0,.22);a.buio=1-ofPasso(a.y,102,107.5);   // sagoma nera finche' non spunta dalla nebbia, poi il rossoa.giro=6*Math.min(1,Math.max(0,(u-.6)/.19));a.inc=-.055*ofGob(a.y,112.5,117)+.03*ofGob(a.y,116.5,120);   // compare in dissolvenza ed esce dal buio; gira; il muso scende dal gradino, poi le ruote dietro
+    A.setEng&&A.setEng(.55+1.05*Math.sin(Math.PI*Math.min(1,q*1.25)),true);if(q>=1){a.al=1;a.giro=6;a.inc=0;clearInterval(iv);r()}},16)})}   // rombo potente
 function ofPanda(s){const p=s.giocatore,M=s.attori.marco,L=s.attori.leonardo,F={frontale:false},clip=n=>{try{A.motore.suonaClip('audio/effetti/'+n+'.mp3',.9)}catch(e){}};
   OF.fase='panda';OF.vaso='su';OF.bastone='posato';OF.ciuffo=false;OF.k.st='via';OF.lite=false;OF.ltFine=false;OF.pa=null;OF.pm=null;OF.sogno=-1;OF.sognoFine=0;OF.buioG=1;if(L)L.visibile=false;
   fadeTo(0,.9);s.occupato=true;document.getElementById('bHint').style.display='none';if(p){p.x=100;p.y=103;p.dir='S';p.state='idle'}
