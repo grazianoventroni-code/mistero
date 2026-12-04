@@ -1000,7 +1000,7 @@ registraScena({
     if(MG.msg){const sc=2,w=txtW(MG.msg,sc);R(120-w/2-6,52,w+12,18,'#000');A.txt(MG.msg,120-w/2,57,'#ffe9a0',sc)}}
 });
 
-/* ---------------- (4 dic) OFFICINA DEI FRATELLI GIOVANNINI: Leonardo presenta Marco e Piero, il furto dello spinterogeno, la ladra e' Khora ---------------- */
+/* ---------------- (4 dic) OFFICINA DEI FRATELLI GIOVANNINI: Leonardo presenta Marco e Piero, il furto delle chiavi del ponte mobile, la ladra e' Khora ---------------- */
 const OF={t:0,fase:'arrivo',lite:true,k:{st:'nascosta',t:0,x:78,y:10.6},pezzo:null,vaso:'giu',bastone:false,nposa:null,p:null,ciuffo:true,cu:-1,cuF:-1,
   img:{vsu:mkImg('img/emb/vaso_originale_r1.png'),vgiu:mkImg('img/emb/vaso_giu_r1.png'),bast:mkImg('img/emb/bastone_r1.png'),ring:mkImg('img/emb/ringhiera_r1.png'),ciuffo:mkImg('img/emb/ciuffo_pp_r1.png'),alza:mkImg('img/emb/nick_alza_r1.png'),spinge:mkImg('img/emb/nick_spinge_r1.png')}};
 window.__OF=OF;
@@ -1014,11 +1014,20 @@ const OF_KSB=OF_KSC,OF_LB=74;   // OF_LB: lunghezza del bastone (px logici)
    // sul balcone Khora si disegna piu' grande (in strada OF_KSC va bene)
 function ofKhora(gg,fr,x,y,flip,scl){const c=A.CHARS['khora'];if(!c||!c.ready||!c.img.naturalWidth)return;const f=c.fr[fr];if(!f)return;const sc=(scl||OF_KSC)*(OF_KFR[fr]||1);
   gg.save();gg.imageSmoothingEnabled=false;gg.translate(x,y);if(flip)gg.scale(-1,1);gg.drawImage(c.img,f.x,f.y,c.w,c.h,-c.w*sc/2,-c.h*sc,c.w*sc,c.h*sc);gg.restore()}
-function ofPezzo(gg,x,y,t){gg.save();gg.fillStyle='#2a2a30';gg.beginPath();gg.arc(x,y,1.5,0,Math.PI*2);gg.fill();gg.fillStyle='#c8ccd4';gg.fillRect(x-.5,y-1.8,1,.9);   // lo spinterogeno: calotta scura e contatto lucido
-  gg.strokeStyle='#c43a2a';gg.lineWidth=.4;gg.beginPath();gg.moveTo(x+1.1,y-.3);gg.lineTo(x+2.7,y-1.1);gg.moveTo(x-1.1,y-.3);gg.lineTo(x-2.7,y-1);gg.stroke();
-  if(Math.sin(t*6)>.5){gg.fillStyle='rgba(255,255,230,.95)';gg.fillRect(x+.2,y-2.5,.7,.7)}gg.restore()}
+function ofPezzo(gg,x,y,t){gg.save();   // (5 dic) le chiavi del ponte mobile: anello, due chiavi d'argento e la targhetta gialla
+  gg.strokeStyle='#d8dce4';gg.lineWidth=.35;gg.beginPath();gg.arc(x,y-.6,.9,0,Math.PI*2);gg.stroke();
+  gg.fillStyle='#c8ccd4';gg.fillRect(x+.6,y-.4,2.4,.55);gg.fillRect(x+2.4,y-.4,.4,.9);gg.fillRect(x-.2,y+.2,.55,2.2);gg.fillRect(x+.35,y+1.7,.5,.35);
+  gg.fillStyle='#e8b830';gg.fillRect(x-2.6,y-.6,1.6,1.1);gg.fillStyle='#7a5a10';gg.fillRect(x-2.6,y+.3,1.6,.2);
+  if(Math.sin(t*6)>.5){gg.fillStyle='rgba(255,255,230,.95)';gg.fillRect(x+1.4,y-.8,.7,.7)}gg.restore()}
 function ofZampa(gg,x,y,a,sc){sc=sc||1;gg.save();gg.translate(x,y);gg.rotate(a||0);gg.beginPath();gg.ellipse(0,0,.75*sc,.6*sc,0,0,Math.PI*2);gg.fill();   // impronta di gatto: cuscinetto + 4 dita
   for(const [dx,dy] of [[-.9,-1],[-.3,-1.45],[.3,-1.45],[.9,-1]]){gg.beginPath();gg.arc(dx*sc,dy*sc,.3*sc,0,Math.PI*2);gg.fill()}gg.restore()}
+const OF_PELI=(()=>{const r=[];let q=7;const rnd=()=>(q=(q*9301+49297)%233280)/233280;   // ciuffo come nel primo piano: base scura grigio-bruna, peli che si aprono a ventaglio con le punte color crema
+  for(let i=0;i<46;i++){const a=Math.PI*(.42+.62*rnd()),l=2.4+5.4*rnd()*rnd()+1.6*rnd();r.push({a,l,c:(rnd()-.5)*3.2,w:.18+.34*rnd(),k:rnd()})}return r})();
+function ofCiuffoTarga(gg){const X=39.6,Y=50.6;gg.save();gg.lineCap='round';   // impigliato nell'angolo della targhetta del 42, pende verso il basso a sinistra
+  for(const p of OF_PELI){const ex=X+Math.cos(p.a)*p.l,ey=Y+Math.sin(p.a)*p.l*.9+p.l*.25,mx=(X+ex)/2+p.c,my=(Y+ey)/2-p.c*.3;
+    const gr=gg.createLinearGradient(X,Y,ex,ey);gr.addColorStop(0,'#3a302c');gr.addColorStop(.45,p.k>.5?'#7d7068':'#5e534d');gr.addColorStop(1,p.k>.35?'#eee4d2':'#b8aa98');
+    gg.strokeStyle=gr;gg.lineWidth=p.w;gg.beginPath();gg.moveTo(X,Y);gg.quadraticCurveTo(mx,my,ex,ey);gg.stroke()}
+  gg.fillStyle='#2e2622';gg.beginPath();gg.ellipse(X-.5,Y+.5,1.2,.8,-.6,0,Math.PI*2);gg.fill();gg.restore()}
 function ofTerra(gg){const X=69.5,Y=104.6;gg.save();   // terriccio caduto dal vaso: mucchietto con zolle, briciole sparse e un filo d'erba
   gg.fillStyle='rgba(0,0,0,.35)';gg.beginPath();gg.ellipse(X,Y+.6,8,1.8,0,0,Math.PI*2);gg.fill();
   gg.fillStyle='#1e120a';gg.beginPath();gg.ellipse(X,Y+.3,6.8,3.4,0,Math.PI,0);gg.fill();                 // contorno scuro
@@ -1038,11 +1047,11 @@ async function ofVaso(s,p){const F={frontale:false};
   if(OF.fase!=='indagine')return;OF.fase='vaso';p.dir='N';
   OF.nposa=3;await pausa(.8);OF.nposa=4;await pausa(.5);OF.vaso='su';try{A.sfx.thud()}catch(e){}try{A.motore.suonaClip('audio/versi/miao_khora_v2.mp3',1.15)}catch(e){}await pausa(.6);OF.nposa=3;await pausa(.4);OF.nposa=5;await pausa(.4);OF.nposa=null;OF.bastone='posato';   // Nick alza il bastone e raddrizza il vaso
   const K=OF.k;K.st='sveglia';K.t=0;await pausa(.7);                                         // Khora si sveglia dietro il vaso...
-  K.st='ringhiera';K.t=0;K.y=15.5;await pausa(1.0);   // ...e salta sulla ringhiera con lo spinterogeno in bocca, miagolando
+  K.st='ringhiera';K.t=0;K.y=15.5;await pausa(1.0);   // ...e salta sulla ringhiera con le chiavi in bocca, miagolando
   await s.dici(p,'Ecco chi si nascondeva dietro il vaso!',F);await pausa(.3);
   K.st='salta';K.t=0;K.y0=K.y;await pausa(1.5);A.sfx.plic();OF.pezzo={x:K.x+3,y:108.5};K.st='scappa';K.t=0;   // salta giu' e lo lascia cadere
   await pausa(3.2);K.st='via';
-  await p.vaiA(OF.pezzo.x+4,110,false,'W');try{p.pickUp&&p.pickUp()}catch(e){}await pausa(.6);OF.pezzo=null;A.sfx.plic();await pausa(.5);   // Nick raccoglie lo spinterogeno
+  await p.vaiA(OF.pezzo.x+4,110,false,'W');try{p.pickUp&&p.pickUp()}catch(e){}await pausa(.6);OF.pezzo=null;A.sfx.plic();await pausa(.5);   // Nick raccoglie le chiavi
   await p.vaiA(150,110,false,'W');p.dir='W';
   zoomCam(2.4,128,82,1.6);await pausa(1.4);const M=s.attori.marco,P=s.attori.piero;OF.fase='finale';
   await s.dici(M,'Khora! Di nuovo tu!',F);
@@ -1056,7 +1065,7 @@ registraScena({
   attori:[{nome:'leonardo',etichetta:'LEONARDO',x:266,y:112,dir:'W',vel:24,k:.88},{nome:'marco',etichetta:'MARCO',x:100,y:108,dir:'E',visibile:false},{nome:'piero',etichetta:'PIERO',x:119,y:108,dir:'E',visibile:false}],
   area:[[0,101],[240,101],[240,119],[0,119]],ostacoli:[],rif:[108,1.23],audioPassi:false,ambiente:{stanza:0,vento:.15,pioggia:0,fuoco:0},suggerimento:'',senzaEtichette:true,
   punti:[
-    {nome:'',rect:[59,98,21,9],cammina:{x:78,y:110,dir:'W'},visibile:()=>OF.fase==='indagine',usa:async(s,p)=>s.dici(p,'Un mucchietto di terra... è caduta dal vaso lassù, sul balcone.',{frontale:false})},   // (5 dic) terra caduta dal vaso rovesciato
+    {nome:'',rect:[59,98,21,9],cammina:{x:78,y:110,dir:'W'},visibile:()=>OF.fase==='indagine',usa:async(s,p)=>s.dici(p,'Un mucchietto di terra, strano...',{frontale:false})},   // (5 dic) terra caduta dal vaso rovesciato
     {nome:'',rect:[34,101,118,9],cammina:{x:112,y:111,dir:'W'},visibile:()=>OF.fase==='indagine',usa:async(s,p)=>s.dici(p,'Impronte di gatto, sporche d\'olio! Vanno verso il palazzo accanto.',{frontale:false})},
     {nome:'',rect:[26,46,13,13],cammina:{x:36,y:110,dir:'N'},visibile:()=>OF.fase==='indagine'&&OF.ciuffo,usa:async(s,p)=>ofCiuffo(s,p)},
     {nome:'',rect:[38,14,14,88],cammina:{x:46,y:110,dir:'N'},visibile:()=>OF.fase==='indagine',usa:async(s,p)=>s.dici(p,'Le impronte salgono sul muro, fino al balcone!',{frontale:false})},
@@ -1071,11 +1080,11 @@ registraScena({
       L.dir='E';await vaiLibero(L,266,112);L.visibile=false;await pausa(.4);p.dir='W';
       zoomCam(2.4,128,82,1.6);await pausa(1.4);const M=s.attori.marco,P=s.attori.piero;   // zoom: Nick e i due fratelli
       await s.dici(p,'Buongiorno! Mi manda Leonardo. Mi si è fusa la macchina, potete darci un\'occhiata?',F);
-      await s.dici(M,'Volentieri, ma oggi non si lavora: qualcuno ci ha rubato lo spinterogeno nuovo!',F);
-      await s.dici(P,'Rubato? L\'hai perso te, come sempre!',F);
-      await s.dici(M,'Io? Eri tu l\'ultimo a toccarlo!',F);
+      await s.dici(M,'Volentieri, ma oggi non si lavora: qualcuno ci ha rubato le chiavi del ponte mobile!',F);
+      await s.dici(P,'Rubate? Le hai perse te, come sempre!',F);
+      await s.dici(M,'Io? Eri tu l\'ultimo a usarle!',F);
       await s.dici(p,'Calma, calma. I misteri sono il mio mestiere. Lasciate fare a me.',F);
-      await s.dici(P,'Se ce lo ritrovi, la macchina te l\'aggiustiamo gratis!',F);
+      await s.dici(P,'Se ce le ritrovi, la macchina te l\'aggiustiamo gratis!',F);
       zoomCam(1,120,60,1.6);await pausa(1.0);OF.fase='indagine';s.occupato=false})},                           // ora si indaga
   aggiorna(s,dt){OF.t+=dt;OF.k.t+=dt;const M=s.attori.marco,P=s.attori.piero;if(M)M.visibile=false;if(P)P.visibile=false;
     if(OF.lite&&M&&P){const f=Math.floor(OF.t/1.3)%2;M.talking=f===0;P.talking=f===1}   // all'arrivo i fratelli stanno gia' litigando (gesti, senza parole)
@@ -1090,9 +1099,7 @@ registraScena({
     gg.fillStyle='rgba(24,17,10,.8)';for(const [x,y,a,sc] of OF_ZAMPE)ofZampa(gg,x,y,a,sc);   // impronte di gatto sporche d'olio
     ofTerra(gg);   // (5 dic) mucchietto di terra sul marciapiede, sotto il vaso
     // ciuffo di pelo impigliato sulla targhetta del 42 (finche' Nick non lo prende): luccica come le chiavi nella pozzanghera
-    if(OF.ciuffo){gg.save();stella(gg,39.5,52,Math.max(0,Math.sin(t*2.6))**6);gg.restore();gg.fillStyle='#2a2a30';gg.beginPath();gg.ellipse(38,53,3.4,2.4,-.3,0,Math.PI*2);gg.fill();
-      for(const [dx,dy,r,c] of [[0,0,2.2,'#8a8a92'],[1.6,.4,1.6,'#e6e6ea'],[-1.5,.6,1.5,'#5e5e66'],[.4,1.4,1.3,'#f4f4f6'],[-.4,-1,1.2,'#b8b8be']]){gg.fillStyle=c;gg.beginPath();gg.arc(38+dx,53+dy,r,0,Math.PI*2);gg.fill()}
-      gg.strokeStyle='#e8e8ec';gg.lineWidth=.35;for(const [a,b] of [[3.4,-1.4],[3.8,1.2],[-3.4,-.8],[1.2,3.2],[-2,2.8]]){gg.beginPath();gg.moveTo(38,53);gg.lineTo(38+a,53+b);gg.stroke()}}
+    if(OF.ciuffo){gg.save();stella(gg,40.5,51.5,Math.max(0,Math.sin(t*2.6))**6);gg.restore();ofCiuffoTarga(gg)}
     gg.restore();
     // Khora dietro il vaso, poi il vaso (rovesciato o rimesso in piedi)
     const K=OF.k,kh=()=>{if(K.st==='nascosta'||K.st==='dorme')ofKhora(gg,'sleep_curled',K.x,K.y,false,OF_KSB);else if(K.st==='sveglia'){ofKhora(gg,K.t<.8?'stretch':'loaf',K.x,K.y,false,OF_KSB);ofPezzo(gg,K.x+5.3,K.y-5,t)}};
@@ -1130,10 +1137,15 @@ registraScena({
 const LK={t:0,fase:'arrivo',on:false,a:0,cif:[0,0,0],rot:[0,0,0],aperto:false,tA:-1,giusto:[4,7,2],
   img:{chiuso:mkImg('img/emb/lucchetto_chiuso_r1.png'),aperto:mkImg('img/emb/lucchetto_aperto_r1.png')}};
 window.__LK=LK;
-const LK_SEGNI=[{d:7,n:2,x:55,y:57,col:'#1d1a22',r:[49,48,12,22],c:{x:62,y:100,dir:'W'}},{d:4,n:1,x:69.5,y:80.2,col:'#f4f1e6',r:[61,74,17,18],c:{x:72,y:99,dir:'N'}},{d:2,n:3,x:217,y:66,col:'#1d1a22',r:[211,56,13,22],c:{x:205,y:108,dir:'E'}}];
-const LK_FONT={2:['111','001','111','100','111'],4:['101','101','111','001','001'],7:['111','001','010','010','010']};
+const LK_SEGNI=[   // (5 dic, correzioni) cifre nascoste meglio: due appena visibili, una sotto il carrello; il 5 sul pilastro e' un falso indizio (niente puntini)
+  {d:4,n:1,r:[73,88,21,10],c:{x:84,y:100,dir:'N'},frase:'Giro il carrello... sotto, col gesso, c\'è un 4. Con un puntino.'},
+  {d:7,n:2,x:19.5,y:75.2,col:'rgba(226,222,210,.32)',r:[10,68,19,12],c:{x:22,y:95,dir:'N'},frase:'Su questa gomma, quasi cancellato... un 7. Con due puntini.'},
+  {d:2,n:3,x:43.5,y:88.5,col:'rgba(40,34,30,.38)',r:[35,77,16,20],c:{x:44,y:100,dir:'N'},frase:'Sul bidone dell\'olio, sotto lo sporco... un 2. Con tre puntini.'},
+  {d:5,n:0,x:217,y:66,col:'#1d1a22',r:[211,56,13,22],c:{x:205,y:108,dir:'E'},frase:'Un 5 sul pilastro... ma senza puntini.'}];
+const LK_AUTO=[{n:'delorean',x:106.5,y:88,wm:2.0,img:mkImg('img/emb/delorean_front_r1.png')},{n:'kitt',x:170.5,y:97,wm:2.0,img:mkImg('img/emb/kitt_front_r1.png')}];   // parcheggiate di fronte: la DeLorean sul ponte, KITT nel riquadro giallo
+const LK_FONT={5:['111','100','111','001','111'],2:['111','001','111','100','111'],4:['101','101','111','001','001'],7:['111','001','010','010','010']};
 const LK_FIN=[.185,.552,.83,.758],LK_FINA=[.125,.603,.602,.79];   // finestra delle rotelle nelle immagini del lucchetto chiuso / aperto (frazioni x0,y0,x1,y1)
-function lkSegno(gg,g){const k=.9;gg.fillStyle=g.col;const f=LK_FONT[g.d];for(let r=0;r<5;r++)for(let c=0;c<3;c++)if(f[r][c]==='1')gg.fillRect(g.x-1.35+c*k,g.y-2.3+r*k,k*1.05,k*1.05);
+function lkSegno(gg,g){if(!g.col)return;const k=.9;gg.fillStyle=g.col;const f=LK_FONT[g.d];for(let r=0;r<5;r++)for(let c=0;c<3;c++)if(f[r][c]==='1')gg.fillRect(g.x-1.35+c*k,g.y-2.3+r*k,k*1.05,k*1.05);
   for(let i=0;i<g.n;i++)gg.fillRect(g.x-(g.n-1)*.8+i*1.6-.4,g.y+2.9,.85,.85)}   // cifra 3x5 e i puntini dell'ordine sotto
 function lkBox(ap){const c=LK.img.chiuso,o=LK.img.aperto,ih=92,iw=c.naturalWidth?ih*c.naturalWidth/c.naturalHeight:62,b={x:(W-iw)/2,y:(H-ih)/2+4,w:iw,h:ih};   // il corpo resta della stessa misura quando l'arco si apre
   if(!ap)return b;const h=104,w=o.naturalWidth?h*o.naturalWidth/o.naturalHeight:86;return {x:b.x,y:b.y+ih-h,w,h}}
@@ -1155,12 +1167,11 @@ async function lkFinale(s){const p=s.giocatore,M=s.attori.marco,P=s.attori.piero
 registraScena({
   id:'c2-officina-dentro',sfondo:'img/scene/officina-4.png',
   giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:236,y:110,dir:'W'},
-  attori:[{nome:'marco',etichetta:'MARCO',x:150,y:99,dir:'E',visibile:false},{nome:'piero',etichetta:'PIERO',x:168,y:101,dir:'W',visibile:false}],
-  area:[[14,93],[208,93],[214,104],[236,104],[236,119],[10,119]],ostacoli:[],orizzonte:58,rif:[100,1.41],audioPassi:false,ambiente:{stanza:.4,vento:0,pioggia:0,fuoco:0},suggerimento:'',senzaEtichette:true,
+  attori:[{nome:'marco',etichetta:'MARCO',x:97,y:100,dir:'E',visibile:false},{nome:'piero',etichetta:'PIERO',x:115,y:102,dir:'W',visibile:false}],
+  area:[[14,93],[208,93],[214,104],[236,104],[236,119],[10,119]],ostacoli:[[[146,92],[195,92],[195,98.5],[146,98.5]]],orizzonte:58,rif:[100,1.41],audioPassi:false,ambiente:{stanza:.4,vento:0,pioggia:0,fuoco:0},suggerimento:'',senzaEtichette:true,
   punti:[
     {nome:'',rect:[125,61,17,21],cammina:{x:133,y:94,dir:'N'},visibile:()=>LK.fase==='indaga',usa:async(s,p)=>{p.dir='N';await pausa(.3);LK.on=true;LK.a=0}},
-    ...LK_SEGNI.map(g=>({nome:'',rect:g.r,cammina:g.c,visibile:()=>LK.fase==='indaga',usa:async(s,p)=>{const num=['','un puntino','due puntini','tre puntini'][g.n],sc=g.col==='#f4f1e6'?'col gesso':'a pennarello';
-      await s.dici(p,'Un '+g.d+' scritto '+sc+'... con '+num+' sotto.',{frontale:false})}}))],
+    ...LK_SEGNI.map(g=>({nome:'',rect:g.r,cammina:g.c,visibile:()=>LK.fase==='indaga',usa:async(s,p)=>s.dici(p,g.frase,{frontale:false})}))],
   get giu(){return LK.on?((s,x,y)=>{if(LK.aperto)return;const b=lkBox();if(x<b.x-4||x>b.x+b.w+4||y<b.y-4||y>b.y+b.h+4){LK.on=false;return}
     const fx0=b.x+LK_FIN[0]*b.w,fx1=b.x+LK_FIN[2]*b.w,fy0=b.y+LK_FIN[1]*b.h,fy1=b.y+LK_FIN[3]*b.h,cy=(fy0+fy1)/2;if(x<fx0-3||x>fx1+3)return;
     const i=Math.max(0,Math.min(2,Math.floor((x-fx0)/((fx1-fx0)/3))));lkRuota(i,y<cy?1:-1)}):undefined},
@@ -1177,7 +1188,10 @@ registraScena({
   aggiorna(s,dt){LK.t+=dt;for(let i=0;i<3;i++)LK.rot[i]*=Math.pow(.0005,dt);if(LK.on)LK.a=Math.min(1,LK.a+dt/.22);
     const M=s.attori.marco,P=s.attori.piero;if(M)M.visibile=false;if(P)P.visibile=false;
     if(LK.on&&LK.aperto&&LK.fase==='indaga'){LK.fase='apre';s.sequenza(()=>lkFinale(s))}},
-  sotto(gg,s){const t=LK.t;gg.save();for(const g of LK_SEGNI)lkSegno(gg,g);
+  sotto(gg,s){const t=LK.t;gg.save();
+    for(const c of LK_AUTO){const im=c.img;if(!(im.complete&&im.naturalWidth))continue;const w=c.wm*s.scala(c.y)*PROSP.PXM,h=w*im.naturalHeight/im.naturalWidth;   // larghezza vera (2 m) alla sua profondita'
+      gg.globalAlpha=.35;gg.fillStyle='#000';gg.beginPath();gg.ellipse(c.x,c.y-.3,w*.55,w*.07,0,0,Math.PI*2);gg.fill();gg.globalAlpha=1;gg.imageSmoothingEnabled=false;gg.drawImage(im,c.x-w/2,c.y-h,w,h)}
+    for(const g of LK_SEGNI)lkSegno(gg,g);
     if(LK.fase!=='aperto'){gg.fillStyle='#2a2a30';gg.fillRect(133.2,67.2,.5,1.6);gg.fillStyle='#b8862e';gg.fillRect(132.7,68.5,1.8,2);gg.fillStyle='#e8c46a';gg.fillRect(132.9,68.7,.6,.8);   // il lucchetto sull'armadietto
       stella(gg,134.2,68.6,Math.max(0,Math.sin(t*2.4))**6)}
     gg.restore();
