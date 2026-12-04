@@ -1005,10 +1005,11 @@ const OF={t:0,fase:'arrivo',lite:true,k:{st:'nascosta',t:0,x:78,y:10.6},pezzo:nu
   img:{vsu:mkImg('img/emb/vaso_originale_r1.png'),vgiu:mkImg('img/emb/vaso_giu_r1.png'),bast:mkImg('img/emb/bastone_r1.png'),ring:mkImg('img/emb/ringhiera_r1.png'),ciuffo:mkImg('img/emb/ciuffo_pp_r1.png'),alza:mkImg('img/emb/nick_alza_r1.png'),spinge:mkImg('img/emb/nick_spinge_r1.png')}};
 window.__OF=OF;
 for(const n of ['marco','piero'])for(let i=0;i<8;i++)cuImg('cu_'+n+'_t'+i);
-const OF_KSC=.34;   // Khora: un gatto vero e' lungo (coda compresa) circa il 40% dell'altezza di un uomo
+for(let i=0;i<6;i++)cuImg('nb_'+i);for(let i=0;i<3;i++)cuImg('nm_'+i);   // pose di Nick (bastone, ciuffo) precaricate: niente sparizioni
+const OF_KSC=.4;   // Khora: un gatto vero e' lungo (coda compresa) circa il 40% dell'altezza di un uomo
 function ofNickH(s,y){const pl=s.giocatore;return pl&&pl.c&&pl.c.ready?pl.c.h/RS*s.scala(y):40}   // altezza di Nick a quella profondita'
 function ofMecc(s){return ofNickH(s,108)*.93}   // i fratelli: altezza fissa (non cambia se Nick passa dietro)
-const OF_KSB=.5,OF_LB=74;   // OF_LB: lunghezza del bastone (px logici)
+const OF_KSB=OF_KSC,OF_LB=74;   // OF_LB: lunghezza del bastone (px logici)
    // sul balcone Khora si disegna piu' grande (in strada OF_KSC va bene)
 function ofKhora(gg,fr,x,y,flip,scl){const c=A.CHARS['khora'];if(!c||!c.ready||!c.img.naturalWidth)return;const f=c.fr[fr];if(!f)return;const sc=scl||OF_KSC;
   gg.save();gg.imageSmoothingEnabled=false;gg.translate(x,y);if(flip)gg.scale(-1,1);gg.drawImage(c.img,f.x,f.y,c.w,c.h,-c.w*sc/2,-c.h*sc,c.w*sc,c.h*sc);gg.restore()}
@@ -1025,9 +1026,9 @@ async function ofCiuffo(s,p){if(!OF.ciuffo)return;p.dir='N';OF.nm=0;await pausa(
 async function ofVaso(s,p){const F={frontale:false};
   if(!OF.bastone){await s.dici(p,'Lassù c\'è un vaso rovesciato. È troppo in alto, non ci arrivo.',F);return}
   if(OF.fase!=='indagine')return;OF.fase='vaso';p.dir='N';
-  OF.nposa=3;await pausa(.8);OF.nposa=4;await pausa(.5);OF.vaso='su';try{A.sfx.thud()}catch(e){}await pausa(.6);OF.nposa=3;await pausa(.4);OF.nposa=5;await pausa(.4);OF.nposa=null;OF.bastone='posato';   // Nick alza il bastone e raddrizza il vaso
+  OF.nposa=3;await pausa(.8);OF.nposa=4;await pausa(.5);OF.vaso='su';try{A.sfx.thud()}catch(e){}try{A.motore.suonaClip('audio/versi/miao_khora_v2.mp3',1.15)}catch(e){}await pausa(.6);OF.nposa=3;await pausa(.4);OF.nposa=5;await pausa(.4);OF.nposa=null;OF.bastone='posato';   // Nick alza il bastone e raddrizza il vaso
   const K=OF.k;K.st='sveglia';K.t=0;await pausa(.7);                                         // Khora si sveglia dietro il vaso...
-  K.st='ringhiera';K.t=0;K.y=15.5;try{A.motore.suonaClip('audio/versi/miao_khora_v2.mp3',1.15)}catch(e){}await pausa(1.0);   // ...e salta sulla ringhiera con lo spinterogeno in bocca, miagolando
+  K.st='ringhiera';K.t=0;K.y=15.5;await pausa(1.0);   // ...e salta sulla ringhiera con lo spinterogeno in bocca, miagolando
   await s.dici(p,'Ecco chi si nascondeva dietro il vaso!',F);await pausa(.3);
   K.st='salta';K.t=0;K.y0=K.y;await pausa(1.5);A.sfx.plic();OF.pezzo={x:K.x+3,y:108.5};K.st='scappa';K.t=0;   // salta giu' e lo lascia cadere
   await pausa(3.2);K.st='via';
@@ -1072,7 +1073,7 @@ registraScena({
     else if(K.st==='scappa'){K.x=93-K.t*34;K.y=108}
     // zoom: Nick e i fratelli originali in alta risoluzione, animati mentre parlano
     window.CUP=[];const pl=s.giocatore;const z=window.__ZC&&window.__ZC.k>1.02;
-    if(pl)pl.visibile=!(z||OF.nposa!==null||(OF.nm!==null&&OF.nm!==undefined)||OF.bastone===true);
+    if(pl){const posaN=(OF.nm!==null&&OF.nm!==undefined)?'nm_'+OF.nm:OF.nposa!==null?'nb_'+OF.nposa:OF.bastone===true?'nb_0':null,pronta=posaN&&cuImg(posaN).complete&&cuImg(posaN).naturalWidth>0;pl.visibile=!(z||pronta)}
     if(z&&pl&&M&&P){const hm=ofMecc(s);window.CUP.push(cuQ('cu_marco_t'+parlaF(M,OF.t,.2),M.x,M.y,hm),cuQ('cu_piero_t'+parlaF(P,OF.t,.6),P.x,P.y,hm),cuQ('cu_nick_t'+parlaF(pl,OF.t,.9),pl.x,pl.y,pl.altezza()*.97))}},
   sotto(gg,s){const t=OF.t,I=OF.img;gg.save();
     gg.fillStyle='rgba(24,17,10,.8)';for(const [x,y,a,sc] of OF_ZAMPE)ofZampa(gg,x,y,a,sc);   // impronte di gatto sporche d'olio
@@ -1088,7 +1089,7 @@ registraScena({
     else if(OF.vaso==='su'&&I.vsu.complete)gg.drawImage(I.vsu,58,0,19,13.5);
     if(OF.vaso==='su')kh();
     if(I.ring.complete&&I.ring.naturalWidth){gg.save();gg.imageSmoothingEnabled=false;gg.drawImage(I.ring,56,0,32,13.5);gg.restore()}   // la ringhiera sta DAVANTI al vaso e a Khora
-    if(K.st==='ringhiera'){ofKhora(gg,'front',K.x,K.y,false,.42);ofPezzo(gg,K.x,K.y-8,t);stella(gg,K.x+1.5,K.y-9.5,Math.max(0,Math.sin(t*5))**4)}   // seduta sul cornicione davanti alla ringhiera: si vede bene
+    if(K.st==='ringhiera'){ofKhora(gg,'front',K.x,K.y,false,OF_KSC);ofPezzo(gg,K.x,K.y-8,t);stella(gg,K.x+1.5,K.y-9.5,Math.max(0,Math.sin(t*5))**4)}   // seduta sul cornicione davanti alla ringhiera: si vede bene
     // il bastone appoggiato al pilastro accanto al portone (lungo: arriva davvero al balcone)
     if((!OF.bastone||OF.bastone==='posato')&&I.bast.complete&&I.bast.naturalWidth){const h=(CUAX.bastone_nick||1.38)*ofNickH(s,105)*.97,w=h*I.bast.naturalWidth/I.bast.naturalHeight;gg.save();gg.imageSmoothingEnabled=true;gg.drawImage(I.bast,164-w/2,105-h,w,h);gg.restore()}
     // i due meccanici (se non c'e' lo zoom)
