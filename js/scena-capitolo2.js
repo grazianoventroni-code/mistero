@@ -1019,6 +1019,15 @@ function ofPezzo(gg,x,y,t){gg.save();gg.fillStyle='#2a2a30';gg.beginPath();gg.ar
   if(Math.sin(t*6)>.5){gg.fillStyle='rgba(255,255,230,.95)';gg.fillRect(x+.2,y-2.5,.7,.7)}gg.restore()}
 function ofZampa(gg,x,y,a,sc){sc=sc||1;gg.save();gg.translate(x,y);gg.rotate(a||0);gg.beginPath();gg.ellipse(0,0,.75*sc,.6*sc,0,0,Math.PI*2);gg.fill();   // impronta di gatto: cuscinetto + 4 dita
   for(const [dx,dy] of [[-.9,-1],[-.3,-1.45],[.3,-1.45],[.9,-1]]){gg.beginPath();gg.arc(dx*sc,dy*sc,.3*sc,0,Math.PI*2);gg.fill()}gg.restore()}
+function ofTerra(gg){const X=69.5,Y=104.6;gg.save();   // terriccio caduto dal vaso: mucchietto con zolle, briciole sparse e un filo d'erba
+  gg.fillStyle='rgba(0,0,0,.35)';gg.beginPath();gg.ellipse(X,Y+.6,8,1.8,0,0,Math.PI*2);gg.fill();
+  gg.fillStyle='#1e120a';gg.beginPath();gg.ellipse(X,Y+.3,6.8,3.4,0,Math.PI,0);gg.fill();                 // contorno scuro
+  gg.fillStyle='#4a2e1a';gg.beginPath();gg.ellipse(X,Y+.2,6.2,2.9,0,Math.PI,0);gg.fill();
+  gg.fillStyle='#6b4428';gg.beginPath();gg.ellipse(X-.8,Y-.4,4.4,2.1,0,Math.PI,0);gg.fill();
+  gg.fillStyle='#8a5c36';gg.beginPath();gg.ellipse(X-1.4,Y-1.2,2.2,1,0,Math.PI,0);gg.fill();             // luce in cima
+  for(const [dx,dy,r,c] of [[-3.6,-.3,.8,'#2a1a10'],[2.4,-.9,.75,'#2a1a10'],[.6,-1.9,.6,'#9a6a40'],[4.3,-.2,.6,'#5a3820'],[-5,-.1,.55,'#6b4428'],[3.4,-1.7,.45,'#8a5c36']]){gg.fillStyle=c;gg.beginPath();gg.arc(X+dx,Y+dy,r,0,Math.PI*2);gg.fill()}
+  for(const [dx,dy,c] of [[-8.6,.7,'#4a2e1a'],[8,.2,'#5a3820'],[9.6,-.2,'#4a2e1a'],[-10,-.1,'#5a3820'],[6.2,1.2,'#3b2414'],[-7,1.3,'#3b2414'],[11.2,.9,'#4a2e1a'],[-11.6,1,'#4a2e1a']]){gg.fillStyle=c;gg.fillRect(X+dx,Y+dy,.8,.7)}
+  gg.fillStyle='#6f9a38';gg.fillRect(X+1.2,Y-4.4,.6,1.6);gg.fillRect(X+1.7,Y-4.8,.9,.5);gg.fillRect(X+.4,Y-4.1,.6,.4);gg.restore()}
 const OF_ZAMPE=(()=>{const z=[];   // dal portone dell'officina, lungo il marciapiede, fino al muro del 42 e su per il pilastro fino al balcone
   for(let i=0;i<12;i++)z.push([146-i*9,107.6-(i%2)*1.6,-Math.PI/2,1]);
   for(let i=0;i<9;i++)z.push([43.5+(i%2)*2.4,98-i*9.6,0,.9]);return z})();
@@ -1040,13 +1049,14 @@ async function ofVaso(s,p){const F={frontale:false};
   await s.dici(P,'Quella gatta ruba tutto quello che luccica!',F);
   await s.dici(p,'Caso risolto. Ora, la mia macchina?',F);
   await s.dici(M,'Entra pure, ti sei guadagnato l\'officina!',F);
-  await pausa(.6);A.setHint('CONTINUA…',true)}                                                 // dentro l'officina: il lucchetto e la parete degli attrezzi (da fare)
+  await pausa(.8);s.vaiScena('c2-officina-dentro')}                    // (5 dic) si entra: l'armadietto col lucchetto
 registraScena({
   id:'c2-officina',sfondo:'img/scene/officina-3-senza-vaso.png',
   giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:252,y:110,dir:'W'},
   attori:[{nome:'leonardo',etichetta:'LEONARDO',x:266,y:112,dir:'W',vel:24,k:.88},{nome:'marco',etichetta:'MARCO',x:100,y:108,dir:'E',visibile:false},{nome:'piero',etichetta:'PIERO',x:119,y:108,dir:'E',visibile:false}],
   area:[[0,101],[240,101],[240,119],[0,119]],ostacoli:[],rif:[108,1.23],audioPassi:false,ambiente:{stanza:0,vento:.15,pioggia:0,fuoco:0},suggerimento:'',senzaEtichette:true,
   punti:[
+    {nome:'',rect:[59,98,21,9],cammina:{x:78,y:110,dir:'W'},visibile:()=>OF.fase==='indagine',usa:async(s,p)=>s.dici(p,'Un mucchietto di terra... è caduta dal vaso lassù, sul balcone.',{frontale:false})},   // (5 dic) terra caduta dal vaso rovesciato
     {nome:'',rect:[34,101,118,9],cammina:{x:112,y:111,dir:'W'},visibile:()=>OF.fase==='indagine',usa:async(s,p)=>s.dici(p,'Impronte di gatto, sporche d\'olio! Vanno verso il palazzo accanto.',{frontale:false})},
     {nome:'',rect:[26,46,13,13],cammina:{x:36,y:110,dir:'N'},visibile:()=>OF.fase==='indagine'&&OF.ciuffo,usa:async(s,p)=>ofCiuffo(s,p)},
     {nome:'',rect:[38,14,14,88],cammina:{x:46,y:110,dir:'N'},visibile:()=>OF.fase==='indagine',usa:async(s,p)=>s.dici(p,'Le impronte salgono sul muro, fino al balcone!',{frontale:false})},
@@ -1078,6 +1088,7 @@ registraScena({
     if(z&&pl&&M&&P){const hm=ofMecc(s);window.CUP.push(cuQ('cu_marco_t'+parlaF(M,OF.t,.2),M.x,M.y,hm),cuQ('cu_piero_t'+parlaF(P,OF.t,.6),P.x,P.y,hm),cuQ('cu_nick_t'+parlaF(pl,OF.t,.9),pl.x,pl.y,pl.altezza()*.97))}},
   sotto(gg,s){const t=OF.t,I=OF.img;gg.save();
     gg.fillStyle='rgba(24,17,10,.8)';for(const [x,y,a,sc] of OF_ZAMPE)ofZampa(gg,x,y,a,sc);   // impronte di gatto sporche d'olio
+    ofTerra(gg);   // (5 dic) mucchietto di terra sul marciapiede, sotto il vaso
     // ciuffo di pelo impigliato sulla targhetta del 42 (finche' Nick non lo prende): luccica come le chiavi nella pozzanghera
     if(OF.ciuffo){gg.save();stella(gg,39.5,52,Math.max(0,Math.sin(t*2.6))**6);gg.restore();gg.fillStyle='#2a2a30';gg.beginPath();gg.ellipse(38,53,3.4,2.4,-.3,0,Math.PI*2);gg.fill();
       for(const [dx,dy,r,c] of [[0,0,2.2,'#8a8a92'],[1.6,.4,1.6,'#e6e6ea'],[-1.5,.6,1.5,'#5e5e66'],[.4,1.4,1.3,'#f4f4f6'],[-.4,-1,1.2,'#b8b8be']]){gg.fillStyle=c;gg.beginPath();gg.arc(38+dx,53+dy,r,0,Math.PI*2);gg.fill()}
@@ -1110,6 +1121,74 @@ registraScena({
     else if(OF.bastone===true&&pl){const n=pl.dir==='N'?'nb_5':pl.state==='walk'?'nw_'+(Math.floor(((pl.fase%1)+1)%1*8)%8):'nb_0';posa(n,pl.dir==='W')}   // lo porta in mano
     if(K.st==='salta'){const u=Math.min(1,K.t/1.4),sc=OF_KSB+(OF_KSC-OF_KSB)*u;ofKhora(gg,K.t<1.1?'jump':'pounce_crouch',K.x,K.y,false,sc);ofPezzo(gg,K.x+4.5*sc/OF_KSC,K.y-3.6*sc/OF_KSC,t)}
     else if(K.st==='scappa'){const fr=['walk1','walk2','walk3','walk4','walk5','walk6'][Math.floor(K.t*9)%6];ofKhora(gg,fr,K.x,K.y,true)}}
+});
+
+/* ---------------- (5 dic) DENTRO L'OFFICINA: l'armadietto degli attrezzi chiuso col lucchetto a combinazione.
+   I fratelli non ricordano la combinazione: Piero l'ha scritta in giro per l'officina, una cifra per posto, con i puntini per l'ordine.
+   Cifre: pilastro di sinistra 7 (2 puntini), cassettiera blu 4 (1 puntino), pilastro di destra 2 (3 puntini) -> 4 7 2.
+   Primo piano del lucchetto: tre rotelle, tocco in alto = +1, in basso = -1; giusta = si apre (scatto). Fuori dal lucchetto = si chiude il primo piano. ---------------- */
+const LK={t:0,fase:'arrivo',on:false,a:0,cif:[0,0,0],rot:[0,0,0],aperto:false,tA:-1,giusto:[4,7,2],
+  img:{chiuso:mkImg('img/emb/lucchetto_chiuso_r1.png'),aperto:mkImg('img/emb/lucchetto_aperto_r1.png')}};
+window.__LK=LK;
+const LK_SEGNI=[{d:7,n:2,x:55,y:57,col:'#1d1a22',r:[49,48,12,22],c:{x:62,y:100,dir:'W'}},{d:4,n:1,x:69.5,y:80.2,col:'#f4f1e6',r:[61,74,17,18],c:{x:72,y:99,dir:'N'}},{d:2,n:3,x:217,y:66,col:'#1d1a22',r:[211,56,13,22],c:{x:205,y:108,dir:'E'}}];
+const LK_FONT={2:['111','001','111','100','111'],4:['101','101','111','001','001'],7:['111','001','010','010','010']};
+const LK_FIN=[.185,.552,.83,.758],LK_FINA=[.125,.603,.602,.79];   // finestra delle rotelle nelle immagini del lucchetto chiuso / aperto (frazioni x0,y0,x1,y1)
+function lkSegno(gg,g){const k=.9;gg.fillStyle=g.col;const f=LK_FONT[g.d];for(let r=0;r<5;r++)for(let c=0;c<3;c++)if(f[r][c]==='1')gg.fillRect(g.x-1.35+c*k,g.y-2.3+r*k,k*1.05,k*1.05);
+  for(let i=0;i<g.n;i++)gg.fillRect(g.x-(g.n-1)*.8+i*1.6-.4,g.y+2.9,.85,.85)}   // cifra 3x5 e i puntini dell'ordine sotto
+function lkBox(ap){const c=LK.img.chiuso,o=LK.img.aperto,ih=92,iw=c.naturalWidth?ih*c.naturalWidth/c.naturalHeight:62,b={x:(W-iw)/2,y:(H-ih)/2+4,w:iw,h:ih};   // il corpo resta della stessa misura quando l'arco si apre
+  if(!ap)return b;const h=104,w=o.naturalWidth?h*o.naturalWidth/o.naturalHeight:86;return {x:b.x,y:b.y+ih-h,w,h}}
+function lkRotelle(gg,b,F,fisse){const fx0=b.x+F[0]*b.w,fx1=b.x+F[2]*b.w,fy0=b.y+F[1]*b.h,fy1=b.y+F[3]*b.h,cw=(fx1-fx0)/3,ch=fy1-fy0;
+  for(let i=0;i<3;i++){const x0=fx0+i*cw;gg.save();gg.beginPath();gg.rect(x0+.5,fy0,cw-1,ch);gg.clip();
+    const gr=gg.createLinearGradient(0,fy0,0,fy1);gr.addColorStop(0,'#14110e');gr.addColorStop(.5,'#6a6156');gr.addColorStop(1,'#14110e');gg.fillStyle=gr;gg.fillRect(x0,fy0,cw,ch);
+    gg.fillStyle='rgba(0,0,0,.25)';for(let k=0;k<ch;k+=2.2)gg.fillRect(x0,fy0+k,cw,.5);   // zigrinatura
+    const o=fisse?0:LK.rot[i]*ch*.5,sc=Math.max(1,Math.round(ch/8)),cur=fisse?LK.giusto[i]:LK.cif[i];
+    for(const d of [-1,0,1]){const v=(cur-d+10)%10,yy=(fy0+fy1)/2+d*ch*.55+o;gg.globalAlpha=LK.a*(d===0?1:.35);A.txt(String(v),x0+cw/2-sc*1.5,yy-sc*2.5,'#f4e8c8',sc)}
+    gg.globalAlpha=LK.a;gg.fillStyle='rgba(0,0,0,.6)';gg.fillRect(x0,fy0,1,ch);gg.fillRect(x0+cw-1,fy0,1,ch);gg.restore()}
+  return {fx0,fx1,fy0,fy1,cw}}
+function lkRuota(i,d){if(LK.aperto)return;LK.cif[i]=(LK.cif[i]+d+10)%10;LK.rot[i]=-d;try{A.sfx.plic()}catch(e){}
+  if(LK.cif.every((v,j)=>v===LK.giusto[j])){LK.aperto=true;LK.tA=LK.t;try{A.sfx.take&&A.sfx.take()}catch(e){}}}
+async function lkFinale(s){const p=s.giocatore,M=s.attori.marco,P=s.attori.piero,F={frontale:false};s.occupato=true;await pausa(1.3);LK.on=false;LK.fase='aperto';await pausa(.5);
+  await s.dici(p,'Quattro, sette, due. Aperto!',F);
+  await s.dici(M,'Grande! Adesso abbiamo gli attrezzi per la tua macchina.',F);
+  await s.dici(P,'La prossima volta la scrivo su un foglio... e il foglio lo metto nell\'armadietto!',F);
+  await pausa(.6);A.setHint('CONTINUA…',true)}
+registraScena({
+  id:'c2-officina-dentro',sfondo:'img/scene/officina-4.png',
+  giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:236,y:110,dir:'W'},
+  attori:[{nome:'marco',etichetta:'MARCO',x:150,y:99,dir:'E',visibile:false},{nome:'piero',etichetta:'PIERO',x:168,y:101,dir:'W',visibile:false}],
+  area:[[14,93],[208,93],[214,104],[236,104],[236,119],[10,119]],ostacoli:[],orizzonte:58,rif:[100,1.41],audioPassi:false,ambiente:{stanza:.4,vento:0,pioggia:0,fuoco:0},suggerimento:'',senzaEtichette:true,
+  punti:[
+    {nome:'',rect:[125,61,17,21],cammina:{x:133,y:94,dir:'N'},visibile:()=>LK.fase==='indaga',usa:async(s,p)=>{p.dir='N';await pausa(.3);LK.on=true;LK.a=0}},
+    ...LK_SEGNI.map(g=>({nome:'',rect:g.r,cammina:g.c,visibile:()=>LK.fase==='indaga',usa:async(s,p)=>{const num=['','un puntino','due puntini','tre puntini'][g.n],sc=g.col==='#f4f1e6'?'col gesso':'a pennarello';
+      await s.dici(p,'Un '+g.d+' scritto '+sc+'... con '+num+' sotto.',{frontale:false})}}))],
+  get giu(){return LK.on?((s,x,y)=>{if(LK.aperto)return;const b=lkBox();if(x<b.x-4||x>b.x+b.w+4||y<b.y-4||y>b.y+b.h+4){LK.on=false;return}
+    const fx0=b.x+LK_FIN[0]*b.w,fx1=b.x+LK_FIN[2]*b.w,fy0=b.y+LK_FIN[1]*b.h,fy1=b.y+LK_FIN[3]*b.h,cy=(fy0+fy1)/2;if(x<fx0-3||x>fx1+3)return;
+    const i=Math.max(0,Math.min(2,Math.floor((x-fx0)/((fx1-fx0)/3))));lkRuota(i,y<cy?1:-1)}):undefined},
+  entra(s){LK.t=0;LK.fase='arrivo';LK.on=false;LK.cif=[0,0,0];LK.rot=[0,0,0];LK.aperto=false;LK.tA=-1;
+    const p=s.giocatore,M=s.attori.marco,P=s.attori.piero,F={frontale:false};
+    fadeTo(0,.9);s.occupato=true;document.getElementById('bHint').style.display='none';if(p){p.x=236;p.y=110;p.dir='W';p.state='idle'}
+    s.sequenza(async()=>{await pausa(.6);await p.vaiA(196,108,false,'W');p.dir='W';await pausa(.4);
+      await s.dici(M,'Ecco la nostra officina! Per la tua macchina ci servono gli attrezzi buoni.',F);
+      await s.dici(P,'Sono nell\'armadietto rosso... chiuso col lucchetto. E la combinazione chi se la ricorda?',F);
+      await s.dici(M,'L\'hai scritta tu, in giro per l\'officina! Una cifra per posto.',F);
+      await s.dici(P,'Con i puntini sotto, per l\'ordine. Ma dove le ho scritte... non lo so più!',F);
+      await s.dici(p,'Lasciate fare a me.',F);
+      LK.fase='indaga';s.occupato=false})},
+  aggiorna(s,dt){LK.t+=dt;for(let i=0;i<3;i++)LK.rot[i]*=Math.pow(.0005,dt);if(LK.on)LK.a=Math.min(1,LK.a+dt/.22);
+    const M=s.attori.marco,P=s.attori.piero;if(M)M.visibile=false;if(P)P.visibile=false;
+    if(LK.on&&LK.aperto&&LK.fase==='indaga'){LK.fase='apre';s.sequenza(()=>lkFinale(s))}},
+  sotto(gg,s){const t=LK.t;gg.save();for(const g of LK_SEGNI)lkSegno(gg,g);
+    if(LK.fase!=='aperto'){gg.fillStyle='#2a2a30';gg.fillRect(133.2,67.2,.5,1.6);gg.fillStyle='#b8862e';gg.fillRect(132.7,68.5,1.8,2);gg.fillStyle='#e8c46a';gg.fillRect(132.9,68.7,.6,.8);   // il lucchetto sull'armadietto
+      stella(gg,134.2,68.6,Math.max(0,Math.sin(t*2.4))**6)}
+    gg.restore();
+    const M=s.attori.marco,P=s.attori.piero;if(M&&P)for(const [a,n,sd] of [[M,'marco',.2],[P,'piero',.6]]){const hm=ofNickH(s,a.y)*.93,key='cu_'+n+'_t'+parlaF(a,t,sd),im=cuImg(key);if(!(im.complete&&im.naturalWidth))continue;const w=hm*im.naturalWidth/im.naturalHeight,ax=CUAX[key]===undefined?.5:CUAX[key];
+      gg.save();gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.globalAlpha=.3;gg.fillStyle='#000';gg.beginPath();gg.ellipse(a.x,a.y,6,1.2,0,0,Math.PI*2);gg.fill();gg.globalAlpha=1;
+      if(a.dir==='W'){gg.translate(a.x*2,0);gg.scale(-1,1)}gg.drawImage(im,a.x-w*ax,a.y-hm,w,hm);gg.restore()}},
+  sopra(gg,s){if(!LK.on)return;const ap=LK.aperto,b=lkBox(ap),im=ap?LK.img.aperto:LK.img.chiuso;gg.save();gg.globalAlpha=.85*LK.a;gg.fillStyle='#05070c';gg.fillRect(0,0,W,H);gg.globalAlpha=LK.a;
+    if(im.complete&&im.naturalWidth){gg.imageSmoothingEnabled=false;gg.drawImage(im,b.x,b.y,b.w,b.h);const f=lkRotelle(gg,b,ap?LK_FINA:LK_FIN,ap);
+      if(!ap){gg.fillStyle='#e8dfc0';for(let i=0;i<3;i++){const cx=f.fx0+f.cw*(i+.5);   // freccine: sopra = +1, sotto = -1
+        gg.beginPath();gg.moveTo(cx,f.fy0-6.5);gg.lineTo(cx-2.2,f.fy0-3.5);gg.lineTo(cx+2.2,f.fy0-3.5);gg.fill();gg.beginPath();gg.moveTo(cx,f.fy1+6.5);gg.lineTo(cx-2.2,f.fy1+3.5);gg.lineTo(cx+2.2,f.fy1+3.5);gg.fill()}}}
+    gg.restore()}
 });
 
 /* ---------------- (20 nov) PANNELLO: coperchio al buio (torcia dell'attrezzo) + enigma dei fili al buio ----------------
