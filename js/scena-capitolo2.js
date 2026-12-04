@@ -1139,9 +1139,9 @@ const LK_SEGNI=[   // (5 dic, quarte correzioni) cifre scritte A MANO, visibili 
   {d:4,n:1,x:57.6,y:40,k:1.5,tipo:'pennarello',col:'rgba(40,32,36,.58)'},   // grande e sbiadita, a pennarello sul pilastro di sinistra
   {d:7,n:2,x:156,y:45.4,k:.75,tipo:'gesso',col:'rgba(244,238,222,.8)'},     // piccola, col gessetto sull'auto del poster giallo
   {d:2,n:3,x:217.2,y:42,k:1,tipo:'pennarello',col:'rgba(56,42,50,.68)'}];   // media, a pennarello sul pilastro di destra
-const LK_AUTO=[{n:'delorean',x:39,y:86,ru:1.94,flip:false,img:mkImg('img/emb/delorean_34_r1.png')},   // (5 dic) a terra a sinistra: in parte dietro il pilastro, il bidone e la cassettiera (che stanno piu' avanti)
-  {n:'kitt',x:140,y:82,ru:2.26,flip:true,led:[.773,.8915,.5164,.5559],img:mkImg('img/emb/kitt_34_r1.png')}];   // piu' in fondo, quindi grande quanto la DeLorean; muso a sinistra, dietro la colonna destra del ponte
-const LK_DAVANTI=[[53.6,0,8,94.6],[36.5,79.5,13.6,16],[61.6,75,16.8,17.6],[119.6,52,4.8,33]];   // pezzi dello sfondo DAVANTI alle auto: pilastro sinistro, bidone dell'olio, cassettiera blu, colonna destra del ponte
+const LK_AUTO=[{n:'delorean',x:96,y:88,ru:1.94,flip:false,img:mkImg('img/emb/delorean_34_r1.png')},   // (5 dic) sul ponte mobile (a terra), il muso verso destra ben visibile
+  {n:'kitt',x:176,y:84,ru:2.26,flip:true,led:[.773,.8915,.5164,.5559],img:mkImg('img/emb/kitt_34_r1.png')}];   // a destra, muso a sinistra: il led rosso si vede libero
+const LK_DAVANTI=[[61.6,75,16.8,17.6]];   // pezzi dello sfondo DAVANTI alle auto: la cassettiera blu (davanti alla coda della DeLorean)
 const LK_BG=mkImg('img/scene/officina-4.png');
 const LK_FONT={5:['111','100','111','001','111'],2:['111','001','111','100','111'],4:['101','101','111','001','001'],7:['111','001','010','010','010']};
 const LK_FIN=[.185,.552,.83,.758],LK_FINA=[.125,.603,.602,.79];   // finestra delle rotelle nelle immagini del lucchetto chiuso / aperto (frazioni x0,y0,x1,y1)
@@ -1172,17 +1172,17 @@ async function lkFinale(s){const p=s.giocatore,M=s.attori.marco,P=s.attori.piero
 registraScena({
   id:'c2-officina-dentro',sfondo:'img/scene/officina-4.png',
   giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:236,y:110,dir:'W'},
-  attori:[{nome:'marco',etichetta:'MARCO',x:191,y:100,dir:'E',visibile:false},{nome:'piero',etichetta:'PIERO',x:205,y:102,dir:'W',visibile:false}],
+  attori:[{nome:'marco',etichetta:'MARCO',x:22,y:106,dir:'E',visibile:false},{nome:'piero',etichetta:'PIERO',x:40,y:108,dir:'W',visibile:false}],
   area:[[14,93],[208,93],[214,104],[236,104],[236,119],[10,119]],ostacoli:[],orizzonte:58,rif:[100,1.41],audioPassi:false,ambiente:{stanza:.4,vento:0,pioggia:0,fuoco:0},suggerimento:'',senzaEtichette:true,
   punti:[
-    {nome:'',rect:[77,60,13,17],cammina:{x:84,y:94,dir:'N'},visibile:()=>LK.fase==='indaga',usa:async(s,p)=>{p.dir='N';await pausa(.3);LK.on=true;LK.a=0}}],
+    {nome:'',rect:[125,61,17,21],cammina:{x:133,y:94,dir:'N'},visibile:()=>LK.fase==='indaga',usa:async(s,p)=>{p.dir='N';await pausa(.3);LK.on=true;LK.a=0}}],
   get giu(){return LK.on?((s,x,y)=>{if(LK.aperto)return;const b=lkBox();if(x<b.x-4||x>b.x+b.w+4||y<b.y-4||y>b.y+b.h+4){LK.on=false;return}
     const fx0=b.x+LK_FIN[0]*b.w,fx1=b.x+LK_FIN[2]*b.w,fy0=b.y+LK_FIN[1]*b.h,fy1=b.y+LK_FIN[3]*b.h,cy=(fy0+fy1)/2;if(x<fx0-3||x>fx1+3)return;
     const i=Math.max(0,Math.min(2,Math.floor((x-fx0)/((fx1-fx0)/3))));lkRuota(i,y<cy?1:-1)}):undefined},
   entra(s){LK.t=0;LK.fase='arrivo';LK.on=false;LK.cif=[0,0,0];LK.rot=[0,0,0];LK.aperto=false;LK.tA=-1;
     const p=s.giocatore,M=s.attori.marco,P=s.attori.piero,F={frontale:false};
     fadeTo(0,.9);s.occupato=true;document.getElementById('bHint').style.display='none';if(p){p.x=236;p.y=110;p.dir='W';p.state='idle'}
-    s.sequenza(async()=>{await pausa(.6);await p.vaiA(168,108,false,'E');p.dir='E';await pausa(.4);
+    s.sequenza(async()=>{await pausa(.6);await p.vaiA(62,108,false,'W');p.dir='W';await pausa(.4);
       await s.dici(M,'Ecco la nostra officina! Per la tua macchina ci servono gli attrezzi buoni.',F);
       await s.dici(P,'Sono nell\'armadietto rosso... chiuso col lucchetto. E la combinazione chi se la ricorda?',F);
       await s.dici(M,'L\'hai scritta tu, in giro per l\'officina! Una cifra per posto.',F);
@@ -1203,8 +1203,8 @@ registraScena({
       gg.restore()}
     if(LK_BG.complete&&LK_BG.naturalWidth){gg.save();gg.imageSmoothingEnabled=false;for(const [x,y,w,h] of LK_DAVANTI)gg.drawImage(LK_BG,x*2,y*2,w*2,h*2,x,y,w,h);gg.restore()}
     for(const g of LK_SEGNI)lkSegno(gg,g);
-    if(LK.fase!=='aperto'){gg.fillStyle='#2a2a30';gg.fillRect(83.6,64.2,.5,1.6);gg.fillStyle='#b8862e';gg.fillRect(83.1,65.5,1.8,2);gg.fillStyle='#e8c46a';gg.fillRect(83.3,65.7,.6,.8);   // il lucchetto sull'armadietto
-      stella(gg,84.6,65.6,Math.max(0,Math.sin(t*2.4))**6)}
+    if(LK.fase!=='aperto'){gg.fillStyle='#2a2a30';gg.fillRect(133.2,67.2,.5,1.6);gg.fillStyle='#b8862e';gg.fillRect(132.7,68.5,1.8,2);gg.fillStyle='#e8c46a';gg.fillRect(132.9,68.7,.6,.8);   // il lucchetto sull'armadietto
+      stella(gg,134.2,68.6,Math.max(0,Math.sin(t*2.4))**6)}
     gg.restore();
     const M=s.attori.marco,P=s.attori.piero;if(M&&P)for(const [a,n,sd] of [[M,'marco',.2],[P,'piero',.6]]){const hm=ofNickH(s,a.y)*.93,key='cu_'+n+'_t'+parlaF(a,t,sd),im=cuImg(key);if(!(im.complete&&im.naturalWidth))continue;const w=hm*im.naturalWidth/im.naturalHeight,ax=CUAX[key]===undefined?.5:CUAX[key];
       gg.save();gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.globalAlpha=.3;gg.fillStyle='#000';gg.beginPath();gg.ellipse(a.x,a.y,6,1.2,0,0,Math.PI*2);gg.fill();gg.globalAlpha=1;
