@@ -1,7 +1,7 @@
 // Service worker: il gioco funziona offline.
 // - i file del gioco (immagini, audio, icone) sono salvati alla prima apertura (sempre scaricati freschi: cache reload) e serviti dalla memoria del telefono;
 // - la pagina, gli script (.js), gli indici (.json) e questo file si chiedono prima alla rete (cosi' gli aggiornamenti arrivano subito) e, senza rete, si usa la copia salvata.
-const VERSION = "4 dic 21:00";
+const VERSION = "5 dic 09:00";
 const CACHE = "mistero-" + VERSION;
 const FILES = [
   "./",
@@ -743,6 +743,7 @@ const FILES = [
   "img/emb/mela_r2.png",
   "img/emb/mj_danza_r1.png",
   "img/emb/nick_aiuola_r1.png",
+  "img/emb/nick_alza_r1.png",
   "img/emb/nick_attrezzo_r1.png",
   "img/emb/nick_bastone0.png",
   "img/emb/nick_bastone1.png",
@@ -761,6 +762,7 @@ const FILES = [
   "img/emb/nick_sp2.png",
   "img/emb/nick_sp3.png",
   "img/emb/nick_spavento_r1.png",
+  "img/emb/nick_spinge_r1.png",
   "img/emb/pallone_r1.png",
   "img/emb/pallone_r2.png",
   "img/emb/panda_fianco_dx.png",
