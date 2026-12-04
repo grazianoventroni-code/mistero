@@ -1095,10 +1095,10 @@ function ofSogno(gg,s){if(OF.sogno<0)return;const pl=s.giocatore;if(!pl)return;c
   stella(gg,cx+12,cy-6,Math.max(0,Math.sin(OF.t*5))**4);gg.restore()}
 function ofTween(o,k,v,dur){const v0=o[k],t0=performance.now();return new Promise(r=>{const iv=setInterval(()=>{const u=Math.min(1,(performance.now()-t0)/1000/dur);o[k]=v0+(v-v0)*(u<.5?2*u*u:1-2*(1-u)*(1-u));if(u>=1){clearInterval(iv);r()}},16)})}
 const ofLiscio=u=>u<=0?0:u>=1?1:u*u*u*(u*(u*6-15)+10),ofPasso=(u,a,b)=>ofLiscio((u-a)/(b-a)),ofGob=(y,a,b)=>y<=a||y>=b?0:Math.sin(Math.PI*(y-a)/(b-a));
-function ofUscita(dur){const a=OF.pa,t0=performance.now();return new Promise(r=>{const iv=setInterval(()=>{const q=Math.min(1,(performance.now()-t0)/1000/dur),u=ofLiscio(q),m=1-u;   // una sola curva, velocita' che sale e scende senza scatti
-    a.x=m*m*66+2*m*u*99+u*u*114;a.y=m*m*87+2*m*u*98+u*u*120;   // dal fondo a sinistra dell'officina, in diagonale, fino alla strada
-    a.al=ofPasso(q,0,.28);a.buio=1-ofPasso(q,.22,.62);a.inc=.05*ofGob(a.y,112.5,117)-.03*ofGob(a.y,116.5,120);   // compare in dissolvenza, esce dal buio; il muso e poi le ruote dietro scendono dal gradino
-    A.setEng&&A.setEng(.55+1.05*Math.sin(Math.PI*Math.min(1,q*1.25)),true);if(q>=1){a.al=1;a.inc=0;clearInterval(iv);r()}},16)})}   // rombo potente
+function ofUscita(dur){const a=OF.pa,t0=performance.now(),X0=a.x;return new Promise(r=>{const iv=setInterval(()=>{const q=Math.min(1,(performance.now()-t0)/1000/dur),u=ofLiscio(q);   // una sola curva, velocita' che sale e scende senza scatti
+    if(u<.6){a.x=X0;a.y=89+19*(u/.6)}else{const v=(u-.6)/.4,m=1-v;a.x=m*m*X0+2*m*v*X0+v*v*87;a.y=m*m*108+2*m*v*114+v*v*120}   // (6 dic 04:50) dal lato sinistro dell'officina, dritta verso di noi, poi curva verso la strada
+    a.al=ofPasso(q,0,.22);a.buio=1-ofPasso(u,.12,.5);a.mix=ofPasso(u,.55,.78);a.inc=-.055*ofGob(a.y,112.5,117)+.03*ofGob(a.y,116.5,120);   // compare in dissolvenza ed esce dal buio; gira; il muso scende dal gradino, poi le ruote dietro
+    A.setEng&&A.setEng(.55+1.05*Math.sin(Math.PI*Math.min(1,q*1.25)),true);if(q>=1){a.al=1;a.mix=1;a.inc=0;a.im='m34';clearInterval(iv);r()}},16)})}   // rombo potente
 function ofPanda(s){const p=s.giocatore,M=s.attori.marco,L=s.attori.leonardo,F={frontale:false},clip=n=>{try{A.motore.suonaClip('audio/effetti/'+n+'.mp3',.9)}catch(e){}};
   OF.fase='panda';OF.vaso='su';OF.bastone='posato';OF.ciuffo=false;OF.k.st='via';OF.lite=false;OF.ltFine=false;OF.pa=null;OF.pm=null;OF.sogno=-1;OF.sognoFine=0;OF.buioG=1;if(L)L.visibile=false;
   fadeTo(0,.9);s.occupato=true;document.getElementById('bHint').style.display='none';if(p){p.x=100;p.y=103;p.dir='S';p.state='idle'}
@@ -1107,11 +1107,11 @@ function ofPanda(s){const p=s.giocatore,M=s.attori.marco,L=s.attori.leonardo,F={
     await pausa(Math.max(.4,3.6-(OF.t-OF.sogno)));OF.sognoFine=OF.t+.4;await pausa(.8);
     A.musicStart&&A.musicStart('noir80',5);A.setEng&&A.setEng(.4,true);await pausa(1.2);   // nel buio un motore si accende, parte la musica
     for(const v of [1.6,.5,1.8,.6]){A.setEng&&A.setEng(v,true);await pausa(.45)}   // due sgasate
-    OF.pa={x:66,y:87,im:'m34d',im2:'m34d',mix:0,sb:0,buio:1,inc:0,al:0};   // la Panda, Marco al volante, in fondo a sinistra
+    OF.pa={x:72,y:89,im:'marco',im2:'m34',mix:0,sb:0,buio:1,inc:0,al:0};   // la Panda, Marco al volante, sul lato sinistro dell'officina
     const sob=setInterval(()=>{if(OF.pa)OF.pa.sb=Math.sin(performance.now()/55)*.25},30);
-    await ofUscita(9);   // compare piano piano dal buio e dalla nebbia ed esce fino alla strada
+    await ofUscita(8.5);   // compare piano piano dal buio e dalla nebbia ed esce fino alla strada
     A.setEng&&A.setEng(0,false);clearInterval(sob);OF.pa.sb=0;clip('freno_mano_r1');await pausa(.9);
-    clip('sportello_apre_r1');await pausa(.4);OF.pa.im='v34d';OF.pa.im2='v34d';OF.pm=true;if(M){M.x=OF.pa.x+29;M.y=118;M.dir='E'}await pausa(.5);clip('sportello_chiude_r1');await pausa(.5);
+    clip('sportello_apre_r1');await pausa(.4);OF.pa.im='v34';OF.pa.im2='v34';OF.pm=true;if(M){M.x=OF.pa.x+31;M.y=117;M.dir='E'}await pausa(.5);clip('sportello_chiude_r1');await pausa(.5);
     A.musicStop&&A.musicStop(4);
     await s.dici(M,'Ecco a te!',F);
     await pausa(1.2);   // Nick e' un po' sorpreso...
