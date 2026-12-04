@@ -1164,11 +1164,66 @@ function lkRotelle(gg,b,F,fisse){const fx0=b.x+F[0]*b.w,fx1=b.x+F[2]*b.w,fy0=b.y
   return {fx0,fx1,fy0,fy1,cw}}
 function lkRuota(i,d){if(LK.aperto)return;LK.cif[i]=(LK.cif[i]+d+10)%10;LK.rot[i]=-d;try{A.sfx.plic()}catch(e){}
   if(LK.cif.every((v,j)=>v===LK.giusto[j])){LK.aperto=true;LK.tA=LK.t;try{A.sfx.take&&A.sfx.take()}catch(e){}}}
+/* (4 dic) ENIGMA 3 - LA PARETE DEGLI ATTREZZI (dentro l'officina, dopo il lucchetto).
+   Primo piano del pannello forato: in alto le sagome dipinte degli 8 attrezzi (in ordine mescolato), in basso gli attrezzi sparsi, sdraiati.
+   Si trascina ogni attrezzo sulla sua sagoma: giusto = si aggancia (thud), sbagliato = suono di errore e l'attrezzo torna giu'.
+   Le 5 chiavi sono uguali ma di misure diverse: il punto dell'enigma e' riconoscerle a occhio. C'e' un tempo (barra in alto):
+   allo scadere gli attrezzi appesi cadono e si ricomincia (solo suono, niente scritte). Fogli: sprite oggetti/fogli generati/attrezzi-parete-r1.png,
+   parete-forata-r1.png; ritaglio con _strumenti/officina_attrezzi.py. Prova diretta: ?c2-officina-dentro&attrezzi */
+const AT_NOMI=['chiave1','chiave2','chiave3','chiave4','chiave5','martello','cacciavite','pinza'];
+const AT={on:false,a:0,T:45,tempo:45,stato:'gioca',tS:0,fl:0,esito:false,drag:null,att:[],sag:{},
+  img:Object.fromEntries(AT_NOMI.map(n=>[n,mkImg('img/emb/attrezzo_'+n+'_r1.png')]))};
+const AT_BG=mkImg('img/scene/parete-attrezzi.png');window.__AT=AT;
+const AT_ORD=['chiave3','martello','chiave1','chiave5','pinza','chiave2','cacciavite','chiave4'];   // ordine delle sagome sulla parete (da sinistra)
+const AT_RIGHE=[['chiave5','cacciavite','chiave2','pinza'],['martello','chiave1','chiave4','chiave3']];   // come stanno sparsi in basso
+const AT_TOP=13,AT_RY=[84,104];
+function atDim(n){const im=AT.img[n];return im.naturalWidth?{w:im.naturalWidth/2,h:im.naturalHeight/2}:{w:10,h:44}}
+function atSlot(i){const d=atDim(AT_ORD[i]);return {x:22+i*28,y:AT_TOP+d.h/2}}
+function atSag(n,col){const k=n+col;if(AT.sag[k])return AT.sag[k];const im=AT.img[n];if(!im.naturalWidth)return null;
+  const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,c.width,c.height);return AT.sag[k]=c}
+function atReset(){AT.att=[];for(let r=0;r<2;r++){const row=AT_RIGHE[r],gap=7,tot=row.reduce((a,n)=>a+atDim(n).h,0)+gap*(row.length-1);let x=(W-tot)/2;
+    row.forEach((n,k)=>{const d=atDim(n),cx=x+d.h/2,rot=(k%2?-1:1)*Math.PI/2+((k*7+r*3)%5-2)*.04;AT.att.push({n,cx,cy:AT_RY[r],rot,hx:cx,hy:AT_RY[r],hr:rot,su:-1,vy:0});x+=d.h+gap})}
+  AT.tempo=AT.T;AT.stato='gioca';AT.tS=0;AT.drag=null}
+function atColpito(t,x,y){const d=atDim(t.n),c=Math.cos(-t.rot),s=Math.sin(-t.rot),dx=x-t.cx,dy=y-t.cy,lx=dx*c-dy*s,ly=dx*s+dy*c;return Math.abs(lx)<d.w/2+2.5&&Math.abs(ly)<d.h/2+2.5}
+function atSlotVicino(t){let b=-1,bd=1e9;for(let i=0;i<8;i++){if(AT.att.some(q=>q.su===i))continue;const sl=atSlot(i),dx=Math.abs(t.cx-sl.x),dy=Math.abs(t.cy-sl.y);if(dx<11&&dy<14&&dx+dy<bd){bd=dx+dy;b=i}}return b}
+function atDisegna(gg,n,cx,cy,rot,col,k){const im=col?atSag(n,col):AT.img[n];if(!im||!(im.width||im.naturalWidth))return;const d=atDim(n);k=k||1;gg.save();gg.translate(cx,cy);gg.rotate(rot);gg.drawImage(im,-d.w*k/2,-d.h*k/2,d.w*k,d.h*k);gg.restore()}
+function atGiu(s,x,y){if(AT.stato!=='gioca'||AT.a<1)return;for(let i=AT.att.length-1;i>=0;i--){const t=AT.att[i];if(t.su>=0)continue;if(atColpito(t,x,y)){AT.att.splice(i,1);AT.att.push(t);AT.drag=t;t.cx=x;t.cy=y-6;A.sfx.plic();return}}}
+function atMuovi(s,x,y){const t=AT.drag;if(!t)return;t.cx=Math.max(4,Math.min(W-4,x));t.cy=Math.max(4,Math.min(H-4,y-6))}
+function atSu(s,x,y){const t=AT.drag;AT.drag=null;if(!t||AT.stato!=='gioca')return;const i=atSlotVicino(t);if(i<0){A.sfx.plic();return}
+  if(AT_ORD[i]!==t.n){A.sfx.no();return}   // sagoma sbagliata: torna giu'
+  t.su=i;A.sfx.thud();if(AT.att.every(q=>q.su>=0)){AT.stato='fatto';AT.tS=0;AT.fl=1;AT.esito=true;try{A.sfx.take()}catch(e){}}}
+function atAggiorna(s,dt){if(AT.on)AT.a=Math.min(1,AT.a+dt/.35);else AT.a=Math.max(0,AT.a-dt/.35);if(AT.a<=0)return;AT.fl=Math.max(0,AT.fl-dt*1.4);
+  if(AT.stato==='gioca'&&AT.on&&AT.a>=1){AT.tempo-=dt;if(AT.tempo<=0){AT.tempo=0;AT.stato='crollo';AT.tS=0;AT.drag=null;AT.fl=1;AT.esito=false;A.sfx.no();for(const t of AT.att)if(t.su>=0){t.vy=-20-Math.random()*30;t.giu=true}}}
+  for(const t of AT.att){if(t===AT.drag){t.rot+=(0-t.rot)*Math.min(1,dt*14);continue}
+    if(AT.stato==='crollo'&&t.giu){t.vy+=320*dt;t.cy+=t.vy*dt;t.rot+=dt*(t.n.length%2?3:-3);continue}
+    let tx=t.hx,ty=t.hy,tr=t.hr;if(t.su>=0){const sl=atSlot(t.su);tx=sl.x;ty=sl.y;tr=0}const k=Math.min(1,dt*(t.su>=0?22:10));t.cx+=(tx-t.cx)*k;t.cy+=(ty-t.cy)*k;t.rot+=(tr-t.rot)*k}
+  if(AT.stato==='crollo'){AT.tS+=dt;if(AT.tS>1.1){atReset();A.sfx.thud()}}
+  if(AT.stato==='fatto'){AT.tS+=dt;if(AT.tS>1.6&&AT.on){AT.on=false;s.sequenza(()=>atFinale(s))}}}
+function atSopra(gg,s){if(AT.a<=0)return;const t=LK.t;gg.save();gg.globalAlpha=AT.a;gg.fillStyle='#05070c';gg.fillRect(0,0,W,H);
+  gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';if(AT_BG.complete&&AT_BG.naturalWidth)gg.drawImage(AT_BG,0,0,W,H);
+  gg.fillStyle='rgba(6,8,14,.42)';gg.fillRect(10,74,220,35);gg.fillStyle='#4a2a12';gg.fillRect(10,73,220,1.6);gg.fillStyle='#9a6a30';gg.fillRect(10,73,220,.5);   // la parte bassa del pannello, dove sono sparsi gli attrezzi
+  const vic=AT.drag?atSlotVicino(AT.drag):-1;
+  for(let i=0;i<8;i++){const n=AT_ORD[i],sl=atSlot(i),d=atDim(n);gg.fillStyle='#14161c';gg.fillRect(sl.x-1,AT_TOP-2.5,2,2);gg.fillStyle='#7d8290';gg.fillRect(sl.x-1,AT_TOP-2.5,2,.6);   // gancio
+    if(AT.att.some(q=>q.su===i))continue;gg.globalAlpha=AT.a*(i===vic?.85:.5);atDisegna(gg,n,sl.x,sl.y,0,'#efe6cf');gg.globalAlpha=AT.a}   // la sagoma dipinta
+  for(const q of AT.att){if(q===AT.drag)continue;gg.globalAlpha=AT.a*.45;atDisegna(gg,q.n,q.cx+1.2,q.cy+1.4,q.rot,'#000');gg.globalAlpha=AT.a;atDisegna(gg,q.n,q.cx,q.cy,q.rot)}
+  if(AT.drag){const q=AT.drag;gg.globalAlpha=AT.a*.4;atDisegna(gg,q.n,q.cx+3,q.cy+4,q.rot,'#000',1.04);gg.globalAlpha=AT.a;atDisegna(gg,q.n,q.cx,q.cy,q.rot,null,1.04)}   // l'attrezzo in mano, un po' sollevato
+  const f=AT.tempo/AT.T,bw=200,bx=20;gg.fillStyle='rgba(0,0,0,.65)';gg.fillRect(bx-1,2,bw+2,4);   // il tempo
+  const rr=Math.round(240-60*f),gv=Math.round(70+150*f);gg.fillStyle=f<.22&&AT.stato==='gioca'&&Math.sin(t*14)>0?'#ff3a2a':'rgb('+rr+','+gv+',60)';gg.fillRect(bx,3,bw*f,2);
+  if(AT.fl>0){gg.globalAlpha=Math.min(.4,AT.fl*.45)*AT.a;gg.fillStyle=AT.esito?'#9dff9d':'#ff5a40';gg.fillRect(0,0,W,H)}
+  gg.restore()}
+function atApri(){atReset();AT.on=true;AT.a=0;AT.fl=0}
+async function atFinale(s){const p=s.giocatore,M=s.attori.marco,P=s.attori.piero,F={frontale:false};s.occupato=true;await pausa(.8);p.dir='S';
+  await s.dici(p,'Ogni attrezzo al suo posto.',F);
+  await s.dici(M,'Però! Ci sai fare davvero.',F);
+  await s.dici(P,'Allora al lavoro: la tua macchina è in buone mani!',F);
+  await pausa(.6);A.setHint('CONTINUA…',true)}
 async function lkFinale(s){const p=s.giocatore,M=s.attori.marco,P=s.attori.piero,F={frontale:false};s.occupato=true;await pausa(1.3);LK.on=false;LK.fase='aperto';await pausa(.5);
   await s.dici(p,'Quattro, sette, due. Aperto!',F);
   await s.dici(M,'Grande! Adesso abbiamo gli attrezzi per la tua macchina.',F);
   await s.dici(P,'La prossima volta la scrivo su un foglio... e il foglio lo metto nell\'armadietto!',F);
-  await pausa(.6);A.setHint('CONTINUA…',true)}
+  await s.dici(M,'Aspetta, prima di mettere le mani sulla tua macchina... vediamo se ci sai fare.',F);
+  await s.dici(P,'Rimetti gli attrezzi sulla parete, ognuno nella sua sagoma. E sbrigati!',F);
+  await p.vaiA(110,95,false,'N');p.dir='N';await pausa(.4);atApri()}   // (4 dic) poi l'enigma 3, la parete degli attrezzi
 registraScena({
   id:'c2-officina-dentro',sfondo:'img/scene/officina-4.png',
   giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:236,y:110,dir:'W'},
@@ -1176,12 +1231,14 @@ registraScena({
   area:[[14,93],[208,93],[214,104],[236,104],[236,119],[10,119]],ostacoli:[],orizzonte:58,rif:[100,1.41],audioPassi:false,ambiente:{stanza:.4,vento:0,pioggia:0,fuoco:0},suggerimento:'',senzaEtichette:true,
   punti:[
     {nome:'',rect:[125,61,17,21],cammina:{x:133,y:94,dir:'N'},visibile:()=>LK.fase==='indaga',usa:async(s,p)=>{p.dir='N';await pausa(.3);LK.on=true;LK.a=0}}],
-  get giu(){return LK.on?((s,x,y)=>{if(LK.aperto)return;const b=lkBox();if(x<b.x-4||x>b.x+b.w+4||y<b.y-4||y>b.y+b.h+4){LK.on=false;return}
+  get muovi(){return AT.on?atMuovi:undefined},get su(){return AT.on?atSu:undefined},
+  get giu(){return AT.on?atGiu:LK.on?((s,x,y)=>{if(LK.aperto)return;const b=lkBox();if(x<b.x-4||x>b.x+b.w+4||y<b.y-4||y>b.y+b.h+4){LK.on=false;return}
     const fx0=b.x+LK_FIN[0]*b.w,fx1=b.x+LK_FIN[2]*b.w,fy0=b.y+LK_FIN[1]*b.h,fy1=b.y+LK_FIN[3]*b.h,cy=(fy0+fy1)/2;if(x<fx0-3||x>fx1+3)return;
     const i=Math.max(0,Math.min(2,Math.floor((x-fx0)/((fx1-fx0)/3))));lkRuota(i,y<cy?1:-1)}):undefined},
   entra(s){LK.t=0;LK.fase='arrivo';LK.on=false;LK.cif=[0,0,0];LK.rot=[0,0,0];LK.aperto=false;LK.tA=-1;
     const p=s.giocatore,M=s.attori.marco,P=s.attori.piero,F={frontale:false};
     fadeTo(0,.9);s.occupato=true;document.getElementById('bHint').style.display='none';if(p){p.x=236;p.y=110;p.dir='W';p.state='idle'}
+    AT.on=false;AT.a=0;if(/[?&]attrezzi/.test(location.search)){LK.fase='aperto';LK.aperto=true;if(p){p.x=110;p.y=95;p.dir='N'}s.sequenza(async()=>{await pausa(.8);atApri()});return}   // prova diretta dell'enigma 3
     s.sequenza(async()=>{await pausa(.6);await p.vaiA(74,108,false,'W');p.dir='W';await pausa(.4);
       await s.dici(M,'Ecco la nostra officina! Per la tua macchina ci servono gli attrezzi buoni.',F);
       await s.dici(P,'Sono nell\'armadietto rosso... chiuso col lucchetto. E la combinazione chi se la ricorda?',F);
@@ -1189,7 +1246,7 @@ registraScena({
       await s.dici(P,'Con i puntini sotto, per l\'ordine. Ma dove le ho scritte... non lo so più!',F);
       await s.dici(p,'Lasciate fare a me.',F);
       LK.fase='indaga';s.occupato=false})},
-  aggiorna(s,dt){LK.t+=dt;for(let i=0;i<3;i++)LK.rot[i]*=Math.pow(.0005,dt);if(LK.on)LK.a=Math.min(1,LK.a+dt/.22);
+  aggiorna(s,dt){LK.t+=dt;atAggiorna(s,dt);for(let i=0;i<3;i++)LK.rot[i]*=Math.pow(.0005,dt);if(LK.on)LK.a=Math.min(1,LK.a+dt/.22);
     const M=s.attori.marco,P=s.attori.piero;if(M)M.visibile=false;if(P)P.visibile=false;
     if(LK.on&&LK.aperto&&LK.fase==='indaga'){LK.fase='apre';s.sequenza(()=>lkFinale(s))}},
   sotto(gg,s){const t=LK.t;gg.save();
@@ -1209,7 +1266,7 @@ registraScena({
     const M=s.attori.marco,P=s.attori.piero;if(M&&P)for(const [a,n,sd] of [[M,'marco',.2],[P,'piero',.6]]){const hm=ofNickH(s,a.y)*.93,key='cu_'+n+'_t'+parlaF(a,t,sd),im=cuImg(key);if(!(im.complete&&im.naturalWidth))continue;const w=hm*im.naturalWidth/im.naturalHeight,ax=CUAX[key]===undefined?.5:CUAX[key];
       gg.save();gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.globalAlpha=.3;gg.fillStyle='#000';gg.beginPath();gg.ellipse(a.x,a.y,6,1.2,0,0,Math.PI*2);gg.fill();gg.globalAlpha=1;
       if(a.dir==='W'){gg.translate(a.x*2,0);gg.scale(-1,1)}gg.drawImage(im,a.x-w*ax,a.y-hm,w,hm);gg.restore()}},
-  sopra(gg,s){if(!LK.on)return;const ap=LK.aperto,b=lkBox(ap),im=ap?LK.img.aperto:LK.img.chiuso;gg.save();gg.globalAlpha=.85*LK.a;gg.fillStyle='#05070c';gg.fillRect(0,0,W,H);gg.globalAlpha=LK.a;
+  sopra(gg,s){atSopra(gg,s);if(!LK.on)return;const ap=LK.aperto,b=lkBox(ap),im=ap?LK.img.aperto:LK.img.chiuso;gg.save();gg.globalAlpha=.85*LK.a;gg.fillStyle='#05070c';gg.fillRect(0,0,W,H);gg.globalAlpha=LK.a;
     if(im.complete&&im.naturalWidth){gg.imageSmoothingEnabled=false;gg.drawImage(im,b.x,b.y,b.w,b.h);const f=lkRotelle(gg,b,ap?LK_FINA:LK_FIN,ap);
       if(!ap){gg.fillStyle='#e8dfc0';for(let i=0;i<3;i++){const cx=f.fx0+f.cw*(i+.5);   // freccine: sopra = +1, sotto = -1
         gg.beginPath();gg.moveTo(cx,f.fy0-6.5);gg.lineTo(cx-2.2,f.fy0-3.5);gg.lineTo(cx+2.2,f.fy0-3.5);gg.fill();gg.beginPath();gg.moveTo(cx,f.fy1+6.5);gg.lineTo(cx-2.2,f.fy1+3.5);gg.lineTo(cx+2.2,f.fy1+3.5);gg.fill()}}}

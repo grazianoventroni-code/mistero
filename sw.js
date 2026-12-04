@@ -1,7 +1,7 @@
 // Service worker: il gioco funziona offline.
 // - i file del gioco (immagini, audio, icone) sono salvati alla prima apertura (sempre scaricati freschi: cache reload) e serviti dalla memoria del telefono;
 // - la pagina, gli script (.js), gli indici (.json) e questo file si chiedono prima alla rete (cosi' gli aggiornamenti arrivano subito) e, senza rete, si usa la copia salvata.
-const VERSION = "6 dic 01:10";
+const VERSION = "6 dic 01:30";
 const CACHE = "mistero-" + VERSION;
 const FILES = [
   "./",
@@ -608,10 +608,18 @@ const FILES = [
   "img/char-r19/ramone-4.png",
   "img/emb/ascia_r1.png",
   "img/emb/ascia_r2.png",
+  "img/emb/attrezzo_cacciavite_r1.png",
+  "img/emb/attrezzo_chiave1_r1.png",
+  "img/emb/attrezzo_chiave2_r1.png",
+  "img/emb/attrezzo_chiave3_r1.png",
+  "img/emb/attrezzo_chiave4_r1.png",
+  "img/emb/attrezzo_chiave5_r1.png",
   "img/emb/attrezzo_chiuso_grande_r1.png",
   "img/emb/attrezzo_chiuso_icona_r1.png",
   "img/emb/attrezzo_grande_r1.png",
   "img/emb/attrezzo_icona_r1.png",
+  "img/emb/attrezzo_martello_r1.png",
+  "img/emb/attrezzo_pinza_r1.png",
   "img/emb/auto164_34fronte.png",
   "img/emb/auto164_34retro_hd.png",
   "img/emb/auto164_fronte.png",
@@ -861,6 +869,7 @@ const FILES = [
   "img/scene/officina-3.png",
   "img/scene/officina-4.png",
   "img/scene/pannello-aperto.png",
+  "img/scene/parete-attrezzi.png",
   "img/scene/piazza-medaglie-oro.png",
   "img/scene/ponte-diavolo-var1.png",
   "img/scene/ponte-diavolo-var2.png",
