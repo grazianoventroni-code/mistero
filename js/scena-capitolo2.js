@@ -1062,24 +1062,28 @@ async function ofVaso(s,p){const F={frontale:false};
    Nick chiede del ristorante da Settimo, Marco spiega la strada (piazza delle Medaglie d'Oro); parte la musica del mistero ('mystery',
    la stessa del capitolo 1), Nick va verso la piazza -> c2-medaglie. Prova diretta: ?c2-officina&panda */
 const OF_PANDA={marco:mkImg('img/emb/panda_fronte_marco_r1.png'),vuota:mkImg('img/emb/panda_fronte_vuota_r1.png'),m34:mkImg('img/emb/panda_34_marco_r1.png'),v34:mkImg('img/emb/panda_34_vuota_r1.png'),ombre:{},kitt:mkImg('img/emb/kitt_34_r1.png'),delo:mkImg('img/emb/delorean_34_r1.png')};
-function ofPandaDisegna(gg,s){const a=OF.pa;
-  if(OF.buioG>0){gg.save();gg.beginPath();gg.rect(55,28,91,75);gg.clip();const gr=gg.createLinearGradient(0,40,0,103);gr.addColorStop(0,'rgba(4,5,9,'+(.85*OF.buioG)+')');gr.addColorStop(1,'rgba(4,5,9,'+(.45*OF.buioG)+')');gg.fillStyle=gr;gg.fillRect(55,28,91,75);gg.restore()}   // l'officina al buio
-  if(!a)return;const im=OF_PANDA[a.im];if(!(im.complete&&im.naturalWidth))return;
-  const tq=a.im.endsWith('34'),w=ofNickH(s,a.y)*(tq?1.33:1.0),h=w*im.naturalHeight/im.naturalWidth,x0=a.x-w/2,y0=a.y-h+(a.sb||0);   // (6 dic) come la 164: il tetto arriva a circa il 91% dell'uomo alla stessa profondita' (la Panda e' alta e squadrata: di 3/4 larga 1,33 uomini, di fronte 1,0)
-  gg.save();gg.globalAlpha=.35*(1-(a.buio||0));gg.fillStyle='#000';gg.beginPath();gg.ellipse(a.x,a.y-.4,w*.52,w*(tq?.13:.09),0,0,Math.PI*2);gg.fill();gg.globalAlpha=1;
+const OF_NEBBIA=Array.from({length:22},(_,i)=>({y:88.5+(i%8)*2,x0:(i*37)%91,v:(i%2?1:-1)*(.9+(i*13)%7*.25),l:16+(i*11)%14,a:.13+(i*7)%5*.03}));   // (6 dic) il banco di nebbia sul pavimento dell'officina
+function ofNebbia(gg,s,prima,tutta){const a=tutta?null:OF.pa,t=OF.t;if(!(OF.buioG>0))return;gg.save();gg.beginPath();gg.rect(55,28,91,78);gg.clip();
+  for(const b of OF_NEBBIA){if(a&&((b.y<a.y)!==prima))continue;if(!a&&!prima)continue;
+    const x=55+((b.x0+t*b.v)%91+91)%91;for(const xx of [x-91,x,x+91]){gg.save();gg.translate(xx,b.y);gg.scale(1,.2);const gr=gg.createRadialGradient(0,0,0,0,0,b.l);gr.addColorStop(0,'rgba(178,184,200,'+(b.a*OF.buioG)+')');gr.addColorStop(1,'rgba(178,184,200,0)');gg.fillStyle=gr;gg.fillRect(-b.l,-b.l,b.l*2,b.l*2);gg.restore()}}
+  gg.restore()}
+function ofPandaAuto(gg,s,key,al){const a=OF.pa,im=OF_PANDA[key];if(!(im&&im.complete&&im.naturalWidth)||al<=0)return null;
+  const tq=key.endsWith('34'),w=ofNickH(s,a.y)*(tq?1.33:1.0),h=w*im.naturalHeight/im.naturalWidth,x0=a.x-w/2,y0=a.y-h+(a.sb||0);   // (6 dic) come la 164: il tetto arriva a circa il 91% dell'uomo alla stessa profondita' (la Panda e' alta e squadrata: di 3/4 larga 1,33 uomini, di fronte 1,0)
+  gg.save();gg.globalAlpha=al*.35*(1-(a.buio||0));gg.fillStyle='#000';gg.beginPath();gg.ellipse(a.x,a.y-.4,w*.52,w*(tq?.13:.09),0,0,Math.PI*2);gg.fill();
   if(a.inc){gg.translate(a.x,a.y);gg.rotate(a.inc);gg.translate(-a.x,-a.y)}   // scende dal gradino del marciapiede
-  gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(im,x0,y0,w,h);
-  if(a.buio>0){let o=OF_PANDA.ombre[a.im];if(!o){o=document.createElement('canvas');o.width=im.naturalWidth;o.height=im.naturalHeight;const c=o.getContext('2d');c.drawImage(im,0,0);c.globalCompositeOperation='source-in';c.fillStyle='#07080c';c.fillRect(0,0,o.width,o.height);OF_PANDA.ombre[a.im]=o}
-    gg.globalAlpha=a.buio*.95;gg.drawImage(o,x0,y0,w,h);gg.globalAlpha=1}
-  gg.restore();
-  const t=OF.t,dt=Math.min(.1,t-(OF.fumoT||t));OF.fumoT=t;OF.fumo=OF.fumo||[];   // il fumo che esce con lei
-  if(OF.fumoOn&&Math.random()<dt*14)OF.fumo.push({x:a.x+(Math.random()-.5)*w*.9,y:a.y-2-Math.random()*h*.5,r:3+Math.random()*3,vx:(Math.random()-.5)*4,vy:-2-Math.random()*3,t:0,d:2.5+Math.random()*2});
-  for(const f of OF.fumo){f.t+=dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.r+=dt*3.2}OF.fumo=OF.fumo.filter(f=>f.t<f.d);
-  gg.save();gg.beginPath();gg.rect(50,24,101,86);gg.clip();
-  for(const f of OF.fumo){const k=Math.sin(Math.PI*f.t/f.d),gr=gg.createRadialGradient(f.x,f.y,0,f.x,f.y,f.r);gr.addColorStop(0,'rgba(150,150,162,'+(.38*k)+')');gr.addColorStop(1,'rgba(150,150,162,0)');gg.fillStyle=gr;gg.fillRect(f.x-f.r,f.y-f.r,f.r*2,f.r*2)}
-  gg.restore();
-  if(!tq&&a.buio>0){gg.save();gg.globalCompositeOperation='lighter';for(const fx of [.19,.81]){const gx=x0+fx*w,gy=y0+.55*h,r=w*.2;const gr=gg.createRadialGradient(gx,gy,0,gx,gy,r);gr.addColorStop(0,'rgba(255,240,190,'+(.85*a.buio+.2)+')');gr.addColorStop(1,'rgba(255,220,150,0)');gg.fillStyle=gr;gg.fillRect(gx-r,gy-r,r*2,r*2)}   // i fari: prima si vedono solo loro
-    gg.globalAlpha=.25*a.buio;const cg=gg.createLinearGradient(0,y0+.55*h,0,y0+.55*h+18);cg.addColorStop(0,'rgba(255,230,170,.6)');cg.addColorStop(1,'rgba(255,230,170,0)');gg.fillStyle=cg;gg.beginPath();gg.moveTo(x0+.1*w,y0+.55*h);gg.lineTo(x0+.9*w,y0+.55*h);gg.lineTo(x0+1.3*w,y0+.55*h+18);gg.lineTo(x0-.3*w,y0+.55*h+18);gg.fill();gg.restore()}}   // il cono di luce nel fumo
+  gg.globalAlpha=al;gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(im,x0,y0,w,h);
+  if(a.buio>0){let o=OF_PANDA.ombre[key];if(!o){o=document.createElement('canvas');o.width=im.naturalWidth;o.height=im.naturalHeight;const c=o.getContext('2d');c.drawImage(im,0,0);c.globalCompositeOperation='source-in';c.fillStyle='#07080c';c.fillRect(0,0,o.width,o.height);OF_PANDA.ombre[key]=o}
+    gg.globalAlpha=al*a.buio*.95;gg.drawImage(o,x0,y0,w,h)}
+  gg.restore();return {x0,y0,w,h,tq}}
+function ofPandaDisegna(gg,s,sopra){const a=OF.pa,dav=ofPandaDavanti(s);
+  if(!sopra){  if(OF.buioG>0){gg.save();gg.beginPath();gg.rect(55,28,91,75);gg.clip();const gr=gg.createLinearGradient(0,40,0,103);gr.addColorStop(0,'rgba(4,5,9,'+(.86*OF.buioG)+')');gr.addColorStop(1,'rgba(4,5,9,'+(.5*OF.buioG)+')');gg.fillStyle=gr;gg.fillRect(55,28,91,75);gg.restore()}   // l'officina e' al buio
+  ofNebbia(gg,s,true,dav)}   // buio e nebbia sempre sotto i personaggi
+  if(!a||dav!==!!sopra)return;
+  const f=ofPandaAuto(gg,s,a.im,1-(a.mix||0));ofPandaAuto(gg,s,a.im2||a.im,a.mix||0);   // di fronte -> di tre quarti, in dissolvenza mentre gira
+  if(!dav)ofNebbia(gg,s,false);
+  if(f&&!f.tq&&a.buio>0){const {x0,y0,w,h}=f,k=1-(a.mix||0);gg.save();gg.globalCompositeOperation='lighter';
+    for(const fx of [.19,.81]){const gx=x0+fx*w,gy=y0+.55*h,r=w*.2;const gr=gg.createRadialGradient(gx,gy,0,gx,gy,r);gr.addColorStop(0,'rgba(255,240,190,'+k*(.85*a.buio+.2)+')');gr.addColorStop(1,'rgba(255,220,150,0)');gg.fillStyle=gr;gg.fillRect(gx-r,gy-r,r*2,r*2)}   // i fari: prima si vedono solo loro
+    gg.globalAlpha=.3*a.buio*k;const cg=gg.createLinearGradient(0,y0+.55*h,0,y0+.55*h+16);cg.addColorStop(0,'rgba(255,230,170,.6)');cg.addColorStop(1,'rgba(255,230,170,0)');gg.fillStyle=cg;gg.beginPath();gg.moveTo(x0+.1*w,y0+.55*h);gg.lineTo(x0+.9*w,y0+.55*h);gg.lineTo(x0+1.3*w,y0+.55*h+16);gg.lineTo(x0-.3*w,y0+.55*h+16);gg.fill();gg.restore()}}   // il cono di luce nella nebbia
 function ofPandaDavanti(s){return !!(OF.pa&&s.giocatore&&OF.pa.y>s.giocatore.y)}
 function ofMarcoP(gg,s){const M=s.attori.marco;if(!OF.pm||!M)return;const hm=ofMecc(s),key='cu_marco_t'+parlaF(M,OF.t,.2),im=cuImg(key);if(!(im.complete&&im.naturalWidth))return;const w=hm*im.naturalWidth/im.naturalHeight,ax=CUAX[key]===undefined?.5:CUAX[key];
   gg.save();gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.globalAlpha=.3;gg.fillStyle='#000';gg.beginPath();gg.ellipse(M.x,M.y,5,1,0,0,Math.PI*2);gg.fill();gg.globalAlpha=1;gg.drawImage(im,M.x-w*ax,M.y-hm,w,hm);gg.restore()}
@@ -1090,22 +1094,22 @@ function ofSogno(gg,s){if(OF.sogno<0)return;const pl=s.giocatore;if(!pl)return;c
   const im=u<1.75?OF_PANDA.delo:OF_PANDA.kitt;if(im.complete&&im.naturalWidth){const w=27,h=w*im.naturalHeight/im.naturalWidth;gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(im,cx-w/2,cy-h/2+1,w,h)}
   stella(gg,cx+12,cy-6,Math.max(0,Math.sin(OF.t*5))**4);gg.restore()}
 function ofTween(o,k,v,dur){const v0=o[k],t0=performance.now();return new Promise(r=>{const iv=setInterval(()=>{const u=Math.min(1,(performance.now()-t0)/1000/dur);o[k]=v0+(v-v0)*(u<.5?2*u*u:1-2*(1-u)*(1-u));if(u>=1){clearInterval(iv);r()}},16)})}
+const ofLiscio=u=>u<=0?0:u>=1?1:u*u*u*(u*(u*6-15)+10),ofPasso=(u,a,b)=>ofLiscio((u-a)/(b-a)),ofGob=(y,a,b)=>y<=a||y>=b?0:Math.sin(Math.PI*(y-a)/(b-a));
+function ofUscita(dur){const a=OF.pa,t0=performance.now();return new Promise(r=>{const iv=setInterval(()=>{const q=Math.min(1,(performance.now()-t0)/1000/dur),u=ofLiscio(q);   // una sola curva, velocita' che sale e scende senza scatti
+    if(u<.6){a.x=97;a.y=89+19*(u/.6)}else{const v=(u-.6)/.4,m=1-v;a.x=m*m*97+2*m*v*97+v*v*87;a.y=m*m*108+2*m*v*114+v*v*120}   // dritta verso il portone, poi curva verso la strada
+    a.buio=1-ofPasso(u,.12,.5);a.mix=ofPasso(u,.55,.78);a.inc=-.055*ofGob(a.y,112.5,117)+.03*ofGob(a.y,116.5,120);   // esce dal buio; gira; il muso scende dal gradino, poi le ruote dietro
+    A.setEng&&A.setEng(.1+.25*Math.sin(Math.PI*q),true);if(q>=1){a.mix=1;a.inc=0;a.im='m34';clearInterval(iv);r()}},16)})}
 function ofPanda(s){const p=s.giocatore,M=s.attori.marco,L=s.attori.leonardo,F={frontale:false},clip=n=>{try{A.motore.suonaClip('audio/effetti/'+n+'.mp3',.9)}catch(e){}};
-  OF.fase='panda';OF.vaso='su';OF.bastone='posato';OF.ciuffo=false;OF.k.st='via';OF.lite=false;OF.ltFine=false;OF.pa=null;OF.pm=null;OF.sogno=-1;OF.sognoFine=0;OF.buioG=0;OF.fumo=[];OF.fumoOn=false;if(L)L.visibile=false;
+  OF.fase='panda';OF.vaso='su';OF.bastone='posato';OF.ciuffo=false;OF.k.st='via';OF.lite=false;OF.ltFine=false;OF.pa=null;OF.pm=null;OF.sogno=-1;OF.sognoFine=0;OF.buioG=1;if(L)L.visibile=false;
   fadeTo(0,.9);s.occupato=true;document.getElementById('bHint').style.display='none';if(p){p.x=100;p.y=103;p.dir='S';p.state='idle'}
   s.sequenza(async()=>{await pausa(.6);await p.vaiA(176,111,false,'W');p.dir='W';await pausa(.6);
     OF.sogno=OF.t;OF.sognoFine=OF.t+99;await s.dici(p,'Quale bolide mi daranno?',F);   // Nick sogna: la DeLorean? KITT?
     await pausa(Math.max(.4,3.6-(OF.t-OF.sogno)));OF.sognoFine=OF.t+.4;await pausa(.8);
-    OF.buioG=0;await ofTween(OF,'buioG',1,1.2);OF.fumoOn=true;await pausa(.8);   // le luci dell'officina si spengono, sale il fumo
-    OF.pa={x:97,y:90,im:'marco',sb:0,buio:1,inc:0};A.setEng&&A.setEng(.12,true);await pausa(1.6);   // dal buio e dal fumo spuntano i fari della Panda...
+    OF.pa={x:97,y:89,im:'marco',im2:'m34',mix:0,sb:0,buio:1,inc:0};A.setEng&&A.setEng(.1,true);await pausa(1.8);   // dal buio e dalla nebbia spuntano i fari della Panda...
     const sob=setInterval(()=>{if(OF.pa)OF.pa.sb=Math.sin(performance.now()/55)*.25},30);
-    await Promise.all([ofTween(OF.pa,'y',101,3.4),ofTween(OF.pa,'buio',.15,3.4)]);   // ...e lentamente esce
-    OF.fumoOn=false;ofTween(OF,'buioG',0,2.0);await Promise.all([ofTween(OF.pa,'y',109,1.6),ofTween(OF.pa,'buio',0,1.2)]);   // passa la soglia: e' sul marciapiede
-    OF.pa.im='m34';await Promise.all([ofTween(OF.pa,'x',90,1.2),ofTween(OF.pa,'y',113,1.2)]);   // gira di tre quarti verso la strada
-    await Promise.all([ofTween(OF.pa,'y',117,.5),ofTween(OF.pa,'inc',-.06,.5)]);   // la salitina: il muso scende dal marciapiede...
-    await Promise.all([ofTween(OF.pa,'y',120,.6),ofTween(OF.pa,'x',87,.6),ofTween(OF.pa,'inc',.03,.35)]);await ofTween(OF.pa,'inc',0,.25);   // ...poi le ruote dietro: e' sul piano della strada
+    await ofUscita(7.5);   // ...e la Panda esce, gira di tre quarti e scende sulla strada, in un unico movimento
     A.setEng&&A.setEng(0,false);clearInterval(sob);OF.pa.sb=0;clip('freno_mano_r1');await pausa(.9);
-    clip('sportello_apre_r1');await pausa(.4);OF.pa.im='v34';OF.pm=true;if(M){M.x=OF.pa.x+31;M.y=117;M.dir='E'}await pausa(.5);clip('sportello_chiude_r1');await pausa(.5);
+    clip('sportello_apre_r1');await pausa(.4);OF.pa.im='v34';OF.pa.im2='v34';OF.pm=true;if(M){M.x=OF.pa.x+31;M.y=117;M.dir='E'}await pausa(.5);clip('sportello_chiude_r1');await pausa(.5);
     await s.dici(M,'Ecco a te!',F);
     await pausa(1.2);   // Nick e' un po' sorpreso...
     await s.dici(p,'Ehm... va bene, grazie!',F);
@@ -1168,13 +1172,13 @@ registraScena({
     if(K.st==='ringhiera'){ofKhora(gg,'front',K.x,K.y,false,OF_KSC);ofPezzo(gg,K.x,K.y-8,t);stella(gg,K.x+1.5,K.y-9.5,Math.max(0,Math.sin(t*5))**4)}   // seduta sul cornicione davanti alla ringhiera: si vede bene
     // il bastone appoggiato al pilastro accanto al portone (lungo: arriva davvero al balcone)
     if((!OF.bastone||OF.bastone==='posato')&&I.bast.complete&&I.bast.naturalWidth){const h=(CUAX.bastone_nick||1.38)*ofNickH(s,105)*.97,w=h*I.bast.naturalWidth/I.bast.naturalHeight;gg.save();gg.imageSmoothingEnabled=true;gg.drawImage(I.bast,164-w/2,105-h,w,h);gg.restore()}
-    if(OF.fase==='panda'&&!ofPandaDavanti(s)){ofPandaDisegna(gg,s);ofMarcoP(gg,s)}
+    if(OF.fase==='panda'){ofPandaDisegna(gg,s,false);if(!ofPandaDavanti(s))ofMarcoP(gg,s)}
     // i due meccanici (se non c'e' lo zoom)
     const M=s.attori.marco,P=s.attori.piero;if(!(window.__ZC&&window.__ZC.k>1.02)&&M&&P){const hm=ofMecc(s);
       for(const [a,n,sd] of [[M,'marco',.2],[P,'piero',.6]]){if(OF.fase==='panda')continue;const key='cu_'+n+'_t'+parlaF(a,t,sd),im=cuImg(key);if(!(im.complete&&im.naturalWidth))continue;const w=hm*im.naturalWidth/im.naturalHeight,ax=CUAX[key]===undefined?.5:CUAX[key];
         gg.save();gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.globalAlpha=.3;gg.fillStyle='#000';gg.beginPath();gg.ellipse(a.x,a.y,5,1,0,0,Math.PI*2);gg.fill();gg.globalAlpha=1;gg.drawImage(im,a.x-w*ax,a.y-hm,w,hm);gg.restore()}}
     if(OF.pezzo)ofPezzo(gg,OF.pezzo.x,OF.pezzo.y-.6,t)},
-  sopra(gg,s){const K=OF.k,t=OF.t,pl=s.giocatore;if(OF.fase==='panda'&&ofPandaDavanti(s)){ofPandaDisegna(gg,s);ofMarcoP(gg,s)}ofSogno(gg,s);   // la Panda (e Marco) davanti a Nick quando e' piu' vicina
+  sopra(gg,s){const K=OF.k,t=OF.t,pl=s.giocatore;if(OF.fase==='panda'&&ofPandaDavanti(s)){ofPandaDisegna(gg,s,true);ofMarcoP(gg,s)}ofSogno(gg,s);   // la Panda (e Marco) davanti a Nick quando e' piu' vicina
     if(OF.cu>=0&&OF.img.ciuffo.complete){const a=Math.min(1,(t-OF.cu)/.22)*(OF.cuF>=0?Math.max(0,1-(t-OF.cuF)/.3):1),w=64,x=(W-w)/2,y=(H-w)/2-4;   // primo piano, come gli altri oggetti
       gg.save();gg.globalAlpha=.82*a;gg.fillStyle='#05070c';gg.fillRect(0,0,W,H);gg.globalAlpha=a;gg.fillStyle='#d8cfb0';gg.fillRect(x-3,y-3,w+6,w+6);gg.fillStyle='#1c130d';gg.fillRect(x-2,y-2,w+4,w+4);gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(OF.img.ciuffo,x,y,w,w);gg.restore()}
     const posa=(n,flip,cima)=>{const im=cuImg(n);if(!(im.complete&&im.naturalWidth)||!pl)return;const hb=ofNickH(s,pl.y)*.97,h=hb*(CUAX[n+'_h']||1),w=h*im.naturalWidth/im.naturalHeight,ax=CUAX[n]===undefined?.5:CUAX[n],x0=pl.x-w*ax,y0=pl.y-h,mf=CUAX[n+'_mani'];
