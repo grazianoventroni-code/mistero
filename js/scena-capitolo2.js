@@ -1069,14 +1069,14 @@ function ofNebbia(gg,s,prima,tutta){const a=tutta?null:OF.pa,t=OF.t;if(!(OF.buio
     const x=55+((b.x0+t*b.v)%91+91)%91;for(const xx of [x-91,x,x+91]){gg.save();gg.translate(xx,b.y+Math.sin(t*.35+b.x0)*.6);gg.scale(1,.34);const gr=gg.createRadialGradient(0,0,0,0,0,b.l);gr.addColorStop(0,'rgba(178,184,200,'+(b.a*OF.buioG)+')');gr.addColorStop(1,'rgba(178,184,200,0)');gg.fillStyle=gr;gg.fillRect(-b.l,-b.l,b.l*2,b.l*2);gg.restore()}}
   gg.restore()}
 function ofPandaAuto(gg,s,key,al,dim){const a=OF.pa,im=OF_PANDA[key];al*=(a.al===undefined?1:a.al);if(!(im&&im.complete&&im.naturalWidth)||al<=0)return null;
-  const gi=key[0]==='g',tq=key.endsWith('34')||(gi&&key!=='g0m'),w0=ofNickH(s,a.y)*(gi?1.33*im.naturalWidth/300:tq?1.33:1.0)*(.88+.05*ofPasso(a.y,89,105)),w=dim?dim.w:w0,h=dim?dim.h:w0*im.naturalHeight/im.naturalWidth,x0=a.x-w/2,y0=a.y-h+(a.sb||0);   // (6 dic) come la 164: il tetto arriva a circa il 91% dell'uomo alla stessa profondita' (la Panda e' alta e squadrata: di 3/4 larga 1,33 uomini, di fronte 1,0)
-  gg.save();gg.globalAlpha=(dim&&dim.ns)?0:al*.35*(1-(a.buio||0));gg.fillStyle='#000';gg.beginPath();gg.ellipse(a.x,a.y-.4,w*.52,w*(tq?.13:.09),0,0,Math.PI*2);gg.fill();
+  const gi=key[0]==='g',tq=key.endsWith('34')||(gi&&key!=='g0m'),w0=ofNickH(s,a.y)*(gi?1.33*im.naturalWidth/300:tq?1.33:1.0)*(.88+.05*ofPasso(a.y,89,105))*(.7+.3*ofPasso(a.y,89,107)),w=dim?dim.w:w0,h=dim?dim.h:w0*im.naturalHeight/im.naturalWidth,x0=a.x-w/2,y0=a.y-h+(a.sb||0)+1.1*(a.buio||0);   // (6 dic) come la 164: il tetto arriva a circa il 91% dell'uomo alla stessa profondita' (la Panda e' alta e squadrata: di 3/4 larga 1,33 uomini, di fronte 1,0)
+  gg.save();gg.globalAlpha=(dim&&dim.ns)?0:al*(.35+.3*(a.buio||0));gg.fillStyle='#000';gg.beginPath();gg.ellipse(a.x,a.y-.4,w*.52,w*(tq?.13:.09),0,0,Math.PI*2);gg.fill();
   if(a.inc){gg.translate(a.x,a.y);gg.rotate(a.inc);gg.translate(-a.x,-a.y)}   // scende dal gradino del marciapiede
   gg.globalAlpha=al;gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';if(!(a.buio>=1))gg.drawImage(im,x0,y0,w,h);   // (6 dic 05:50) nel buio e' solo una sagoma nera: del rosso non si vede niente
   if(a.buio>0){let o=OF_PANDA.ombre[key];if(!o){o=document.createElement('canvas');o.width=im.naturalWidth;o.height=im.naturalHeight;const c=o.getContext('2d');c.drawImage(im,0,0);c.globalCompositeOperation='source-in';c.fillStyle='#07080c';c.fillRect(0,0,o.width,o.height);OF_PANDA.ombre[key]=o}
     gg.globalAlpha=al*Math.min(1,a.buio);gg.drawImage(o,x0,y0,w,h)}
   gg.restore();return {x0,y0,w,h,tq}}
-function ofPandaMis(s,key){const im=OF_PANDA[key],a=OF.pa;if(!(im&&im.naturalWidth))return null;const w=ofNickH(s,a.y)*1.33*im.naturalWidth/300*(.88+.05*ofPasso(a.y,89,105));return {w,h:w*im.naturalHeight/im.naturalWidth}}
+function ofPandaMis(s,key){const im=OF_PANDA[key],a=OF.pa;if(!(im&&im.naturalWidth))return null;const w=ofNickH(s,a.y)*1.33*im.naturalWidth/300*(.88+.05*ofPasso(a.y,89,105))*(.7+.3*ofPasso(a.y,89,107));return {w,h:w*im.naturalHeight/im.naturalWidth}}
 const OF_GIRO=[0,1,2,3,4,5,6,7,8,9];   // (6 dic 06:50) 10 fotogrammi, da 0 a 45 gradi ogni 5
 function ofPandaDisegna(gg,s,sopra){const a=OF.pa,dav=ofPandaDavanti(s);
   if(!sopra){  if(OF.buioG>0){gg.save();gg.beginPath();gg.rect(55,28,91,75);gg.clip();const gr=gg.createLinearGradient(0,40,0,103);gr.addColorStop(0,'rgba(4,5,9,'+(.86*OF.buioG)+')');gr.addColorStop(1,'rgba(4,5,9,'+(.5*OF.buioG)+')');gg.fillStyle=gr;gg.fillRect(55,28,91,75);gg.restore()}   // l'officina e' al buio
@@ -1087,8 +1087,8 @@ function ofPandaDisegna(gg,s,sopra){const a=OF.pa,dav=ofPandaDavanti(s);
   else{f=ofPandaAuto(gg,s,a.im,1-(a.mix||0));ofPandaAuto(gg,s,a.im2||a.im,a.mix||0)}   // di fronte -> di tre quarti, in dissolvenza mentre gira
   if(!dav)ofNebbia(gg,s,false);
   if(f&&a.buio>0){const {x0,y0,w,h}=f,k=(1-(a.mix||0))*(a.al===undefined?1:a.al),fd=a.im.endsWith('34d'),FA=a.giro!==undefined?[[.21,.72],[.79,.72]]:fd?[[.91,.6],[.62,.65]]:f.tq?[[.08,.6],[.38,.65]]:[[.19,.55],[.81,.55]];gg.save();gg.globalCompositeOperation='lighter';
-    for(const [fx,fy] of FA){const gx=x0+fx*w,gy=y0+fy*h,r=w*(f.tq?.12:.2);const gr=gg.createRadialGradient(gx,gy,0,gx,gy,r);gr.addColorStop(0,'rgba(255,240,190,'+k*(.85*a.buio+.2)+')');gr.addColorStop(1,'rgba(255,220,150,0)');gg.fillStyle=gr;gg.fillRect(gx-r,gy-r,r*2,r*2)}   // i fari: prima si vedono solo loro
-    gg.globalAlpha=.3*a.buio*k;const cx0=x0+FA[1][0]*w,cy0=y0+FA[1][1]*h,cx1=x0+FA[0][0]*w,sx=fd?14:f.tq?-14:0,cg=gg.createLinearGradient(0,cy0,0,cy0+16);cg.addColorStop(0,'rgba(255,230,170,.6)');cg.addColorStop(1,'rgba(255,230,170,0)');gg.fillStyle=cg;gg.beginPath();gg.moveTo(Math.min(cx0,cx1)-1,cy0);gg.lineTo(Math.max(cx0,cx1)+1,cy0);gg.lineTo(Math.max(cx0,cx1)+8+sx,cy0+16);gg.lineTo(Math.min(cx0,cx1)-8+sx,cy0+16);gg.fill();gg.restore()}}   // il cono di luce nella nebbia
+    for(const [fx,fy] of FA){const gx=x0+fx*w,gy=y0+fy*h,r=w*(f.tq?.17:.27),A0=k*.7*Math.min(1,a.buio*3);const gr=gg.createRadialGradient(gx,gy,0,gx,gy,r);gr.addColorStop(0,'rgba(255,232,150,'+A0+')');gr.addColorStop(.45,'rgba(255,214,110,'+A0*.42+')');gr.addColorStop(1,'rgba(255,205,100,0)');gg.fillStyle=gr;gg.fillRect(gx-r,gy-r,r*2,r*2)}   // (6 dic) i fari: solo un alone circolare sfumato, giallognolo, che resta finche' la Panda non e' alla luce (tolto il fascio trapezoidale)
+    gg.restore()}}
 function ofPandaDavanti(s){return !!(OF.pa&&s.giocatore&&OF.pa.y>s.giocatore.y)}
 function ofMarcoP(gg,s){const M=s.attori.marco;if(!OF.pm||!M)return;const hm=ofMecc(s),key='cu_marco_t'+parlaF(M,OF.t,.2),im=cuImg(key);if(!(im.complete&&im.naturalWidth))return;const w=hm*im.naturalWidth/im.naturalHeight,ax=CUAX[key]===undefined?.5:CUAX[key];
   gg.save();gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.globalAlpha=.3;gg.fillStyle='#000';gg.beginPath();gg.ellipse(M.x,M.y,5,1,0,0,Math.PI*2);gg.fill();gg.globalAlpha=1;gg.drawImage(im,M.x-w*ax,M.y-hm,w,hm);gg.restore()}
@@ -1338,7 +1338,7 @@ registraScena({
       await s.dici(M,'Ecco la nostra officina! Per la tua macchina ci servono gli attrezzi buoni.',F);
       await s.dici(P,'Sono nell\'armadietto rosso... chiuso col lucchetto. E la combinazione chi se la ricorda?',F);
       await s.dici(M,'L\'hai scritta tu, in giro per l\'officina! Una cifra per posto.',F);
-      await s.dici(P,'Con i puntini sotto, per l\'ordine. Ma dove le ho scritte... non lo so più!',F);
+      await s.dici(P,'Ma dove le ho scritte... non lo so più!',F);
       await s.dici(p,'Lasciate fare a me.',F);
       LK.fase='indaga';s.occupato=false})},
   aggiorna(s,dt){LK.t+=dt;atAggiorna(s,dt);for(let i=0;i<3;i++)LK.rot[i]*=Math.pow(.0005,dt);if(LK.on)LK.a=Math.min(1,LK.a+dt/.22);
