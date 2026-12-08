@@ -1412,6 +1412,7 @@ const SET={nick:mkImg('img/scene/settimo-nick.png'),fr:['settimo-strada1','setti
   P:[[625,321,78],[675,288,136],[611,327,314],[480,248,768]],   // centro x, centro y, larghezza della VERANDA in ogni fotogramma
   fase:0,tau:0,tn:0};
 const setOk=im=>im.complete&&im.naturalWidth;
+const setSrc=(im,vero)=>{const k=im.naturalWidth/960;return im===vero?[291*k,140*k,640*k,320*k]:[0,0,im.naturalWidth,im.naturalHeight]};   // taglio dell'immagine reale: 1,5x sulla veranda
 function setCam(gg,im,p,q,z,dx,dy,al){if(!setOk(im))return;const iw=im.naturalWidth,ih=im.naturalHeight,k=iw/960;   // il punto p del fotogramma va in q sullo schermo, ingrandito z volte
   const w=960/z,h=480/z;let sx=p[0]-q[0]/z,sy=p[1]-q[1]/z;sx=Math.max(0,Math.min(960-w,sx));sy=Math.max(0,Math.min(480-h,sy));
   gg.save();gg.globalAlpha=al;gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(im,sx*k,sy*k,w*k,h*k,dx,dy,W,H);gg.restore()}
@@ -1431,11 +1432,25 @@ registraScena({
       SET.fase=1;const T=16,t0=performance.now()/1000;   // stacco: soggettiva
       while(SET.tau<1){SET.tau=Math.min(1,(performance.now()/1000-t0)/T);A.tensione&&A.tensione(.15+.85*SET.tau);await pausa(.04)}
       SET.fase=2;try{A.sting('culmine',1)}catch(e){}A.musicStop&&A.musicStop(.2);   // si blocca di scatto: apice
-      await pausa(4.5);A.setHint('CONTINUA…',true)})},
+      await pausa(2.2);SET.fase=3;SET.tg=performance.now()/1000;try{A.sting('glitch',1)}catch(e){}   // (8 dic) glitch: il sogno si rompe...
+      await pausa(1.3);SET.fase=4;   // ...e torna il ristorante vero, tra i palazzi
+      await pausa(3.5);A.setHint('CONTINUA…',true)})},
   sopra(gg,s){const t=performance.now()/1000;
     if(SET.fase===0){const z=1+.05*Math.min(1,(t-SET.tn)/4);if(setOk(SET.nick)){gg.save();gg.imageSmoothingEnabled=true;const w=W/z,h=H/z,k=SET.nick.naturalWidth/W;
       gg.drawImage(SET.nick,(W-w)/2*k,(H-h)/2*k,w*k,h*k,0,0,W,H);gg.restore()}return}
     if(SET.fase===2){setCam(gg,SET.fr[3],[480,240],[480,240],1,0,0,1);return}
+    if(SET.fase===4){setCam(gg,SET.fr[2],[611,300],[480,240],1.5,0,0,1);return}   // il ristorante reale (strada3, veranda nuova), con i palazzi attorno
+    if(SET.fase===3){const k=Math.min(1,(t-SET.tg)/1.3),sogno=SET.fr[3],vero=SET.fr[2];if(!setOk(sogno)||!setOk(vero))return;   // glitch: strisce spostate, canali sfalsati, blocchi
+      const pv=Math.pow(k,1.5);   // sempre piu' immagine reale
+      gg.save();gg.imageSmoothingEnabled=false;gg.fillStyle='#000';gg.fillRect(0,0,W,H);
+      let y=0;while(y<H){const h=1+Math.floor(Math.random()*(Math.random()<.3?14:5)),im=Math.random()<pv?vero:sogno,r=setSrc(im,vero),
+        sx=(Math.random()<.45?(Math.random()-.5)*(30*(1-Math.abs(k-.5)*1.2)):0);gg.drawImage(im,r[0],r[1]+y/H*r[3],r[2],h/H*r[3],sx,y,W,h);y+=h}
+      gg.globalCompositeOperation='lighter';gg.globalAlpha=.32*(1-k*.6);const o=(Math.random()-.5)*8;
+      {const im=Math.random()<pv?vero:sogno,r=setSrc(im,vero);gg.drawImage(im,r[0],r[1],r[2],r[3],o,0,W,H)}gg.globalCompositeOperation='source-over';gg.globalAlpha=1;
+      for(let i=0;i<6;i++){if(Math.random()<.55){gg.fillStyle=['#ff2bd6','#2bf4ff','#ffffff','#000000','#27ff6a'][Math.floor(Math.random()*5)];gg.globalAlpha=.35+Math.random()*.5;
+        gg.fillRect(Math.random()*W,Math.random()*H,4+Math.random()*60,1+Math.random()*4)}}
+      if(Math.random()<.12){gg.globalAlpha=.5;gg.fillStyle='#fff';gg.fillRect(0,0,W,H)}
+      gg.restore();return}
     const tau=SET.tau,u=Math.pow(tau,2.2),v=Math.pow(tau,1.2),   // prima piano, poi sempre piu' veloce
       dy=Math.sin(t*(6+11*tau))*(.25+.9*v)+(Math.random()-.5)*1.3*v*v,dx=Math.sin(t*(3+5.5*tau))*.35*v+(Math.random()-.5)*1.1*v*v;   // passo e vibrazione
     gg.save();gg.fillStyle='#000';gg.fillRect(0,0,W,H);gg.restore();

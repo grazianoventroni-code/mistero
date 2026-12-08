@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <script>/* (12 nov) pulizia: a ogni versione nuova si tolgono service worker e memoria vecchi e si ricarica una volta.
    Un service worker rimasto da versioni precedenti serviva script e indice delle voci superati (le voci non si sentivano). BUILD0 lo aggiorna pubblica.py. */
-(function(){var BUILD0='8 dic 13:40';try{if(!('serviceWorker' in navigator)||localStorage.getItem('mistero-build')===BUILD0)return;localStorage.setItem('mistero-build',BUILD0);window.__pulizia=1;
+(function(){var BUILD0='8 dic 14:20';try{if(!('serviceWorker' in navigator)||localStorage.getItem('mistero-build')===BUILD0)return;localStorage.setItem('mistero-build',BUILD0);window.__pulizia=1;
  var t=setTimeout(function(){location.reload()},4000);
  Promise.all([navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}),
    window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0]).then(function(){clearTimeout(t);location.reload()},function(){clearTimeout(t);location.reload()})}catch(e){}})();</script>
@@ -81,11 +81,11 @@ button:active{background:#1a2438;transform:translate(1px,1px)}
 <div id="probe" style="position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"></div>
 <div id="rot"><i></i><div>RUOTA IL TELEFONO<br>IN ORIZZONTALE</div></div>
 
-<script src="js/motore.js?v=8dic1340"></script>
-<script src="js/scena-demo.js?v=8dic1340"></script>
-<script src="js/scena-tutti.js?v=8dic1340"></script>
-<script src="js/scena-ramones.js?v=8dic1340"></script>
-<script src="js/scena-capitolo2.js?v=8dic1340"></script>
+<script src="js/motore.js?v=8dic1420"></script>
+<script src="js/scena-demo.js?v=8dic1420"></script>
+<script src="js/scena-tutti.js?v=8dic1420"></script>
+<script src="js/scena-ramones.js?v=8dic1420"></script>
+<script src="js/scena-capitolo2.js?v=8dic1420"></script>
 <script>
 (()=>{
 "use strict";
@@ -369,6 +369,9 @@ const STING={
   culmine(t){mKick(t,1);mNoise(t,180,.7,3.5,.7,'lowpass',.9);mNoise(t,1200,.6,2.5,.25,'bandpass',.9);   // (8 dic) culmine: il ristorante del sogno
     for(const m of [38,50,51,57,62,63,69])note({t,f:mf(m),dur:2.2,vol:m<45?.16:.06,type:'sawtooth',det:[-14,14],cut:3200,att:.01,rel:3.5,send:.3,rev:.8});
     mBell(t,86,.12,6);mBell(t+.02,73,.1,6);note({t,f:mf(26),dur:3,vol:.3,type:'sine',att:.01,rel:3,cut:200})},
+  glitch(t){for(let i=0;i<16;i++){const tt=t+i*.075+Math.random()*.03;mNoise(tt,800+Math.random()*5000,2+Math.random()*6,.03+Math.random()*.07,.28,'bandpass',.1);   // (8 dic) glitch digitale
+      if(Math.random()<.6)note({t:tt,f:200+Math.random()*1800,dur:.03+Math.random()*.05,vol:.07,type:'square',cut:4000,att:.002,rel:.02})}
+    note({t,f:mf(40),dur:1.1,vol:.12,type:'sawtooth',cut:500,att:.01,rel:.2,sweep:.2,sweepT:1.1});mNoise(t+1.25,300,.7,.5,.35,'lowpass',.5)},
   ponte(t){mBell(t,43,.11,5);mBell(t+1.5,38,.1,6);note({t,f:mf(31),dur:4.5,vol:.09,type:'sine',att:1,rel:2.5,cut:260})},
   simbolo(t){for(let i=0;i<6;i++)note({t:t+i*.13,f:mf(82+i*2.5),dur:.2,vol:.025,type:'sine',att:.02,rel:.9,send:.5,rev:.8,pan:Math.sin(i*2.1)})},
   donna(t){for(const [m,p] of [[62,-.4],[69,0],[74,.4]])note({t,f:mf(m),dur:4,vol:.05,type:'sawtooth',det:[-12,12],cut:850,q:3,att:1.6,rel:2.4,vib:14,rev:.9,send:.4,pan:p})}
@@ -2213,7 +2216,7 @@ document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(SILENT_EL)SILENT_EL.pause()}else if(AU.ctx)unmuteSilentSwitch();if(AU.ctx){if(document.hidden)AU.ctx.suspend();else AU.ctx.resume()}});
 
 /* aggiornamento automatico: se sul server c'e' una versione piu' nuova di questa, ricarica una volta (cancella anche le copie salvate) */
-const BUILD='8 dic 13:40';
+const BUILD='8 dic 14:20';
 {const ve=document.getElementById('ver');if(ve)ve.textContent='v. '+BUILD;
  if(location.protocol.startsWith('http')){
   fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
