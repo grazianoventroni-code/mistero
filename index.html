@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <script>/* (12 nov) pulizia: a ogni versione nuova si tolgono service worker e memoria vecchi e si ricarica una volta.
    Un service worker rimasto da versioni precedenti serviva script e indice delle voci superati (le voci non si sentivano). BUILD0 lo aggiorna pubblica.py. */
-(function(){var BUILD0='8 dic 09:20';try{if(!('serviceWorker' in navigator)||localStorage.getItem('mistero-build')===BUILD0)return;localStorage.setItem('mistero-build',BUILD0);window.__pulizia=1;
+(function(){var BUILD0='8 dic 11:50';try{if(!('serviceWorker' in navigator)||localStorage.getItem('mistero-build')===BUILD0)return;localStorage.setItem('mistero-build',BUILD0);window.__pulizia=1;
  var t=setTimeout(function(){location.reload()},4000);
  Promise.all([navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}),
    window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0]).then(function(){clearTimeout(t);location.reload()},function(){clearTimeout(t);location.reload()})}catch(e){}})();</script>
@@ -81,11 +81,11 @@ button:active{background:#1a2438;transform:translate(1px,1px)}
 <div id="probe" style="position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"></div>
 <div id="rot"><i></i><div>RUOTA IL TELEFONO<br>IN ORIZZONTALE</div></div>
 
-<script src="js/motore.js?v=8dic0920"></script>
-<script src="js/scena-demo.js?v=8dic0920"></script>
-<script src="js/scena-tutti.js?v=8dic0920"></script>
-<script src="js/scena-ramones.js?v=8dic0920"></script>
-<script src="js/scena-capitolo2.js?v=8dic0920"></script>
+<script src="js/motore.js?v=8dic1150"></script>
+<script src="js/scena-demo.js?v=8dic1150"></script>
+<script src="js/scena-tutti.js?v=8dic1150"></script>
+<script src="js/scena-ramones.js?v=8dic1150"></script>
+<script src="js/scena-capitolo2.js?v=8dic1150"></script>
 <script>
 (()=>{
 "use strict";
@@ -366,6 +366,9 @@ const STING={
     mNoise(t,380,1,.18,.25,'lowpass',.3)},
   partenza(t){const ch=[[50,57,62],[46,53,58],[43,50,55],[45,52,57]];ch.forEach((c2,i)=>{for(const m of c2)note({t:t+i*1.6,f:mf(m),dur:1.7,vol:.05+i*.012,type:'sawtooth',det:[-9,9],cut:600+i*350,att:.5,rel:.9,send:.2,rev:.4,pan:(m%5-2)*.3});
       note({t:t+i*1.6,f:mf(c2[0]-12),dur:1.5,vol:.18,type:'sawtooth',cut:420,q:2,rel:.2})})},
+  culmine(t){mKick(t,1);mNoise(t,180,.7,3.5,.7,'lowpass',.9);mNoise(t,1200,.6,2.5,.25,'bandpass',.9);   // (8 dic) culmine: il ristorante del sogno
+    for(const m of [38,50,51,57,62,63,69])note({t,f:mf(m),dur:2.2,vol:m<45?.16:.06,type:'sawtooth',det:[-14,14],cut:3200,att:.01,rel:3.5,send:.3,rev:.8});
+    mBell(t,86,.12,6);mBell(t+.02,73,.1,6);note({t,f:mf(26),dur:3,vol:.3,type:'sine',att:.01,rel:3,cut:200})},
   ponte(t){mBell(t,43,.11,5);mBell(t+1.5,38,.1,6);note({t,f:mf(31),dur:4.5,vol:.09,type:'sine',att:1,rel:2.5,cut:260})},
   simbolo(t){for(let i=0;i<6;i++)note({t:t+i*.13,f:mf(82+i*2.5),dur:.2,vol:.025,type:'sine',att:.02,rel:.9,send:.5,rev:.8,pan:Math.sin(i*2.1)})},
   donna(t){for(const [m,p] of [[62,-.4],[69,0],[74,.4]])note({t,f:mf(m),dur:4,vol:.05,type:'sawtooth',det:[-12,12],cut:850,q:3,att:1.6,rel:2.4,vib:14,rev:.9,send:.4,pan:p})}
@@ -419,7 +422,23 @@ function schedNoir80(step,t){const sd=MU.sd,bar=Math.floor(step/16)%4,s=step%16,
   const m=ch[N8_ARP[s%8]]+12+(s>=8?12:0);note({t,f:mf(m),dur:sd*.8,vol:.035,type:'square',cut:2600,rel:.06,send:.5,pan:s%2?.25:-.25});
   if(s%4===0)mKick(t,.45);if(s===4||s===12)mNoise(t,1700,.8,.22,.2,'bandpass',.75);if(s%2===1)mNoise(t,8000,1,.03,.03,'highpass',0);
   if(loop>=1)for(const [st,mm,len] of N8_MEL[bar])if(st===s)note({t,f:mf(mm),dur:len*sd-.05,vol:.06,type:'sawtooth',det:[-7,7],cut:2000,att:.03,rel:.3,vib:9,send:.5,rev:.5})}
-const THEMES={baita:{bpm:60,fn:schedBaita,vol:.75},mattino:{bpm:72,fn:schedMattino,vol:.7},viaggio:{bpm:74,fn:schedViaggio,vol:.9},drive:{bpm:72,fn:schedDrive,vol:.85},mystery:{bpm:58,fn:schedMystery,vol:.7},sogno:{bpm:42,fn:schedDream,vol:.75},noir80:{bpm:116,fn:schedNoir80,vol:.8}};
+/* (8 dic) tensione verso il ristorante Settimo: drone basso, cluster dissonante, battito che accelera. MU.ten (0..1) la fa crescere; il culmine e' STING.culmine */
+const T_CL=[[50,51,57],[50,51,56],[49,50,56],[50,51,57]];
+function schedSettimo(step,t){
+  const sd=MU.sd,bar=Math.floor(step/16)%4,s=step%16,k=Math.max(0,Math.min(1,MU.ten||0)),ch=T_CL[bar];
+  if(s===0){
+    note({t,f:mf(26),dur:16*sd,vol:.2,type:'sine',att:1.5,rel:1.5,cut:200});
+    note({t,f:mf(38),dur:16*sd-.2,vol:.06+.05*k,type:'sawtooth',det:[-8,8],cut:260+500*k,att:1.2,rel:1.6,rev:.4});
+    for(const m of ch)note({t,f:mf(m+(k>.5?12:0)),dur:16*sd-.2,vol:.03+.035*k,type:'sawtooth',det:[-16,16],cut:500+2200*k,att:2,rel:2,vib:6+14*k,send:.2,rev:.6});
+    if(k>.35)note({t,f:mf(ch[1]+24),dur:16*sd,vol:.012+.03*k,type:'triangle',det:[-25,25],cut:3000,att:3,rel:2,vib:20,rev:.8});
+  }
+  const beat=k<.3?(s===0||s===3):k<.6?(s%8===0||s%8===3):k<.85?(s%4===0||s%4===2):true;   // battito del cuore che accelera
+  if(beat)mKick(t,.22+.3*k);
+  if(k>.45&&s%2===0)note({t,f:mf((s%4===0?62:63)+(k>.8?12:0)),dur:sd*.8,vol:.02+.05*(k-.45),type:'sawtooth',cut:1200+1800*k,att:.005,rel:.08,send:.3});   // ostinato di archi
+  if(k>.6)mNoise(t,6000+3000*k,1,.03,.012+.03*k,'highpass',0);
+  if(k<.2&&(s===6||s===13)&&hash(step*1.3)>.4)mBell(t,ch[0]+24+(hash(step)>.5?1:0),.04,3);
+}
+const THEMES={baita:{bpm:60,fn:schedBaita,vol:.75},mattino:{bpm:72,fn:schedMattino,vol:.7},viaggio:{bpm:74,fn:schedViaggio,vol:.9},drive:{bpm:72,fn:schedDrive,vol:.85},mystery:{bpm:58,fn:schedMystery,vol:.7},sogno:{bpm:42,fn:schedDream,vol:.75},noir80:{bpm:116,fn:schedNoir80,vol:.8},settimo:{bpm:62,fn:schedSettimo,vol:.85}};
 function musicStop(fade=2){
   if(!MU.name)return;const old=MU.bus,c=AU.ctx;clearInterval(MU.timer);MU.name=null;
   if(old&&c){old.out.gain.setTargetAtTime(0,c.currentTime,fade/3);setTimeout(()=>{try{old.out.disconnect()}catch(e){}},fade*1000+4500)}
@@ -2194,7 +2213,7 @@ document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(SILENT_EL)SILENT_EL.pause()}else if(AU.ctx)unmuteSilentSwitch();if(AU.ctx){if(document.hidden)AU.ctx.suspend();else AU.ctx.resume()}});
 
 /* aggiornamento automatico: se sul server c'e' una versione piu' nuova di questa, ricarica una volta (cancella anche le copie salvate) */
-const BUILD='8 dic 09:20';
+const BUILD='8 dic 11:50';
 {const ve=document.getElementById('ver');if(ve)ve.textContent='v. '+BUILD;
  if(location.protocol.startsWith('http')){
   fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
@@ -2210,10 +2229,10 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')&&!['localh
 window.__dbg={say,sayP,VOX,prova,CHARS,storm,SOGNO_T,AU,thunder,setRain,sprTex,itemTex,bagno,openCU,giveItem,combine,refreshInv,takeLog,ITEMS,IDR,CU,AU,MU,S,drive,outside,inside,sogno,startDream,setScene,fade,go:n=>{fade.a=0;fade.to=0;setScene(n)},scenes};
 /* estensioni (js/*.js): ricevono le funzioni del gioco e possono registrare nuove scene */
 {const wrapEl=document.getElementById('wrap');
- const API={g,W,H,RS,R,txt,ell,clamp,lerp,hash,inPoly,nearOnPoly,Actor,loadChar,CHARS,say,setHint,fade,fadeTo,setScene,scenes,mkImg,AU,drive,tone,nburst,spazio,uscita,sting,engHz,giveItem,removeItem,ITEMS,musicStart,musicStop,sfx,setRain,setFire,musicStart,musicStop,cv,wrap:wrapEl,S,refreshInv,audioInit,sayP,voxUrl,voxLoad,setEng,
+ const API={g,W,H,RS,R,txt,ell,clamp,lerp,hash,inPoly,nearOnPoly,Actor,loadChar,CHARS,say,setHint,fade,fadeTo,setScene,scenes,mkImg,AU,drive,tone,nburst,spazio,uscita,sting,engHz,giveItem,removeItem,ITEMS,musicStart,musicStop,sfx,setRain,setFire,musicStart,musicStop,tensione:v=>{MU.ten=v},cv,wrap:wrapEl,S,refreshInv,audioInit,sayP,voxUrl,voxLoad,setEng,
    view:()=>{const r=cv.getBoundingClientRect();return {k:Math.min(r.width/DW,r.height/H),DW,OX}},now:()=>NOW};
  for(const f of (window.__ext||[])){try{f(API)}catch(e){console.error('estensione',e)}}}
-const boot=()=>{fade.a=1;fade.to=1;const dm=/[?&]demo/.test(location.search)&&scenes.demo,mg=(location.search.match(/[?&](tutti|uomini|donne|bambini|animali|furgone|ramones|capitolo2|c2-esterno|c2-scale|c2-ritorno|c2-capra|c2-simbolo|c2-primopiano|c2-viaggio|c2-casello|c2-chiosco|c2-pannello|c2-partenza|c2-viaggio2|c2-aiuola|c2-tribunale|c2-ritorno-auto|c2-viaggio3|c2-parcheggio|c2-scorcio|c2-basket|c2-basket-gioco|c2-officina-dentro|c2-officina|c2-medaglie|c2-ponte-film|c2-ponte)(?=[&=#]|$)/)||[])[1],tt=mg&&scenes[mg];
+const boot=()=>{fade.a=1;fade.to=1;const dm=/[?&]demo/.test(location.search)&&scenes.demo,mg=(location.search.match(/[?&](tutti|uomini|donne|bambini|animali|furgone|ramones|capitolo2|c2-esterno|c2-scale|c2-ritorno|c2-capra|c2-simbolo|c2-primopiano|c2-viaggio|c2-casello|c2-chiosco|c2-pannello|c2-partenza|c2-viaggio2|c2-aiuola|c2-tribunale|c2-ritorno-auto|c2-viaggio3|c2-parcheggio|c2-scorcio|c2-basket|c2-basket-gioco|c2-officina-dentro|c2-officina|c2-medaglie|c2-settimo|c2-ponte-film|c2-ponte)(?=[&=#]|$)/)||[])[1],tt=mg&&scenes[mg];
  if(mg&&!tt&&!sessionStorage.getItem('heal')){   // i file js in memoria sono vecchi: si svuota la memoria del gioco e si ricarica una volta sola
    sessionStorage.setItem('heal','1');const rl=()=>location.reload();
    (navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))):Promise.resolve()).catch(()=>{}).then(()=>window.caches&&caches.keys?caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))):0).catch(()=>{}).then(rl);return}

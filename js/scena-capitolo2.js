@@ -1387,7 +1387,7 @@ function mdoDisegna(gg,s){const t=performance.now()/1000;const L=MDO.corr.slice(
 registraScena({
   id:'c2-medaglie',sfondo:'img/scene/piazza-medaglie-oro.png',
   giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:250,y:113,dir:'W'},attori:[],
-  area:[[0,101],[240,101],[240,119],[0,119]],ostacoli:[[[66,100],[148,100],[148,105],[66,105]]],rif:[110,1.2],audioPassi:false,ambiente:{stanza:0,vento:.2,pioggia:0,fuoco:0},suggerimento:'',senzaEtichette:true,
+  area:[[0,86],[64,86],[64,101],[240,101],[240,119],[0,119]],ostacoli:[[[66,100],[148,100],[148,105],[66,105]]],rif:[110,1.2],audioPassi:false,ambiente:{stanza:0,vento:.2,pioggia:0,fuoco:0},suggerimento:'',senzaEtichette:true,
   entra(s){const p=s.giocatore;fadeTo(0,1.2);s.occupato=true;document.getElementById('bHint').style.display='none';A.musicStart&&A.musicStart('mystery',2);MDO.corr=[];
     if(p){p.x=250;p.y=113;p.dir='W';p.state='idle'}
     s.sequenza(async()=>{await pausa(.6);await p.vaiA(186,112,false,'W');p.dir='W';await pausa(1.4);
@@ -1395,9 +1395,45 @@ registraScena({
       try{A.motore.suonaClip('audio/versi/maranza_urla_r2.mp3',1)}catch(e){}   // ...e dietro di lei i tre maranza, urlando
       await mdoCorsa(s,[{k:'mazza',x:-16,y:107.5,v:84,h:.97,f:13},{k:'catene',x:-40,y:109.5,v:86,h:.97,f:13.5,o:.2},{k:'occhiali',x:-62,y:106,v:88,h:.97,f:14,o:.4}]);
       p.dir='E';await pausa(.5);A.musicStop&&A.musicStop(.4);await pausa(.3);
-      try{A.motore.suonaClip('audio/musica/carmen_medaglie_r1.mp3',1)}catch(e){}   // la musica di Carmen Sandiego (1:15-1:22)
-      await pausa(6.2);fadeTo(1,.9);await pausa(1.4);A.setHint('CONTINUA…',true)})},   // dissolvenza al termine della musica
+      try{A.motore.suonaClip('audio/musica/carmen_medaglie_r2.mp3',1)}catch(e){}   // la musica di Carmen Sandiego (1:15-1:22), che sfuma da sola negli ultimi 2,4 s (dissolvenza solo sulla musica)
+      await pausa(7.4);
+      await p.vaiA(60,113,false,'W');await p.vaiA(32,101,false,'W');await p.vaiA(44,88,false,'N');p.dir='N';   // (8 dic) Nick esce dal parco: verso la panchina in alto a sinistra
+      fadeTo(1,.7);await pausa(1.6);s.vaiScena('c2-settimo')})},   // dissolvenza al nero, poi il ristorante da Settimo
   sotto(gg,s){mdoDisegna(gg,s)}
+});
+
+/* (8 dic) IL RISTORANTE DA SETTIMO (testo di Graziano): Nick lo guarda da lontano, di spalle; musica di tensione. Poi soggettiva: il cielo si annuvola e si scurisce
+   mentre Nick si avvicina, prima piano poi sempre piu' veloce; la musica arriva al culmine quando l'immagine e' IDENTICA al sogno (img_dream_3 = ristorante-settimo.png).
+   Vista da lontano: Gemini (scenari/ristorante-settimo/originali/settimo-lontano-gemini-r1.jpeg); la versione col temporale e' fatta a codice (cielo + toni notturni).
+   Allineamento misurato sui bordi: il sogno e' la vista larga ingrandita 2,08 volte attorno a (480;319,1) su 960x480. Prova diretta: ?c2-settimo */
+const SET={far:mkImg('img/scene/settimo-lontano.png'),buio:mkImg('img/scene/settimo-lontano-buio.png'),sogno:mkImg('img/scene/ristorante-settimo.png'),pov:false,tau:0,fin:0,
+  Z:2.08,CX:480,CY:319.1};
+const setOk=im=>im.complete&&im.naturalWidth;
+function setDisegna(gg,u,scuro,bob){const z=Math.pow(SET.Z,u),w=960/z,h=480/z,k=(1-1/z)/(1-1/SET.Z),cx=480+(SET.CX-480)*k,cy=240+(SET.CY-240)*k+bob;
+  const sx=Math.max(0,Math.min(960-w,cx-w/2)),sy=Math.max(0,Math.min(480-h,cy-h/2));
+  gg.save();gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';
+  if(setOk(SET.far)){gg.globalAlpha=1;gg.drawImage(SET.far,sx,sy,w,h,0,0,W,H)}
+  if(scuro>0&&setOk(SET.buio)){gg.globalAlpha=scuro;gg.drawImage(SET.buio,sx,sy,w,h,0,0,W,H)}
+  gg.restore()}
+registraScena({
+  id:'c2-settimo',sfondo:'img/scene/settimo-lontano.png',
+  giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:120,y:117,dir:'N'},attori:[],
+  area:[[60,110],[180,110],[180,119],[60,119]],orizzonte:87,rif:[117,1.55],audioPassi:false,ambiente:{stanza:0,vento:.25,pioggia:0,fuoco:0},suggerimento:'',senzaEtichette:true,
+  entra(s){const p=s.giocatore;SET.pov=false;SET.tau=0;SET.fin=0;fadeTo(0,1.4);s.occupato=true;document.getElementById('bHint').style.display='none';
+    A.musicStart&&A.musicStart('settimo',2.5);A.tensione&&A.tensione(0);
+    if(p){p.x=120;p.y=117;p.dir='N';p.state='idle'}
+    s.sequenza(async()=>{await pausa(4.2);   // Nick, di spalle, guarda il ristorante da lontano
+      fadeTo(1,.35);await pausa(.45);SET.pov=true;fadeTo(0,.35);   // stacco: soggettiva di Nick
+      const T=15,t0=performance.now()/1000;
+      while(SET.tau<1){SET.tau=Math.min(1,(performance.now()/1000-t0)/T);A.tensione&&A.tensione(SET.tau);await pausa(.05)}
+      try{A.sting('culmine',1)}catch(e){}A.musicStop&&A.musicStop(.25);   // il culmine: il ristorante del sogno
+      const t1=performance.now()/1000;while(SET.fin<1){SET.fin=Math.min(1,(performance.now()/1000-t1)/.35);await pausa(.03)}
+      await pausa(4);A.setHint('CONTINUA…',true)})},
+  sopra(gg,s){if(!SET.pov)return;const tau=SET.tau,u=.08+.92*Math.pow(tau,2.4),   // (parte appena piu' stretta, cosi' lo stacco si legge) prima lento, poi sempre piu' veloce
+      scuro=Math.min(1,Math.pow(tau/.85,1.3)),bob=Math.sin(performance.now()/1000*(5+9*tau))*(.6+2.2*tau)*(1-Math.pow(tau,8));   // il passo di Nick, che accelera
+    setDisegna(gg,u,scuro,bob);
+    if(SET.fin>0&&setOk(SET.sogno)){gg.save();gg.globalAlpha=SET.fin;gg.drawImage(SET.sogno,0,0,W,H);gg.restore()}
+    if(SET.fin>0&&SET.fin<1){gg.save();gg.globalAlpha=.6*(1-SET.fin);gg.fillStyle='#dfe8ff';gg.fillRect(0,0,W,H);gg.restore()}}   // lampo del culmine
 });
 
 /* ---------------- (20 nov) PANNELLO: coperchio al buio (torcia dell'attrezzo) + enigma dei fili al buio ----------------

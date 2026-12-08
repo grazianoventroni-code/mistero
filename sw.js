@@ -1,7 +1,7 @@
 // Service worker: il gioco funziona offline.
 // - i file del gioco (immagini, audio, icone) sono salvati alla prima apertura (sempre scaricati freschi: cache reload) e serviti dalla memoria del telefono;
 // - la pagina, gli script (.js), gli indici (.json) e questo file si chiedono prima alla rete (cosi' gli aggiornamenti arrivano subito) e, senza rete, si usa la copia salvata.
-const VERSION = "8 dic 09:20";
+const VERSION = "8 dic 11:50";
 const CACHE = "mistero-" + VERSION;
 const FILES = [
   "./",
@@ -511,7 +511,7 @@ const FILES = [
   "audio/gemelle/gemella-f39a4e48.mp3",
   "audio/gemelle/indice.json",
   "audio/musica/billie_jean_loop.mp3",
-  "audio/musica/carmen_medaglie_r1.mp3",
+  "audio/musica/carmen_medaglie_r2.mp3",
   "audio/musica/funk_mj.mp3",
   "audio/musica/macchinario.mp3",
   "audio/musica/mistero_firenze.mp3",
@@ -925,6 +925,8 @@ const FILES = [
   "img/scene/ponte-simbolo-celtico.png",
   "img/scene/ponte-simbolo-inciso.png",
   "img/scene/ristorante-settimo.png",
+  "img/scene/settimo-lontano-buio.png",
+  "img/scene/settimo-lontano.png",
   "img/scene/strada-alpi.png",
   "img/scene/strada-arrivo-ponte.png",
   "img/scene/strada-autunno.png",
