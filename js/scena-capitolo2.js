@@ -1410,6 +1410,7 @@ registraScena({
    Centri e larghezze del ristorante misurati a occhio sui fotogrammi (coordinate 960x480). Prova diretta: ?c2-settimo */
 const SET={nick:mkImg('img/scene/settimo-nick.png'),fr:['settimo-strada1','settimo-strada2','settimo-strada3','settimo-nuvoloso'].map(n=>mkImg('img/scene/'+n+'.png')),
   P:[[625,321,78],[675,288,136],[611,327,314],[480,248,768]],   // centro x, centro y, larghezza della VERANDA in ogni fotogramma
+  porta:[0,1,2,3].map(i=>mkImg('img/scene/settimo-porta'+i+'.png')),   // (8 dic) primo piano della porta: chiusa, il braccio, lei a meta', lei fuori
   fase:0,tau:0,tn:0};
 const setOk=im=>im.complete&&im.naturalWidth;
 const setSrc=(im,vero)=>{const k=im.naturalWidth/960;return im===vero?[291*k,140*k,640*k,320*k]:[0,0,im.naturalWidth,im.naturalHeight]};   // taglio dell'immagine reale: 1,5x sulla veranda
@@ -1434,12 +1435,24 @@ registraScena({
       SET.fase=2;try{A.sting('culmine',1)}catch(e){}A.musicStop&&A.musicStop(.2);   // si blocca di scatto: apice
       await pausa(2.2);SET.fase=3;SET.tg=performance.now()/1000;try{A.sting('glitch',1)}catch(e){}   // (8 dic) glitch: il sogno si rompe...
       await pausa(1.3);SET.fase=4;   // ...e torna il ristorante vero, tra i palazzi
-      await pausa(3.5);A.setHint('CONTINUA…',true)})},
+      await pausa(2.6);A.musicStart&&A.musicStart('settimo',3);A.tensione&&A.tensione(.05);   // (8 dic) la porta: musica di suspense, piano
+      SET.fase=5;SET.tz=performance.now()/1000;await pausa(5.5);   // lento zoom verso la porta
+      SET.fase=6;SET.tp=performance.now()/1000;
+      await pausa(2.4);try{A.sting('cigolio',1)}catch(e){}A.tensione&&A.tensione(.25);   // la porta si apre lentamente: un braccio
+      await pausa(4);try{A.sting('cigolio',.8)}catch(e){}A.tensione&&A.tensione(.4);   // ...si apre ancora: lei
+      await pausa(1.2);try{A.sting('donna',1)}catch(e){}
+      await pausa(3.4);A.tensione&&A.tensione(.15);   // Georgia esce, la donna del sogno
+      await pausa(4.5);A.setHint('CONTINUA…',true)})},
   sopra(gg,s){const t=performance.now()/1000;
     if(SET.fase===0){const z=1+.05*Math.min(1,(t-SET.tn)/4);if(setOk(SET.nick)){gg.save();gg.imageSmoothingEnabled=true;const w=W/z,h=H/z,k=SET.nick.naturalWidth/W;
       gg.drawImage(SET.nick,(W-w)/2*k,(H-h)/2*k,w*k,h*k,0,0,W,H);gg.restore()}return}
     if(SET.fase===2){setCam(gg,SET.fr[3],[480,240],[480,240],1,0,0,1);return}
-    if(SET.fase===4){setCam(gg,SET.fr[2],[611,300],[480,240],1.5,0,0,1);return}   // il ristorante reale (strada3, veranda nuova), con i palazzi attorno
+    if(SET.fase===4){setCam(gg,SET.fr[2],[611,300],[480,240],1.5,0,0,1);return}
+    if(SET.fase===5){const k=Math.min(1,(t-SET.tz)/5.5),e=k*k*(3-2*k),z=1.5*Math.pow(2.76/1.5,e);   // dallo sguardo sulla via fino alla veranda intera
+      setCam(gg,SET.fr[2],[611,300+27*e],[480,240+e],z,0,0,1);const fa=Math.max(0,(k-.72)/.28);if(fa>0)setCam(gg,SET.porta[0],[480,240],[480,240],1,0,0,fa);return}
+    if(SET.fase===6){const d=t-SET.tp,z=1+.75*Math.min(1,d/17)*(.6+.4*Math.min(1,d/17)),P=[480,286],Q=[480,240+46/z];   // lento zoom verso la porta
+      const tk=[0,2.4,6.4,9.6],ix=tk.filter(x=>d>=x).length-1;setCam(gg,SET.porta[ix],P,Q,z,0,0,1);
+      if(ix<3){const fa=Math.max(0,Math.min(1,(d-tk[ix+1]+1.1)/1.1));if(fa>0)setCam(gg,SET.porta[ix+1],P,Q,z,0,0,fa)}return}   // dissolvenze tra le fasi della porta   // il ristorante reale (strada3, veranda nuova), con i palazzi attorno
     if(SET.fase===3){const k=Math.min(1,(t-SET.tg)/1.3),sogno=SET.fr[3],vero=SET.fr[2];if(!setOk(sogno)||!setOk(vero))return;   // glitch: strisce spostate, canali sfalsati, blocchi
       const pv=Math.pow(k,1.5);   // sempre piu' immagine reale
       gg.save();gg.imageSmoothingEnabled=false;gg.fillStyle='#000';gg.fillRect(0,0,W,H);
