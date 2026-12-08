@@ -1448,9 +1448,9 @@ registraScena({
       gg.drawImage(SET.nick,(W-w)/2*k,(H-h)/2*k,w*k,h*k,0,0,W,H);gg.restore()}return}
     if(SET.fase===2){setCam(gg,SET.fr[3],[480,240],[480,240],1,0,0,1);return}
     if(SET.fase===4){setCam(gg,SET.fr[2],[611,300],[480,240],1.5,0,0,1);return}
-    if(SET.fase===5){const k=Math.min(1,(t-SET.tz)/5.5),e=k*k*(3-2*k),z=1.5*Math.pow(2.76/1.5,e);   // dallo sguardo sulla via fino alla veranda intera
-      setCam(gg,SET.fr[2],[611,300+27*e],[480,240+e],z,0,0,1);const fa=Math.max(0,(k-.72)/.28);if(fa>0)setCam(gg,SET.porta[0],[480,240],[480,240],1,0,0,fa);return}
-    if(SET.fase===6){const d=t-SET.tp,z=1+.75*Math.min(1,d/17)*(.6+.4*Math.min(1,d/17)),P=[480,286],Q=[480,240+46/z];   // lento zoom verso la porta
+    if(SET.fase===5){const k=Math.min(1,(t-SET.tz)/5.5),e=k*k*(3-2*k),z=1.5*Math.pow(2.816/1.5,e);   // dallo sguardo sulla via fino alla veranda intera (il primo piano e' il ritaglio 436-777 x 245-416 di strada3)
+      setCam(gg,SET.fr[2],[611-4.2*e,300+30.7*e],[480,240],z,0,0,1);const fa=Math.max(0,(k-.72)/.28);if(fa>0)setCam(gg,SET.porta[0],[480,240],[480,240],1,0,0,fa);return}
+    if(SET.fase===6){const d=t-SET.tp,z=1+.5*Math.min(1,d/17)*(.6+.4*Math.min(1,d/17)),P=[480,292],Q=[480,240+52/z];   // lento zoom verso la porta
       const tk=[0,2.4,6.4,9.6],ix=tk.filter(x=>d>=x).length-1;setCam(gg,SET.porta[ix],P,Q,z,0,0,1);
       if(ix<3){const fa=Math.max(0,Math.min(1,(d-tk[ix+1]+1.1)/1.1));if(fa>0)setCam(gg,SET.porta[ix+1],P,Q,z,0,0,fa)}return}   // dissolvenze tra le fasi della porta   // il ristorante reale (strada3, veranda nuova), con i palazzi attorno
     if(SET.fase===3){const k=Math.min(1,(t-SET.tg)/1.3),sogno=SET.fr[3],vero=SET.fr[2];if(!setOk(sogno)||!setOk(vero))return;   // glitch: strisce spostate, canali sfalsati, blocchi
