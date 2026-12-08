@@ -1370,16 +1370,34 @@ registraScena({
 
 /* ---------------- (6 dic) PIAZZA DELLE MEDAGLIE D'ORO ----------------
    Nick arriva a piedi dall'officina (da destra), la musica del mistero continua. Per ora si ferma qui («CONTINUA…»): cosa succede lo decide Graziano. */
+/* (8 dic) PIAZZA MEDAGLIE D'ORO, la scenetta (testo di Graziano): Nick arriva; Carmen Sandiego attraversa la piazza correndo da sinistra a destra;
+   appena sparisce, da sinistra sbucano i tre maranza che la inseguono urlando (quello con la mazza la brandisce) e spariscono a destra;
+   allora parte la musica di Carmen Sandiego (clip 1:15-1:22) e alla fine dissolvenza. Corse: _strumenti/medaglie_corsa.py (Carmen da Gemini,
+   maranza dalle pose run_1..6), urla: _strumenti/maranza_urla.py (Kokoro, parole da confermare). Prova diretta: ?c2-medaglie */
+const MDO={corr:[],img:{}};for(const n of ['carmen','mazza','catene','occhiali'])MDO.img[n]=[1,2,3,4,5,6].map(i=>mkImg('img/emb/corsa_'+n+'_'+i+'.png'));
+function mdoCorsa(s,lista){const t0=performance.now()/1000;const cs=lista.map(c=>Object.assign({t0},c));MDO.corr.push(...cs);
+  return new Promise(r=>{const iv=setInterval(()=>{const t=performance.now()/1000;let fuori=true;for(const c of cs){c.xx=c.x+(t-c.t0)*c.v;if(c.xx<262)fuori=false}
+    const pl=s.giocatore;if(pl){const vic=cs.find(c=>c.xx>-5&&c.xx<250);if(vic)pl.dir=vic.xx<pl.x-6?'W':'E'}   // Nick li segue con lo sguardo
+    if(fuori){clearInterval(iv);MDO.corr=MDO.corr.filter(c=>!cs.includes(c));r()}},16)})}
+function mdoDisegna(gg,s){const t=performance.now()/1000;const L=MDO.corr.slice().sort((a,b)=>a.y-b.y);
+  for(const c of L){if(c.xx===undefined)continue;const ims=MDO.img[c.k],im=ims[Math.floor((t-c.t0+(c.o||0))*c.f)%6];if(!(im.complete&&im.naturalWidth))continue;
+    const k=ofNickH(s,c.y)*c.h/120,w=im.naturalWidth*k,h=im.naturalHeight*k;
+    gg.save();gg.globalAlpha=.3;gg.fillStyle='#000';gg.beginPath();gg.ellipse(c.xx,c.y,w*.32,1.1,0,0,Math.PI*2);gg.fill();gg.globalAlpha=1;
+    gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(im,c.xx-w/2,c.y-h,w,h);gg.restore()}}
 registraScena({
   id:'c2-medaglie',sfondo:'img/scene/piazza-medaglie-oro.png',
   giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:250,y:113,dir:'W'},attori:[],
   area:[[0,101],[240,101],[240,119],[0,119]],ostacoli:[[[66,100],[148,100],[148,105],[66,105]]],rif:[110,1.2],audioPassi:false,ambiente:{stanza:0,vento:.2,pioggia:0,fuoco:0},suggerimento:'',senzaEtichette:true,
-  entra(s){const p=s.giocatore;fadeTo(0,1.2);s.occupato=true;document.getElementById('bHint').style.display='none';A.musicStart&&A.musicStart('mystery',2);
+  entra(s){const p=s.giocatore;fadeTo(0,1.2);s.occupato=true;document.getElementById('bHint').style.display='none';A.musicStart&&A.musicStart('mystery',2);MDO.corr=[];
     if(p){p.x=250;p.y=113;p.dir='W';p.state='idle'}
-    s.sequenza(async()=>{await pausa(.6);await p.vaiA(186,112,false,'W');p.dir='W';
-      A.musicStop&&A.musicStop(.6);await pausa(.4);   // (6 dic 08:20) SOLO PROVA chiesta da Graziano: appena Nick arriva si sente la clip di «Che fine ha fatto Carmen Sandiego» (1:15-1:22); quando e come usarla davvero lo dira' lui
-      try{A.motore.suonaClip('audio/musica/carmen_medaglie_r1.mp3',1)}catch(e){}
-      await pausa(1.6);p.dir='S';await pausa(5.6);A.musicStart&&A.musicStart('mystery',2);await pausa(.6);A.setHint('CONTINUA…',true)})}
+    s.sequenza(async()=>{await pausa(.6);await p.vaiA(186,112,false,'W');p.dir='W';await pausa(1.4);
+      await mdoCorsa(s,[{k:'carmen',x:-14,y:108,v:92,h:1.02,f:15}]);   // Carmen Sandiego attraversa la piazza di corsa, da sinistra a destra
+      try{A.motore.suonaClip('audio/versi/maranza_urla_r1.mp3',1)}catch(e){}   // ...e dietro di lei i tre maranza, urlando
+      await mdoCorsa(s,[{k:'mazza',x:-16,y:107.5,v:84,h:.97,f:13},{k:'catene',x:-40,y:109.5,v:86,h:.97,f:13.5,o:.2},{k:'occhiali',x:-62,y:106,v:88,h:.97,f:14,o:.4}]);
+      p.dir='E';await pausa(.5);A.musicStop&&A.musicStop(.4);await pausa(.3);
+      try{A.motore.suonaClip('audio/musica/carmen_medaglie_r1.mp3',1)}catch(e){}   // la musica di Carmen Sandiego (1:15-1:22)
+      await pausa(6.2);fadeTo(1,.9);await pausa(1.4);A.setHint('CONTINUA…',true)})},   // dissolvenza al termine della musica
+  sotto(gg,s){mdoDisegna(gg,s)}
 });
 
 /* ---------------- (20 nov) PANNELLO: coperchio al buio (torcia dell'attrezzo) + enigma dei fili al buio ----------------

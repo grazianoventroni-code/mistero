@@ -1,7 +1,7 @@
 // Service worker: il gioco funziona offline.
 // - i file del gioco (immagini, audio, icone) sono salvati alla prima apertura (sempre scaricati freschi: cache reload) e serviti dalla memoria del telefono;
 // - la pagina, gli script (.js), gli indici (.json) e questo file si chiedono prima alla rete (cosi' gli aggiornamenti arrivano subito) e, senza rete, si usa la copia salvata.
-const VERSION = "6 dic 09:00";
+const VERSION = "8 dic 08:50";
 const CACHE = "mistero-" + VERSION;
 const FILES = [
   "./",
@@ -526,6 +526,7 @@ const FILES = [
   "audio/versi/igor_risata_r2.mp3",
   "audio/versi/john_ehi_r3.mp3",
   "audio/versi/lara_ehila_r1.mp3",
+  "audio/versi/maranza_urla_r1.mp3",
   "audio/versi/miao_khora_v2.mp3",
   "audio/versi/miao_mia_v4.mp3",
   "audio/versi/mj-vero-indice.json",
@@ -648,6 +649,30 @@ const FILES = [
   "img/emb/chiavi_auto_r1.png",
   "img/emb/ciuffo_pp_r1.png",
   "img/emb/ciuffo_targa_r2.png",
+  "img/emb/corsa_carmen_1.png",
+  "img/emb/corsa_carmen_2.png",
+  "img/emb/corsa_carmen_3.png",
+  "img/emb/corsa_carmen_4.png",
+  "img/emb/corsa_carmen_5.png",
+  "img/emb/corsa_carmen_6.png",
+  "img/emb/corsa_catene_1.png",
+  "img/emb/corsa_catene_2.png",
+  "img/emb/corsa_catene_3.png",
+  "img/emb/corsa_catene_4.png",
+  "img/emb/corsa_catene_5.png",
+  "img/emb/corsa_catene_6.png",
+  "img/emb/corsa_mazza_1.png",
+  "img/emb/corsa_mazza_2.png",
+  "img/emb/corsa_mazza_3.png",
+  "img/emb/corsa_mazza_4.png",
+  "img/emb/corsa_mazza_5.png",
+  "img/emb/corsa_mazza_6.png",
+  "img/emb/corsa_occhiali_1.png",
+  "img/emb/corsa_occhiali_2.png",
+  "img/emb/corsa_occhiali_3.png",
+  "img/emb/corsa_occhiali_4.png",
+  "img/emb/corsa_occhiali_5.png",
+  "img/emb/corsa_occhiali_6.png",
   "img/emb/cu_ax.json",
   "img/emb/cu_graziano.png",
   "img/emb/cu_graziano_point.png",
