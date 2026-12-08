@@ -1402,38 +1402,44 @@ registraScena({
   sotto(gg,s){mdoDisegna(gg,s)}
 });
 
-/* (8 dic) IL RISTORANTE DA SETTIMO (testo di Graziano): Nick lo guarda da lontano, di spalle; musica di tensione. Poi soggettiva: il cielo si annuvola e si scurisce
-   mentre Nick si avvicina, prima piano poi sempre piu' veloce; la musica arriva al culmine quando l'immagine e' IDENTICA al sogno (img_dream_3 = ristorante-settimo.png).
-   Vista da lontano: Gemini (scenari/ristorante-settimo/originali/settimo-lontano-gemini-r1.jpeg); la versione col temporale e' fatta a codice (cielo + toni notturni).
-   Allineamento misurato sui bordi: il sogno e' la vista larga ingrandita 2,08 volte attorno a (480;319,1) su 960x480. Prova diretta: ?c2-settimo */
-const SET={far:mkImg('img/scene/settimo-lontano.png'),buio:mkImg('img/scene/settimo-lontano-buio.png'),sogno:mkImg('img/scene/ristorante-settimo.png'),pov:false,tau:0,fin:0,
-  Z:2.08,CX:480,CY:319.1};
+/* (8 dic, rifatta) IL RISTORANTE DA SETTIMO (testo di Graziano): prima Nick di spalle, dalla vita in su, guarda la strada (via Arcangelo Corelli);
+   poi soggettiva: un filmato di tre fotogrammi (le foto di Street View di Graziano ridisegnate in pixel art, senza scritte di Google) in cui Nick
+   si avvicina al ristorante prima piano poi sempre piu' veloce, vibrando, finche' l'immagine e' IDENTICA al sogno (giorno-ristorante, ma nuvoloso:
+   settimo-nuvoloso.png). Li' la camminata si blocca di scatto e la musica ha l'apice (sting 'culmine'). Nuvoloso, non notte.
+   Ogni tratto ingrandisce il fotogramma attorno al ristorante finche' ha la grandezza che ha nel fotogramma dopo, poi dissolve nel successivo.
+   Centri e larghezze del ristorante misurati a occhio sui fotogrammi (coordinate 960x480). Prova diretta: ?c2-settimo */
+const SET={nick:mkImg('img/scene/settimo-nick.png'),fr:['settimo-strada1','settimo-strada2','settimo-strada3','settimo-nuvoloso'].map(n=>mkImg('img/scene/'+n+'.png')),
+  P:[[624,300,56],[685,254,121],[628,274,238],[480,240,650]],   // centro x, centro y, larghezza del ristorante in ogni fotogramma
+  fase:0,tau:0,tn:0};
 const setOk=im=>im.complete&&im.naturalWidth;
-function setDisegna(gg,u,scuro,bob){const z=Math.pow(SET.Z,u),w=960/z,h=480/z,k=(1-1/z)/(1-1/SET.Z),cx=480+(SET.CX-480)*k,cy=240+(SET.CY-240)*k+bob;
-  const sx=Math.max(0,Math.min(960-w,cx-w/2)),sy=Math.max(0,Math.min(480-h,cy-h/2));
-  gg.save();gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';
-  if(setOk(SET.far)){gg.globalAlpha=1;gg.drawImage(SET.far,sx,sy,w,h,0,0,W,H)}
-  if(scuro>0&&setOk(SET.buio)){gg.globalAlpha=scuro;gg.drawImage(SET.buio,sx,sy,w,h,0,0,W,H)}
-  gg.restore()}
+function setCam(gg,im,p,q,z,dx,dy,al){if(!setOk(im))return;const iw=im.naturalWidth,ih=im.naturalHeight,k=iw/960;   // il punto p del fotogramma va in q sullo schermo, ingrandito z volte
+  const w=960/z,h=480/z;let sx=p[0]-q[0]/z,sy=p[1]-q[1]/z;sx=Math.max(0,Math.min(960-w,sx));sy=Math.max(0,Math.min(480-h,sy));
+  gg.save();gg.globalAlpha=al;gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(im,sx*k,sy*k,w*k,h*k,dx,dy,W,H);gg.restore()}
+function setFilm(gg,u,dx,dy){const P=SET.P,L=[0,1,2].map(i=>Math.log(P[i+1][2]/P[i][2])),tot=L[0]+L[1]+L[2];
+  let i=0,acc=0;while(i<2&&u>(acc+L[i])/tot){acc+=L[i];i++}
+  const loc=Math.max(0,Math.min(1,(u*tot-acc)/L[i])),Z=P[i+1][2]/P[i][2],z=Math.pow(Z,loc),f=(z-1)/(Z-1),
+    q=[P[i][0]+(P[i+1][0]-P[i][0])*f,P[i][1]+(P[i+1][1]-P[i][1])*f];
+  setCam(gg,SET.fr[i],P[i],q,z,dx,dy,1);
+  const fa=Math.max(0,Math.min(1,(loc-.78)/.22));if(fa>0)setCam(gg,SET.fr[i+1],P[i+1],P[i+1],1,dx,dy,fa)}   // dissolve nel fotogramma successivo
 registraScena({
-  id:'c2-settimo',sfondo:'img/scene/settimo-lontano.png',
+  id:'c2-settimo',sfondo:'img/scene/settimo-nick.png',
   giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:120,y:117,dir:'N'},attori:[],
-  area:[[60,110],[180,110],[180,119],[60,119]],orizzonte:87,rif:[117,1.55],audioPassi:false,ambiente:{stanza:0,vento:.25,pioggia:0,fuoco:0},suggerimento:'',senzaEtichette:true,
-  entra(s){const p=s.giocatore;SET.pov=false;SET.tau=0;SET.fin=0;fadeTo(0,1.4);s.occupato=true;document.getElementById('bHint').style.display='none';
+  area:[[60,110],[180,110],[180,119],[60,119]],rif:[117,1.55],audioPassi:false,ambiente:{stanza:0,vento:.25,pioggia:0,fuoco:0},suggerimento:'',senzaEtichette:true,
+  entra(s){SET.fase=0;SET.tau=0;SET.tn=performance.now()/1000;fadeTo(0,1.4);s.occupato=true;document.getElementById('bHint').style.display='none';
     A.musicStart&&A.musicStart('settimo',2.5);A.tensione&&A.tensione(0);
-    if(p){p.x=120;p.y=117;p.dir='N';p.state='idle'}
-    s.sequenza(async()=>{await pausa(4.2);   // Nick, di spalle, guarda il ristorante da lontano
-      fadeTo(1,.35);await pausa(.45);SET.pov=true;fadeTo(0,.35);   // stacco: soggettiva di Nick
-      const T=15,t0=performance.now()/1000;
-      while(SET.tau<1){SET.tau=Math.min(1,(performance.now()/1000-t0)/T);A.tensione&&A.tensione(SET.tau);await pausa(.05)}
-      try{A.sting('culmine',1)}catch(e){}A.musicStop&&A.musicStop(.25);   // il culmine: il ristorante del sogno
-      const t1=performance.now()/1000;while(SET.fin<1){SET.fin=Math.min(1,(performance.now()/1000-t1)/.35);await pausa(.03)}
-      await pausa(4);A.setHint('CONTINUA…',true)})},
-  sopra(gg,s){if(!SET.pov)return;const tau=SET.tau,u=.08+.92*Math.pow(tau,2.4),   // (parte appena piu' stretta, cosi' lo stacco si legge) prima lento, poi sempre piu' veloce
-      scuro=Math.min(1,Math.pow(tau/.85,1.3)),bob=Math.sin(performance.now()/1000*(5+9*tau))*(.6+2.2*tau)*(1-Math.pow(tau,8));   // il passo di Nick, che accelera
-    setDisegna(gg,u,scuro,bob);
-    if(SET.fin>0&&setOk(SET.sogno)){gg.save();gg.globalAlpha=SET.fin;gg.drawImage(SET.sogno,0,0,W,H);gg.restore()}
-    if(SET.fin>0&&SET.fin<1){gg.save();gg.globalAlpha=.6*(1-SET.fin);gg.fillStyle='#dfe8ff';gg.fillRect(0,0,W,H);gg.restore()}}   // lampo del culmine
+    s.sequenza(async()=>{await pausa(4);   // Nick di spalle guarda la strada
+      SET.fase=1;const T=16,t0=performance.now()/1000;   // stacco: soggettiva
+      while(SET.tau<1){SET.tau=Math.min(1,(performance.now()/1000-t0)/T);A.tensione&&A.tensione(.15+.85*SET.tau);await pausa(.04)}
+      SET.fase=2;try{A.sting('culmine',1)}catch(e){}A.musicStop&&A.musicStop(.2);   // si blocca di scatto: apice
+      await pausa(4.5);A.setHint('CONTINUA…',true)})},
+  sopra(gg,s){const t=performance.now()/1000;
+    if(SET.fase===0){const z=1+.05*Math.min(1,(t-SET.tn)/4);if(setOk(SET.nick)){gg.save();gg.imageSmoothingEnabled=true;const w=W/z,h=H/z,k=SET.nick.naturalWidth/W;
+      gg.drawImage(SET.nick,(W-w)/2*k,(H-h)/2*k,w*k,h*k,0,0,W,H);gg.restore()}return}
+    if(SET.fase===2){setCam(gg,SET.fr[3],[480,240],[480,240],1,0,0,1);return}
+    const tau=SET.tau,u=Math.pow(tau,2.2),v=Math.pow(tau,1.2),   // prima piano, poi sempre piu' veloce
+      dy=Math.sin(t*(6+11*tau))*(.25+.9*v)+(Math.random()-.5)*1.3*v*v,dx=Math.sin(t*(3+5.5*tau))*.35*v+(Math.random()-.5)*1.1*v*v;   // passo e vibrazione
+    gg.save();gg.fillStyle='#000';gg.fillRect(0,0,W,H);gg.restore();
+    const m=1.025;gg.save();gg.translate(W/2+dx,H/2+dy);gg.scale(m,m);gg.translate(-W/2,-H/2);setFilm(gg,u,0,0);gg.restore()}   // 2,5% di margine perche' la vibrazione non scopra i bordi
 });
 
 /* ---------------- (20 nov) PANNELLO: coperchio al buio (torcia dell'attrezzo) + enigma dei fili al buio ----------------

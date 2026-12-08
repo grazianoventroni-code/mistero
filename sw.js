@@ -1,7 +1,7 @@
 // Service worker: il gioco funziona offline.
 // - i file del gioco (immagini, audio, icone) sono salvati alla prima apertura (sempre scaricati freschi: cache reload) e serviti dalla memoria del telefono;
 // - la pagina, gli script (.js), gli indici (.json) e questo file si chiedono prima alla rete (cosi' gli aggiornamenti arrivano subito) e, senza rete, si usa la copia salvata.
-const VERSION = "8 dic 11:50";
+const VERSION = "8 dic 12:20";
 const CACHE = "mistero-" + VERSION;
 const FILES = [
   "./",
@@ -925,8 +925,11 @@ const FILES = [
   "img/scene/ponte-simbolo-celtico.png",
   "img/scene/ponte-simbolo-inciso.png",
   "img/scene/ristorante-settimo.png",
-  "img/scene/settimo-lontano-buio.png",
-  "img/scene/settimo-lontano.png",
+  "img/scene/settimo-nick.png",
+  "img/scene/settimo-nuvoloso.png",
+  "img/scene/settimo-strada1.png",
+  "img/scene/settimo-strada2.png",
+  "img/scene/settimo-strada3.png",
   "img/scene/strada-alpi.png",
   "img/scene/strada-arrivo-ponte.png",
   "img/scene/strada-autunno.png",
