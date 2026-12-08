@@ -1392,7 +1392,7 @@ registraScena({
     if(p){p.x=250;p.y=113;p.dir='W';p.state='idle'}
     s.sequenza(async()=>{await pausa(.6);await p.vaiA(186,112,false,'W');p.dir='W';await pausa(1.4);
       await mdoCorsa(s,[{k:'carmen',x:-14,y:108,v:92,h:1.02,f:15}]);   // Carmen Sandiego attraversa la piazza di corsa, da sinistra a destra
-      try{A.motore.suonaClip('audio/versi/maranza_urla_r1.mp3',1)}catch(e){}   // ...e dietro di lei i tre maranza, urlando
+      try{A.motore.suonaClip('audio/versi/maranza_urla_r2.mp3',1)}catch(e){}   // ...e dietro di lei i tre maranza, urlando
       await mdoCorsa(s,[{k:'mazza',x:-16,y:107.5,v:84,h:.97,f:13},{k:'catene',x:-40,y:109.5,v:86,h:.97,f:13.5,o:.2},{k:'occhiali',x:-62,y:106,v:88,h:.97,f:14,o:.4}]);
       p.dir='E';await pausa(.5);A.musicStop&&A.musicStop(.4);await pausa(.3);
       try{A.motore.suonaClip('audio/musica/carmen_medaglie_r1.mp3',1)}catch(e){}   // la musica di Carmen Sandiego (1:15-1:22)
