@@ -1409,7 +1409,7 @@ registraScena({
    Ogni tratto ingrandisce il fotogramma attorno al ristorante finche' ha la grandezza che ha nel fotogramma dopo, poi dissolve nel successivo.
    Centri e larghezze del ristorante misurati a occhio sui fotogrammi (coordinate 960x480). Prova diretta: ?c2-settimo */
 const SET={nick:mkImg('img/scene/settimo-nick.png'),fr:['settimo-strada1','settimo-strada2','settimo-strada3','settimo-nuvoloso'].map(n=>mkImg('img/scene/'+n+'.png')),
-  P:[[624,300,56],[685,254,121],[628,274,238],[480,240,650]],   // centro x, centro y, larghezza del ristorante in ogni fotogramma
+  P:[[625,321,78],[675,288,136],[611,327,314],[480,248,768]],   // centro x, centro y, larghezza della VERANDA in ogni fotogramma
   fase:0,tau:0,tn:0};
 const setOk=im=>im.complete&&im.naturalWidth;
 function setCam(gg,im,p,q,z,dx,dy,al){if(!setOk(im))return;const iw=im.naturalWidth,ih=im.naturalHeight,k=iw/960;   // il punto p del fotogramma va in q sullo schermo, ingrandito z volte
