@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <script>/* (12 nov) pulizia: a ogni versione nuova si tolgono service worker e memoria vecchi e si ricarica una volta.
    Un service worker rimasto da versioni precedenti serviva script e indice delle voci superati (le voci non si sentivano). BUILD0 lo aggiorna pubblica.py. */
-(function(){var BUILD0='8 dic 16:10';try{if(!('serviceWorker' in navigator)||localStorage.getItem('mistero-build')===BUILD0)return;localStorage.setItem('mistero-build',BUILD0);window.__pulizia=1;
+(function(){var BUILD0='8 dic 17:00';try{if(!('serviceWorker' in navigator)||localStorage.getItem('mistero-build')===BUILD0)return;localStorage.setItem('mistero-build',BUILD0);window.__pulizia=1;
  var t=setTimeout(function(){location.reload()},4000);
  Promise.all([navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}),
    window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0]).then(function(){clearTimeout(t);location.reload()},function(){clearTimeout(t);location.reload()})}catch(e){}})();</script>
@@ -81,11 +81,11 @@ button:active{background:#1a2438;transform:translate(1px,1px)}
 <div id="probe" style="position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"></div>
 <div id="rot"><i></i><div>RUOTA IL TELEFONO<br>IN ORIZZONTALE</div></div>
 
-<script src="js/motore.js?v=8dic1610"></script>
-<script src="js/scena-demo.js?v=8dic1610"></script>
-<script src="js/scena-tutti.js?v=8dic1610"></script>
-<script src="js/scena-ramones.js?v=8dic1610"></script>
-<script src="js/scena-capitolo2.js?v=8dic1610"></script>
+<script src="js/motore.js?v=8dic1700"></script>
+<script src="js/scena-demo.js?v=8dic1700"></script>
+<script src="js/scena-tutti.js?v=8dic1700"></script>
+<script src="js/scena-ramones.js?v=8dic1700"></script>
+<script src="js/scena-capitolo2.js?v=8dic1700"></script>
 <script>
 (()=>{
 "use strict";
@@ -713,9 +713,29 @@ const camXAt=(T,D)=>CAMX0+sm((CABZ-60-D)/90)*(.35*clamp(curv(D+8)/.01,-1,1)+.08*
 let CAB=null;
 
 const GLOVE_MATCH={x:161,y:80,w:21,h:19};
+/* (8 dic) La guida notturna e' un FILMATO (video/guida-notte_r1.mp4, 31,5 s, registrato fotogramma per fotogramma dalla stessa scena con _strumenti/registra_guida_notte.js).
+   Il filmato e' il master del tempo (drive.T = currentTime): suoni, lampi e sottotitoli seguono lui. Al termine, o se il filmato non parte, si passa alla scena disegnata dal gioco
+   (stessa funzione draw, identica all'ultimo fotogramma) per la parte interattiva dei fiammiferi. ?nofilm = niente filmato (serve alla registrazione). */
+const DF={el:null,run:false,fine:false,off:false,att:0};
+function dfEl(){if(DF.el)return DF.el;const v=document.createElement('video');v.src='video/guida-notte_r1.mp4';v.muted=true;v.defaultMuted=true;v.playsInline=true;v.preload='auto';v.controls=false;
+  for(const a of ['playsinline','webkit-playsinline','muted','disablepictureinpicture'])v.setAttribute(a,'');
+  v.style.cssText='position:absolute;display:none;z-index:4;background:#000;pointer-events:none;image-rendering:pixelated;object-fit:fill';
+  document.getElementById('wrap').appendChild(v);DF.el=v;return v}
+function dfPos(){const v=DF.el;if(!v)return;const r=cv.getBoundingClientRect(),w=document.getElementById('wrap').getBoundingClientRect(),k=Math.min(r.width/DW,r.height/H);
+  v.style.left=(r.left-w.left+(r.width-DW*k)/2+OX*k)+'px';v.style.top=(r.top-w.top+(r.height-H*k)/2)+'px';v.style.width=(W*k)+'px';v.style.height=(H*k)+'px'}
+function dfFerma(){DF.run=false;if(DF.el){try{DF.el.pause()}catch(e){}DF.el.style.display='none'}}
+function dfAvvia(){DF.run=false;DF.fine=false;DF.att=0;DF.off=/[?&]nofilm/.test(location.search);if(DF.off)return;
+  const v=dfEl();v.onerror=()=>{DF.off=true;dfFerma()};dfPos();try{v.currentTime=0}catch(e){}const pr=v.play();if(pr&&pr.catch)pr.catch(()=>{DF.off=true;dfFerma()})}
 const drive={T:0,fired:{},cap:0,
-  enter(){this.makeCab();this.T=0;this.fired={};this.cap=0;this.leaving=false;this.gT=0;this.gOpen=0;this.gTaken=false;this.gDone=false;this.gHint=0;say('');setRain(.2,false);setEng(1,true);musicStart('drive',5);document.getElementById('bHint').style.display='none'},
-  update(dt){this.T+=dt;const T=this.T;
+  enter(){dfAvvia();this.makeCab();this.T=0;this.fired={};this.cap=0;this.leaving=false;this.gT=0;this.gOpen=0;this.gTaken=false;this.gDone=false;this.gHint=0;say('');setRain(.2,false);setEng(1,true);musicStart('drive',5);document.getElementById('bHint').style.display='none'},
+  update(dt){
+    if(DF.el&&!DF.off&&!DF.fine){const v=DF.el;dfPos();
+      if(v.ended||v.currentTime>=DRIVE_END-.05){DF.fine=true;this.T=Math.max(this.T,DRIVE_END);dfFerma()}   // fine del filmato: da qui in poi la scena disegnata, uguale all'ultimo fotogramma
+      else if(!v.paused&&v.readyState>=3&&v.currentTime>0){if(!DF.run){DF.run=true;v.style.display='block'}this.T=v.currentTime}
+      else if(!DF.run){DF.att+=dt;if(DF.att>3){DF.off=true;dfFerma();this.T=3}}   // il filmato non parte: si usa la scena disegnata
+      else this.T+=0}   // filmato fermo un istante (caricamento): il tempo aspetta
+    else this.T+=dt;
+    const T=this.T;
     while(this.cap<CAPS.length&&T>=CAPS[this.cap][0]){say(CAPS[this.cap][1]);this.cap++}
     FL.forEach((e,i)=>{if(!this.fired[i]&&T>e.t+.5+hash(i)*.6){this.fired[i]=1;thunder(1.9)}});
     setRain(rainAt(T)*.8,false);setEng(vel(T),true);
@@ -730,8 +750,8 @@ const drive={T:0,fired:{},cap:0,
     if(!this.gOpen||this.gTaken||this.leaving)return;
     if(inR(GLOVE_MATCH,x,y)){this.gTaken=true;giveItem('matches');this.gDone=true;say('');setTimeout(()=>{if(cur===drive)this.finish()},3200)}},
   canSkip(){return this.T<DRIVE_END&&!this.leaving},
-  skip(){if(!this.canSkip())return;this.T=DRIVE_END;this.cap=CAPS.length;say('')},
-  finish(){if(this.leaving)return;this.leaving=true;musicStop(3);fadeTo(1,1.2,()=>{this.leaving=false;setEng(0,false);setScene('outside');fadeTo(0,1.2)})},
+  skip(){if(!this.canSkip())return;DF.fine=true;dfFerma();this.T=DRIVE_END;this.cap=CAPS.length;say('')},
+  finish(){if(this.leaving)return;this.leaving=true;dfFerma();musicStop(3);fadeTo(1,1.2,()=>{this.leaving=false;setEng(0,false);setScene('outside');fadeTo(0,1.2)})},
   makeCab(){if(CAB)return;
     if(IMG_CAB.complete&&IMG_CAB.naturalWidth){CAB=mkTex(144,104,k=>{k.imageSmoothingEnabled=false;k.drawImage(IMG_CAB,0,104-IMG_CAB.naturalHeight-3)});return}
     g.globalAlpha=1;g.clearRect(0,0,W,H);outside.cabin(0);CAB=mkTex(144,104,k=>{k.drawImage(scn,92*RS,6*RS,144*RS,104*RS,0,0,144,104)});g.clearRect(0,0,W,H)},
@@ -764,6 +784,7 @@ const drive={T:0,fired:{},cap:0,
       for(let x=0;x<W;x+=4){const w=.6+.4*Math.sin(x*.07+T*.25+y*.3);g.globalAlpha=clamp(k*(.5-.2*dens)*w,0,.7);R(x,y,4,1,mix('#7a86a2','#d0dcf4',fl*.5))}}
     g.globalAlpha=1},
   draw(){
+    if(DF.run&&!DF.fine&&!DF.off){g.fillStyle='#000';g.fillRect(0,0,W,H);return}   // il filmato copre la scena
     const T=this.T,hz=37,wb=80,rain=rainAt(T);
     let fl=0,bx=0,age=9;
     for(const e of FL){const a=T-e.t,v=envFlash(a/.9);if(v>fl){fl=v;bx=e.x;age=a}}
@@ -2221,7 +2242,7 @@ document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(SILENT_EL)SILENT_EL.pause()}else if(AU.ctx)unmuteSilentSwitch();if(AU.ctx){if(document.hidden)AU.ctx.suspend();else AU.ctx.resume()}});
 
 /* aggiornamento automatico: se sul server c'e' una versione piu' nuova di questa, ricarica una volta (cancella anche le copie salvate) */
-const BUILD='8 dic 16:10';
+const BUILD='8 dic 17:00';
 {const ve=document.getElementById('ver');if(ve)ve.textContent='v. '+BUILD;
  if(location.protocol.startsWith('http')){
   fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{

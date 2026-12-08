@@ -1,7 +1,7 @@
 // Service worker: il gioco funziona offline.
 // - i file del gioco (immagini, audio, icone) sono salvati alla prima apertura (sempre scaricati freschi: cache reload) e serviti dalla memoria del telefono;
 // - la pagina, gli script (.js), gli indici (.json) e questo file si chiedono prima alla rete (cosi' gli aggiornamenti arrivano subito) e, senza rete, si usa la copia salvata.
-const VERSION = "8 dic 16:10";
+const VERSION = "8 dic 17:00";
 const CACHE = "mistero-" + VERSION;
 const FILES = [
   "./",
@@ -989,6 +989,7 @@ const FILES = [
   "manifest.webmanifest",
   "video/guida-alpina_r6-curve.json",
   "video/guida-alpina_r6.mp4",
+  "video/guida-notte_r1.mp4",
   "video/guida-ponte_r5-curve.json",
   "video/guida-ponte_r5.mp4",
   "video/viaggio.mp4",
