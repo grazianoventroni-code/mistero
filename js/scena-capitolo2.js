@@ -1442,7 +1442,7 @@ registraScena({
       await pausa(4);try{A.sting('cigolio',.8)}catch(e){}A.tensione&&A.tensione(.4);   // ...si apre ancora: lei
       await pausa(1.2);try{A.sting('donna',1)}catch(e){}
       await pausa(3.4);A.tensione&&A.tensione(.15);   // Georgia esce, la donna del sogno
-      await pausa(4.5);A.setHint('CONTINUA…',true)})},
+      await pausa(2.2);s.vaiScena('c2-georgia')})},   // (10 dic) poi il dialogo con Georgia
   sopra(gg,s){const t=performance.now()/1000;
     if(SET.fase===0){const z=1+.05*Math.min(1,(t-SET.tn)/4);if(setOk(SET.nick)){gg.save();gg.imageSmoothingEnabled=true;const w=W/z,h=H/z,k=SET.nick.naturalWidth/W;
       gg.drawImage(SET.nick,(W-w)/2*k,(H-h)/2*k,w*k,h*k,0,0,W,H);gg.restore()}return}
@@ -1468,6 +1468,79 @@ registraScena({
       dy=Math.sin(t*(6+11*tau))*(.25+.9*v)+(Math.random()-.5)*1.3*v*v,dx=Math.sin(t*(3+5.5*tau))*.35*v+(Math.random()-.5)*1.1*v*v;   // passo e vibrazione
     gg.save();gg.fillStyle='#000';gg.fillRect(0,0,W,H);gg.restore();
     const m=1.025;gg.save();gg.translate(W/2+dx,H/2+dy);gg.scale(m,m);gg.translate(-W/2,-H/2);setFilm(gg,u,0,0);gg.restore()}   // 2,5% di margine perche' la vibrazione non scopra i bordi
+});
+
+/* (10 dic) NICK E GEORGIA davanti a Settimo (dialogo approvato da Graziano, svolta = ipotesi 1+3: Georgia sfiora il simbolo -> glitch; lei lo disegna da bambina).
+   Tono di nuovo cupo: sfondo della porta chiusa freddo e scuro (settimo-dialogo-r1), vignetta, tema 'mystery' piano. Inquadratura a due: Nick a sinistra
+   (profilo del foglio espressioni, poi le pose col libro nick_lib*), Georgia a destra davanti alla porta (8 espressioni geo_e*). Primi piani del libro
+   (settimo-libro-simbolo / -dito) e glitch che mescola il libro, il sogno e la strada. Ritagli: _strumenti/c2_georgia_sprite.py. Prova diretta: ?c2-georgia */
+const GEO={bg:mkImg('img/scene/settimo-dialogo-r1.png'),lib:mkImg('img/scene/settimo-libro-simbolo-r1.png'),dito:mkImg('img/scene/settimo-libro-simbolo-dito-r1.png'),
+  g:[0,1,2,3,4,5,6,7].map(i=>mkImg('img/emb/geo_e'+i+'_r1.png')),n:[0,1,2,3,4,5,6,7].map(i=>mkImg('img/emb/nick_lib'+i+'_r1.png')),p:[0,1,2,3,4,5,6,7].map(i=>mkImg('img/emb/nick_par'+i+'_r1.png')),
+  fase:'due',ge:0,nk:-1,gx:0,gk:1,t:0,tf:0,O:null};
+const geoOk=im=>im&&im.complete&&im.naturalWidth;
+function geoFig(gg,im,x,yb,h,flip){if(!geoOk(im))return;const w=im.naturalWidth*h/im.naturalHeight;
+  gg.save();gg.globalAlpha=.35;gg.fillStyle='#000';gg.beginPath();gg.ellipse(x,yb-.5,w*.38,2,0,0,Math.PI*2);gg.fill();gg.globalAlpha=1;
+  gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.translate(x,yb-h);if(flip)gg.scale(-1,1);gg.drawImage(im,-w/2,0,w,h);gg.restore()}
+function geoPrimo(gg,im,z,cx,cy,al){if(!geoOk(im))return;const iw=im.naturalWidth,ih=im.naturalHeight,w=iw/z,h=ih/z;   // primo piano: ingrandito z volte attorno a (cx,cy) in frazioni
+  const sx=Math.max(0,Math.min(iw-w,cx*iw-w/2)),sy=Math.max(0,Math.min(ih-h,cy*ih-h/2));gg.save();gg.globalAlpha=al;gg.imageSmoothingEnabled=true;gg.drawImage(im,sx,sy,w,h,0,0,W,H);gg.restore()}
+function geoVignetta(gg,a){const r=gg.createRadialGradient(W/2,H*.55,H*.35,W/2,H*.55,W*.62);r.addColorStop(0,'rgba(0,0,0,0)');r.addColorStop(1,'rgba(4,6,14,'+a+')');gg.save();gg.fillStyle=r;gg.fillRect(0,0,W,H);gg.restore()}
+function geoDue(gg,s,t){const im=GEO.bg;if(geoOk(im)){const k=im.naturalWidth/1200,sx=(125+Math.sin(t*.25)*8)*k,sy=(100+Math.sin(t*.18)*4)*k;   // la porta chiusa, camera che respira appena
+    gg.save();gg.imageSmoothingEnabled=true;gg.drawImage(im,sx,sy,960*k,480*k,0,0,W,H);gg.restore()}
+  const G=s.attori.donna,p=s.giocatore,gb=G&&G.talking?Math.sin(t*9)*.25:0;
+  geoFig(gg,GEO.g[GEO.ge],142+GEO.gx,118+gb,95*GEO.gk,false);   // Georgia davanti alla porta
+  if(GEO.nk<0)geoFig(gg,GEO.p[parlaF(p,t,.7)],62,127,114,true);   // Nick di profilo verso di lei, gesti mentre parla
+  else geoFig(gg,GEO.n[GEO.nk],62,127,114,false);   // Nick col libro
+  geoVignetta(gg,.75)}
+function geoGlitch(gg,t){const k=Math.min(1,(t-GEO.tf)/1.7);if(!GEO.O){GEO.O=document.createElement('canvas');GEO.O.width=960;GEO.O.height=480}
+  const O=GEO.O,c=O.getContext('2d'),srcs=[GEO.dito,SET.fr[3],GEO.bg,SET.fr[2]].filter(geoOk);if(!srcs.length)return;
+  c.fillStyle='#000';c.fillRect(0,0,960,480);let y=0;while(y<480){const h=4+Math.floor(Math.random()*(Math.random()<.3?60:18)),im=srcs[Math.random()<.45+.4*(1-k)?0:1+Math.floor(Math.random()*(srcs.length-1))],
+    sx=Math.random()<.5?(Math.random()-.5)*160*(1-Math.abs(k-.5)):0;c.drawImage(im,0,y/480*im.naturalHeight,im.naturalWidth,h/480*im.naturalHeight,sx,y,960,h);y+=h}
+  c.globalCompositeOperation='lighter';c.globalAlpha=.3;c.drawImage(srcs[Math.floor(Math.random()*srcs.length)],(Math.random()-.5)*30,0,960,480);c.globalCompositeOperation='source-over';c.globalAlpha=1;
+  for(let i=0;i<7;i++)if(Math.random()<.6){c.fillStyle=['#ff2bd6','#2bf4ff','#ffffff','#000000','#27ff6a'][Math.floor(Math.random()*5)];c.globalAlpha=.35+Math.random()*.5;c.fillRect(Math.random()*960,Math.random()*480,16+Math.random()*240,4+Math.random()*16)}
+  c.globalAlpha=1;if(Math.random()<.1){c.globalAlpha=.55;c.fillStyle='#fff';c.fillRect(0,0,960,480);c.globalAlpha=1}
+  gg.save();gg.imageSmoothingEnabled=false;gg.drawImage(O,0,0,W,H);gg.restore()}
+registraScena({
+  id:'c2-georgia',sfondo:'img/scene/settimo-dialogo-r1.png',
+  giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:62,y:117,dir:'E'},
+  attori:[{nome:'donna',etichetta:'GEORGIA',x:-50,y:-50,dir:'S',visibile:false}],   // Georgia e' disegnata in sopra(); l'attore serve per le battute
+  area:[[20,110],[220,110],[220,119],[20,119]],rif:[117,1.55],audioPassi:false,ambiente:{stanza:0,vento:.3,pioggia:0,fuoco:0},suggerimento:'',senzaEtichette:true,
+  aggiorna(s,dt){GEO.t+=dt;const p=s.giocatore,G=s.attori.donna;if(p)p.visibile=false;if(G){G.visibile=false}},
+  entra(s){Object.assign(GEO,{fase:'due',ge:0,nk:-1,gx:0,gk:1,t:0});fadeTo(0,1.6);s.occupato=true;document.getElementById('bHint').style.display='none';
+    A.musicStop&&A.musicStop(1.5);
+    s.sequenza(async()=>{const p=s.giocatore,G=s.attori.donna,F={frontale:false},g=(e,t)=>{GEO.ge=e;return s.dici(G,t,F)},n=t=>s.dici(p,t,F);
+      await pausa(1.2);A.musicStart&&A.musicStart('mystery',5);await pausa(1.0);
+      await g(1,'Buongiorno! Mi dispiace, siamo ancora chiusi. Apriamo alle sette e mezza.');GEO.ge=0;
+      await n('No, io… non sono qui per mangiare.');
+      await g(2,'Ah. Cerca qualcuno?');
+      await n('Sì. Cioè… cercavo questo posto. L\'ho sognato.');
+      await g(3,'Ha sognato il ristorante?');
+      await n('Il ristorante, la veranda, la porta… C\'era una chiesa nera, un ponte, un simbolo inciso nella pietra…');
+      await pausa(.4);await n('…e c\'era lei.');
+      GEO.ge=4;for(let i=0;i<20;i++){GEO.gx+=.2;GEO.gk-=.0015;await pausa(.03)}   // fa un passo indietro
+      await g(4,'Io? Guardi, credo che mi abbia scambiata per un\'altra.');
+      await n('Capelli neri, camicia azzurra. È uscita da quella porta, esattamente come adesso.');
+      await g(5,'Senta, adesso devo proprio rientrare…');
+      await n('Aspetti! Le faccio vedere una cosa. Poi me ne vado, promesso.');
+      GEO.nk=0;await pausa(1.3);GEO.nk=1;await pausa(1.1);GEO.nk=2;GEO.ge=6;await pausa(.5);   // tira fuori il libro e lo apre
+      GEO.fase='lib';GEO.tf=GEO.t;try{A.sting('rintocco',1)}catch(e){}A.tensione&&A.tensione(.2);await pausa(3.4);   // primo piano: il simbolo
+      GEO.fase='due';await g(6,'…Dove l\'ha preso?');
+      GEO.nk=6;await n('In una baita, in montagna. Era chiuso con un lucchetto.');
+      GEO.nk=2;await pausa(.8);
+      GEO.fase='dito';GEO.tf=GEO.t;A.tensione&&A.tensione(.45);await pausa(3.2);   // la sua mano si avvicina al simbolo...
+      GEO.fase='glitch';GEO.tf=GEO.t;try{A.sting('glitch',1)}catch(e){}A.musicStop&&A.musicStop(.05);await pausa(1.7);   // ...lo sfiora: la strada si spezza come nel sogno
+      GEO.fase='nero';await pausa(.35);GEO.fase='due';GEO.ge=7;GEO.nk=7;await pausa(2.2);   // silenzio
+      await g(7,'Questo… io lo disegno da quando ero bambina. Sui quaderni, sui muri.');
+      GEO.ge=4;await g(4,'Non ho mai saputo cos\'era.');
+      A.musicStart&&A.musicStart('mystery',4);
+      GEO.nk=6;await n('Allora non sono pazzo.');
+      await g(2,'O lo siamo in due.');
+      await pausa(3);A.setHint('CONTINUA…',true)})},
+  sopra(gg,s){const t=GEO.t,d=t-GEO.tf;
+    if(GEO.fase==='nero'){gg.save();gg.fillStyle='#000';gg.fillRect(0,0,W,H);gg.restore();return}
+    if(GEO.fase==='lib'){geoPrimo(gg,GEO.lib,1.04+.06*Math.min(1,d/3.4),.56,.48,1);geoVignetta(gg,.6);return}
+    if(GEO.fase==='dito'){const z=1.1+.22*Math.min(1,d/3.2),e=Math.min(1,d/1.6);geoPrimo(gg,GEO.lib,z,.58,.46,1);geoPrimo(gg,GEO.dito,z,.58,.46,e*e*(3-2*e));geoVignetta(gg,.6);return}
+    if(GEO.fase==='glitch'){geoGlitch(gg,t);return}
+    geoDue(gg,s,t)}
 });
 
 /* ---------------- (20 nov) PANNELLO: coperchio al buio (torcia dell'attrezzo) + enigma dei fili al buio ----------------

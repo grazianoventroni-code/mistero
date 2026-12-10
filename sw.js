@@ -1,7 +1,7 @@
 // Service worker: il gioco funziona offline.
 // - i file del gioco (immagini, audio, icone) sono salvati alla prima apertura (sempre scaricati freschi: cache reload) e serviti dalla memoria del telefono;
 // - la pagina, gli script (.js), gli indici (.json) e questo file si chiedono prima alla rete (cosi' gli aggiornamenti arrivano subito) e, senza rete, si usa la copia salvata.
-const VERSION = "8 dic 17:00";
+const VERSION = "10 dic 12:45";
 const CACHE = "mistero-" + VERSION;
 const FILES = [
   "./",
@@ -745,6 +745,14 @@ const FILES = [
   "img/emb/fusibile_icona_r1.png",
   "img/emb/fusibile_mano_r1.png",
   "img/emb/fusibile_r1.png",
+  "img/emb/geo_e0_r1.png",
+  "img/emb/geo_e1_r1.png",
+  "img/emb/geo_e2_r1.png",
+  "img/emb/geo_e3_r1.png",
+  "img/emb/geo_e4_r1.png",
+  "img/emb/geo_e5_r1.png",
+  "img/emb/geo_e6_r1.png",
+  "img/emb/geo_e7_r1.png",
   "img/emb/img_cab.png",
   "img/emb/img_cappello_sedia_r1.png",
   "img/emb/img_cappotto_sedia_r2.png",
@@ -799,7 +807,23 @@ const FILES = [
   "img/emb/nick_dan_bavero_r2.png",
   "img/emb/nick_fusibile_r1.png",
   "img/emb/nick_john_bavero_r2.png",
+  "img/emb/nick_lib0_r1.png",
+  "img/emb/nick_lib1_r1.png",
+  "img/emb/nick_lib2_r1.png",
+  "img/emb/nick_lib3_r1.png",
+  "img/emb/nick_lib4_r1.png",
+  "img/emb/nick_lib5_r1.png",
+  "img/emb/nick_lib6_r1.png",
+  "img/emb/nick_lib7_r1.png",
   "img/emb/nick_offre_r1.png",
+  "img/emb/nick_par0_r1.png",
+  "img/emb/nick_par1_r1.png",
+  "img/emb/nick_par2_r1.png",
+  "img/emb/nick_par3_r1.png",
+  "img/emb/nick_par4_r1.png",
+  "img/emb/nick_par5_r1.png",
+  "img/emb/nick_par6_r1.png",
+  "img/emb/nick_par7_r1.png",
   "img/emb/nick_primo_piano_r1.png",
   "img/emb/nick_rabbia_r1.png",
   "img/emb/nick_scale_r1.png",
@@ -925,6 +949,9 @@ const FILES = [
   "img/scene/ponte-simbolo-celtico.png",
   "img/scene/ponte-simbolo-inciso.png",
   "img/scene/ristorante-settimo.png",
+  "img/scene/settimo-dialogo-r1.png",
+  "img/scene/settimo-libro-simbolo-dito-r1.png",
+  "img/scene/settimo-libro-simbolo-r1.png",
   "img/scene/settimo-nick.png",
   "img/scene/settimo-nuvoloso.png",
   "img/scene/settimo-porta0.png",
