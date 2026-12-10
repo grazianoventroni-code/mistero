@@ -1551,7 +1551,7 @@ registraScena({
 registraScena({
   id:'c2-bar-esterno',sfondo:'img/scene/bar-esterno-r2.png',
   giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:266,y:106,dir:'W'},
-  attori:[{nome:'donna',etichetta:'GEORGIA',x:262,y:100.5,dir:'W'}],
+  attori:[{nome:'donna',etichetta:'GEORGIA',x:262,y:100.5,dir:'W',k:.9}],
   area:[[-40,94],[280,94],[280,111],[-40,111]],rif:[100,1.2],audioPassi:true,ambiente:{stanza:0,vento:.3,pioggia:0,fuoco:0},suggerimento:'',senzaEtichette:true,
   entra(s){fadeTo(0,1.6);s.occupato=true;document.getElementById('bHint').style.display='none';A.musicStart&&A.musicStart('mystery',3);A.musicVol&&A.musicVol(.35,3);A.tensione&&A.tensione(.05);
     const p=s.giocatore,G=s.attori.donna;if(p){p.x=266;p.y=106;p.dir='W';p.state='idle'}if(G){G.x=262;G.y=100.5;G.dir='W';G.visibile=true}
@@ -1572,7 +1572,7 @@ function barStrada(gg,sed){const ok=im=>im&&im.complete&&im.naturalWidth,M=sed?B
   for(let k=0;k<2;k++){BARS.next[k]-=dt;if(BARS.next[k]<=0){const vic=k===1;   // corsia lontana (k=0) verso destra, corsia vicina (k=1) verso sinistra
     BARS.car.push({k,i:Math.floor(Math.random()*6),x:vic?392:240,v:(vic?-1:1)*(vic?62+Math.random()*22:38+Math.random()*14)});BARS.next[k]=(vic?1.6:2.2)+Math.random()*(vic?3.5:4.5)}}
   BARS.car=BARS.car.filter(a=>a.x>200&&a.x<430);
-  for(const a of BARS.car.sort((p,q)=>p.k-q.k)){a.x+=a.v*dt;const im=BARS.auto[a.i][a.k?'v':'l'];if(!ok(im))continue;const w=Math.round(im.naturalWidth*1.07),h=Math.round(im.naturalHeight*1.07),yb=a.k?153:139,x=Math.round(a.x),fl=a.v<0;
+  for(const a of BARS.car.sort((p,q)=>p.k-q.k)){a.x+=a.v*dt;const im=BARS.auto[a.i][a.k?'v':'l'];if(!ok(im))continue;const w=Math.round(im.naturalWidth*1.177),h=Math.round(im.naturalHeight*1.177),yb=a.k?153:139,x=Math.round(a.x),fl=a.v<0;
     c.save();c.translate(fl?x+w:x,0);if(fl)c.scale(-1,1);
     c.globalAlpha=.22;c.save();c.translate(0,yb*2);c.scale(1,-1);c.drawImage(im,0,yb-h,w,h);c.restore();   // riflesso sull'asfalto bagnato
     c.globalAlpha=1;c.drawImage(im,0,yb-h,w,h);
@@ -1588,7 +1588,7 @@ function barImg(gg,im,z,cx,cy,al){if(!(im.complete&&im.naturalWidth))return;cons
 registraScena({
   id:'c2-bar',sfondo:'img/scene/bar-interno-vuoto-r4.png',
   giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:230,y:117,dir:'W'},
-  attori:[{nome:'donna',etichetta:'GEORGIA',x:222,y:112,dir:'W'}],
+  attori:[{nome:'donna',etichetta:'GEORGIA',x:222,y:112,dir:'W',k:.9}],
   area:[[-20,114.5],[36,114.5],[36,94],[212,94],[212,106],[236,106],[236,121],[-20,121]],ostacoli:[[[132,86],[194,86],[194,99],[132,99]],[[36,96],[112,96],[112,114],[36,114]]],rif:[100,1.4],   // (10 dic) tavoli e sedie sono ostacoli
  audioPassi:true,ambiente:{stanza:1,vento:0,pioggia:.12,fuoco:0},suggerimento:'',senzaEtichette:true,
   aggiorna(s,dt){BAR.t+=dt;if(BAR.fase!=='vuoto'){const p=s.giocatore,G=s.attori.donna;if(p)p.visibile=false;if(G)G.visibile=false}},
