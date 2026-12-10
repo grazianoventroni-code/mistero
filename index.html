@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <script>/* (12 nov) pulizia: a ogni versione nuova si tolgono service worker e memoria vecchi e si ricarica una volta.
    Un service worker rimasto da versioni precedenti serviva script e indice delle voci superati (le voci non si sentivano). BUILD0 lo aggiorna pubblica.py. */
-(function(){var BUILD0='10 dic 16:40';try{if(!('serviceWorker' in navigator)||localStorage.getItem('mistero-build')===BUILD0)return;localStorage.setItem('mistero-build',BUILD0);window.__pulizia=1;
+(function(){var BUILD0='10 dic 17:30';try{if(!('serviceWorker' in navigator)||localStorage.getItem('mistero-build')===BUILD0)return;localStorage.setItem('mistero-build',BUILD0);window.__pulizia=1;
  var t=setTimeout(function(){location.reload()},4000);
  Promise.all([navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}),
    window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0]).then(function(){clearTimeout(t);location.reload()},function(){clearTimeout(t);location.reload()})}catch(e){}})();</script>
@@ -81,11 +81,11 @@ button:active{background:#1a2438;transform:translate(1px,1px)}
 <div id="probe" style="position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"></div>
 <div id="rot"><i></i><div>RUOTA IL TELEFONO<br>IN ORIZZONTALE</div></div>
 
-<script src="js/motore.js?v=10dic1640"></script>
-<script src="js/scena-demo.js?v=10dic1640"></script>
-<script src="js/scena-tutti.js?v=10dic1640"></script>
-<script src="js/scena-ramones.js?v=10dic1640"></script>
-<script src="js/scena-capitolo2.js?v=10dic1640"></script>
+<script src="js/motore.js?v=10dic1730"></script>
+<script src="js/scena-demo.js?v=10dic1730"></script>
+<script src="js/scena-tutti.js?v=10dic1730"></script>
+<script src="js/scena-ramones.js?v=10dic1730"></script>
+<script src="js/scena-capitolo2.js?v=10dic1730"></script>
 <script>
 (()=>{
 "use strict";
@@ -377,7 +377,7 @@ const STING={
   glitch(t){for(let i=0;i<16;i++){const tt=t+i*.075+Math.random()*.03;mNoise(tt,800+Math.random()*5000,2+Math.random()*6,.03+Math.random()*.07,.28,'bandpass',.1);   // (8 dic) glitch digitale
       if(Math.random()<.6)note({t:tt,f:200+Math.random()*1800,dur:.03+Math.random()*.05,vol:.07,type:'square',cut:4000,att:.002,rel:.02})}
     note({t,f:mf(40),dur:1.1,vol:.12,type:'sawtooth',cut:500,att:.01,rel:.2,sweep:.2,sweepT:1.1});mNoise(t+1.25,300,.7,.5,.35,'lowpass',.5)},
-  tazzina(t){mBell(t,96,.035,.5);mBell(t+.11,99,.022,.4);mBell(t+.19,96,.012,.3)},   // (10 dic) la tazzina del prete al bar: un tintinnio piccolo
+  tazzina(t){mBell(t,91,.22,.45);mBell(t+.004,103,.08,.25);mBell(t+.1,94,.12,.35);mBell(t+.17,91,.05,.3)},   // (10 dic) la tazzina del prete al bar: un tintinnio piccolo
   rintocco(t){mBell(t,38,.15,7);mBell(t+.015,50,.05,6);note({t,f:mf(26),dur:5,vol:.11,type:'sine',att:.02,rel:3.5,cut:200})},   // (10 dic) il libro compare davanti a Georgia
   ponte(t){mBell(t,43,.11,5);mBell(t+1.5,38,.1,6);note({t,f:mf(31),dur:4.5,vol:.09,type:'sine',att:1,rel:2.5,cut:260})},
   simbolo(t){for(let i=0;i<6;i++)note({t:t+i*.13,f:mf(82+i*2.5),dur:.2,vol:.025,type:'sine',att:.02,rel:.9,send:.5,rev:.8,pan:Math.sin(i*2.1)})},
@@ -2244,7 +2244,7 @@ document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(SILENT_EL)SILENT_EL.pause()}else if(AU.ctx)unmuteSilentSwitch();if(AU.ctx){if(document.hidden)AU.ctx.suspend();else AU.ctx.resume()}});
 
 /* aggiornamento automatico: se sul server c'e' una versione piu' nuova di questa, ricarica una volta (cancella anche le copie salvate) */
-const BUILD='10 dic 16:40';
+const BUILD='10 dic 17:30';
 {const ve=document.getElementById('ver');if(ve)ve.textContent='v. '+BUILD;
  if(location.protocol.startsWith('http')){
   fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
@@ -2260,7 +2260,7 @@ if('serviceWorker' in navigator&&location.protocol.startsWith('http')&&!['localh
 window.__dbg={say,sayP,VOX,prova,CHARS,storm,SOGNO_T,AU,thunder,setRain,sprTex,itemTex,bagno,openCU,giveItem,combine,refreshInv,takeLog,ITEMS,IDR,CU,AU,MU,S,drive,outside,inside,sogno,startDream,setScene,fade,go:n=>{fade.a=0;fade.to=0;setScene(n)},scenes};
 /* estensioni (js/*.js): ricevono le funzioni del gioco e possono registrare nuove scene */
 {const wrapEl=document.getElementById('wrap');
- const API={g,W,H,RS,R,txt,ell,clamp,lerp,hash,inPoly,nearOnPoly,Actor,loadChar,CHARS,say,setHint,fade,fadeTo,setScene,scenes,mkImg,AU,drive,tone,nburst,spazio,uscita,sting,engHz,giveItem,removeItem,ITEMS,musicStart,musicStop,sfx,setRain,setFire,musicStart,musicStop,tensione:v=>{MU.ten=v},cv,wrap:wrapEl,S,refreshInv,audioInit,sayP,voxUrl,voxLoad,setEng,
+ const API={g,W,H,RS,R,txt,ell,clamp,lerp,hash,inPoly,nearOnPoly,Actor,loadChar,CHARS,say,setHint,fade,fadeTo,setScene,scenes,mkImg,AU,drive,tone,nburst,spazio,uscita,sting,engHz,giveItem,removeItem,ITEMS,musicStart,musicStop,sfx,setRain,setFire,musicStart,musicStop,tensione:v=>{MU.ten=v},musicVol:(k,f=2)=>{if(AU.ctx&&MU.bus&&MU.name&&THEMES[MU.name])MU.bus.out.gain.setTargetAtTime(THEMES[MU.name].vol*k,AU.ctx.currentTime,f/3)},cv,wrap:wrapEl,S,refreshInv,audioInit,sayP,voxUrl,voxLoad,setEng,
    view:()=>{const r=cv.getBoundingClientRect();return {k:Math.min(r.width/DW,r.height/H),DW,OX}},now:()=>NOW};
  for(const f of (window.__ext||[])){try{f(API)}catch(e){console.error('estensione',e)}}}
 const boot=()=>{fade.a=1;fade.to=1;const dm=/[?&]demo/.test(location.search)&&scenes.demo,mg=(location.search.match(/[?&](tutti|uomini|donne|bambini|animali|furgone|ramones|capitolo2|c2-esterno|c2-scale|c2-ritorno|c2-capra|c2-simbolo|c2-primopiano|c2-viaggio|c2-casello|c2-chiosco|c2-pannello|c2-partenza|c2-viaggio2|c2-aiuola|c2-tribunale|c2-ritorno-auto|c2-viaggio3|c2-parcheggio|c2-scorcio|c2-basket|c2-basket-gioco|c2-officina-dentro|c2-officina|c2-medaglie|c2-georgia|c2-bar-esterno|c2-bar|c2-settimo|c2-ponte-film|c2-ponte)(?=[&=#]|$)/)||[])[1],tt=mg&&scenes[mg];
