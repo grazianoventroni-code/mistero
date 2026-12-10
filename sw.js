@@ -1,7 +1,7 @@
 // Service worker: il gioco funziona offline.
 // - i file del gioco (immagini, audio, icone) sono salvati alla prima apertura (sempre scaricati freschi: cache reload) e serviti dalla memoria del telefono;
 // - la pagina, gli script (.js), gli indici (.json) e questo file si chiedono prima alla rete (cosi' gli aggiornamenti arrivano subito) e, senza rete, si usa la copia salvata.
-const VERSION = "10 dic 20:20";
+const VERSION = "10 dic 21:10";
 const CACHE = "mistero-" + VERSION;
 const FILES = [
   "./",
@@ -627,6 +627,18 @@ const FILES = [
   "img/emb/auto164_fronte.png",
   "img/emb/auto164_retro.png",
   "img/emb/auto164_retro_hd.png",
+  "img/emb/auto80_0_l.png",
+  "img/emb/auto80_0_v.png",
+  "img/emb/auto80_1_l.png",
+  "img/emb/auto80_1_v.png",
+  "img/emb/auto80_2_l.png",
+  "img/emb/auto80_2_v.png",
+  "img/emb/auto80_3_l.png",
+  "img/emb/auto80_3_v.png",
+  "img/emb/auto80_4_l.png",
+  "img/emb/auto80_4_v.png",
+  "img/emb/auto80_5_l.png",
+  "img/emb/auto80_5_v.png",
   "img/emb/auto_aiuola_porta_r1.png",
   "img/emb/auto_aiuola_r1.png",
   "img/emb/auto_park_r1.png",
@@ -902,6 +914,8 @@ const FILES = [
   "img/scene/bar-interno-seduti-r4.png",
   "img/scene/bar-interno-vuoto-r4.png",
   "img/scene/bar-prete-r4.png",
+  "img/scene/bar-vetro-r5.png",
+  "img/scene/bar-vetro-seduti-r5.png",
   "img/scene/biblioteca-cupola.png",
   "img/scene/biblioteca-esterno.png",
   "img/scene/biblioteca-interno.png",

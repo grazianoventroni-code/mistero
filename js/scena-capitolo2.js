@@ -1562,6 +1562,25 @@ registraScena({
       fadeTo(1,1.2);await pausa(1.4);s.vaiScena('c2-bar')})}
 });
 const BAR={vuoto:mkImg('img/scene/bar-interno-vuoto-r4.png'),sed:mkImg('img/scene/bar-interno-seduti-r4.png'),prete:mkImg('img/scene/bar-prete-r4.png'),fase:'vuoto',t:0,tf:0,ts:-9};   // (10 dic) pixel art 480x240 (_strumenti/c2_bar_sfondi.py); il prete e' un ritaglio a parte
+/* (10 dic) la strada dietro la vetrina: auto anni '80 che passano nei due sensi (_strumenti/c2_bar_auto.py), riflesso sull'asfalto bagnato,
+   fari accesi e pioggia; tutto disegnato a 480x240 e ritagliato con la maschera del vetro (bar-vetro-r5 / -seduti-r5: dietro sedie, tavolino e persone) */
+const BARS={vetro:mkImg('img/scene/bar-vetro-r5.png'),vetroS:mkImg('img/scene/bar-vetro-seduti-r5.png'),auto:[0,1,2,3,4,5].map(i=>({v:mkImg('img/emb/auto80_'+i+'_v.png'),l:mkImg('img/emb/auto80_'+i+'_l.png')})),
+  car:[],tl:0,next:[1,2.5],O:null,gocce:Array.from({length:46},()=>({x:258+Math.random()*118,y:40+Math.random()*142,v:110+Math.random()*80}))};
+function barStrada(gg,sed){const ok=im=>im&&im.complete&&im.naturalWidth,M=sed?BARS.vetroS:BARS.vetro;if(!ok(M))return;
+  const t=BAR.t,dt=Math.min(.1,Math.max(0,t-BARS.tl));BARS.tl=t;
+  if(!BARS.O){BARS.O=document.createElement('canvas');BARS.O.width=480;BARS.O.height=240}const c=BARS.O.getContext('2d');c.clearRect(0,0,480,240);c.imageSmoothingEnabled=false;
+  for(let k=0;k<2;k++){BARS.next[k]-=dt;if(BARS.next[k]<=0){const vic=k===1;   // corsia lontana (k=0) verso destra, corsia vicina (k=1) verso sinistra
+    BARS.car.push({k,i:Math.floor(Math.random()*6),x:vic?392:240,v:(vic?-1:1)*(vic?62+Math.random()*22:38+Math.random()*14)});BARS.next[k]=(vic?1.6:2.2)+Math.random()*(vic?3.5:4.5)}}
+  BARS.car=BARS.car.filter(a=>a.x>200&&a.x<430);
+  for(const a of BARS.car.sort((p,q)=>p.k-q.k)){a.x+=a.v*dt;const im=BARS.auto[a.i][a.k?'v':'l'];if(!ok(im))continue;const w=im.naturalWidth,h=im.naturalHeight,yb=a.k?153:139,x=Math.round(a.x),fl=a.v<0;
+    c.save();c.translate(fl?x+w:x,0);if(fl)c.scale(-1,1);
+    c.globalAlpha=.22;c.save();c.translate(0,yb*2);c.scale(1,-1);c.drawImage(im,0,yb-h,w,h);c.restore();   // riflesso sull'asfalto bagnato
+    c.globalAlpha=1;c.drawImage(im,0,yb-h,w,h);
+    c.globalAlpha=.35;c.fillStyle='#ffe9a8';c.fillRect(w-1,yb-Math.round(h*.45),a.k?5:3,1);c.globalAlpha=.16;c.fillRect(w-2,yb+1,a.k?9:6,1);c.fillRect(w-1,yb+3,a.k?6:4,1);   // fari e il loro riflesso
+    c.restore()}
+  c.globalAlpha=.32;c.fillStyle='#c8d2dc';for(const d of BARS.gocce){d.y+=d.v*dt;d.x-=d.v*dt*.12;if(d.y>184){d.y=36+Math.random()*10;d.x=258+Math.random()*124}c.fillRect(Math.round(d.x),Math.round(d.y),1,3)}c.globalAlpha=1;   // pioggia
+  c.globalCompositeOperation='destination-in';c.drawImage(M,0,0);c.globalCompositeOperation='source-over';
+  gg.save();gg.imageSmoothingEnabled=false;gg.drawImage(BARS.O,0,0,W,H);gg.restore()}
 function barPrete(gg){const im=BAR.prete;if(!(im.complete&&im.naturalWidth))return;const d=BAR.t-BAR.ts,dy=d>=0&&d<.12?-.5:0;   // sussulto: mezzo pixel, un attimo
   gg.save();gg.imageSmoothingEnabled=false;gg.drawImage(im,0,dy,W,H);gg.restore()}
 function barImg(gg,im,z,cx,cy,al){if(!(im.complete&&im.naturalWidth))return;const iw=im.naturalWidth,ih=im.naturalHeight,w=iw/z,h=ih/z;
@@ -1573,7 +1592,7 @@ registraScena({
   area:[[-20,114.5],[36,114.5],[36,94],[212,94],[212,106],[236,106],[236,121],[-20,121]],ostacoli:[[[132,86],[194,86],[194,99],[132,99]],[[36,96],[112,96],[112,114],[36,114]]],rif:[100,1.4],   // (10 dic) tavoli e sedie sono ostacoli
  audioPassi:true,ambiente:{stanza:1,vento:0,pioggia:.12,fuoco:0},suggerimento:'',senzaEtichette:true,
   aggiorna(s,dt){BAR.t+=dt;if(BAR.fase!=='vuoto'){const p=s.giocatore,G=s.attori.donna;if(p)p.visibile=false;if(G)G.visibile=false}},
-  entra(s){Object.assign(BAR,{fase:'vuoto',t:0,tf:0,ts:-9});fadeTo(0,1.6);s.occupato=true;document.getElementById('bHint').style.display='none';
+  entra(s){Object.assign(BAR,{fase:'vuoto',t:0,tf:0,ts:-9});BARS.car=[];BARS.tl=0;BARS.next=[.3,1.2];fadeTo(0,1.6);s.occupato=true;document.getElementById('bHint').style.display='none';
     A.musicStart&&A.musicStart('mystery',3);A.musicVol&&A.musicVol(.3,3);A.tensione&&A.tensione(0);
     {const p=s.giocatore,G=s.attori.donna;if(p){p.x=-14;p.y=118;p.dir='E';p.state='idle';p.visibile=true}if(G){G.x=-6;G.y=116;G.dir='E';G.visibile=true}}   // (10 dic) entrano da SINISTRA, fuori campo, davanti ai tavolini
     s.sequenza(async()=>{const p=s.giocatore,G=s.attori.donna,F={frontale:false},g=t=>s.dici(G,t,F),n=t=>s.dici(p,t,F);
@@ -1601,9 +1620,9 @@ registraScena({
       await pausa(.8);BAR.fase='via';BAR.tf=BAR.t;A.tensione&&A.tensione(.1);await pausa(2.2);   // si alzano ed escono: resta il prete
       await pausa(3.5);A.setHint('CONTINUA…',true)})},
   sopra(gg,s){const t=BAR.t,d=t-BAR.tf;
-    if(BAR.fase==='sed'){const e=Math.min(1,d/1.4);barImg(gg,BAR.sed,1,.5,.5,e*e*(3-2*e));barPrete(gg)}   // (10 dic) inquadratura FERMA: si siedono (dissolvenza), il prete sempre visibile
-    else if(BAR.fase==='via'){const e=Math.min(1,d/2.2);barImg(gg,BAR.sed,1,.5,.5,1-e*e*(3-2*e));barPrete(gg)}},   // escono: resta il prete
-  sotto(gg,s){if(BAR.fase==='vuoto')barPrete(gg)}
+    if(BAR.fase==='sed'){const e=Math.min(1,d/1.4);barImg(gg,BAR.sed,1,.5,.5,e*e*(3-2*e));barStrada(gg,e>.5);barPrete(gg)}   // (10 dic) inquadratura FERMA: si siedono (dissolvenza), il prete sempre visibile
+    else if(BAR.fase==='via'){const e=Math.min(1,d/2.2);barImg(gg,BAR.sed,1,.5,.5,1-e*e*(3-2*e));barStrada(gg,e<.5);barPrete(gg)}},   // escono: resta il prete
+  sotto(gg,s){if(BAR.fase==='vuoto'){barStrada(gg,false);barPrete(gg)}}
 });
 
 
