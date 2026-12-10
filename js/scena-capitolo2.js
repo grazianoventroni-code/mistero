@@ -1416,7 +1416,7 @@ const setOk=im=>im.complete&&im.naturalWidth;
 const setSrc=(im,vero)=>{const k=im.naturalWidth/960;return im===vero?[291*k,140*k,640*k,320*k]:[0,0,im.naturalWidth,im.naturalHeight]};   // taglio dell'immagine reale: 1,5x sulla veranda
 function setCam(gg,im,p,q,z,dx,dy,al){if(!setOk(im))return;const iw=im.naturalWidth,ih=im.naturalHeight,k=iw/960;   // il punto p del fotogramma va in q sullo schermo, ingrandito z volte
   const w=960/z,h=480/z;let sx=p[0]-q[0]/z,sy=p[1]-q[1]/z;sx=Math.max(0,Math.min(960-w,sx));sy=Math.max(0,Math.min(480-h,sy));
-  gg.save();gg.globalAlpha=al;gg.imageSmoothingEnabled=false;gg.drawImage(im,sx*k,sy*k,w*k,h*k,dx,dy,W,H);gg.restore()}
+  gg.save();gg.globalAlpha=al;gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(im,sx*k,sy*k,w*k,h*k,dx,dy,W,H);gg.restore()}
 function setFilm(gg,u,dx,dy){const P=SET.P,L=[0,1,2].map(i=>Math.log(P[i+1][2]/P[i][2])),tot=L[0]+L[1]+L[2];
   let i=0,acc=0;while(i<2&&u>(acc+L[i])/tot){acc+=L[i];i++}
   const loc=Math.max(0,Math.min(1,(u*tot-acc)/L[i])),Z=P[i+1][2]/P[i][2],z=Math.pow(Z,loc),f=(z-1)/(Z-1),
@@ -1444,7 +1444,7 @@ registraScena({
       await pausa(3.4);A.tensione&&A.tensione(.15);   // Georgia esce, la donna del sogno
       await pausa(2.2);s.vaiScena('c2-georgia')})},   // (10 dic) poi il dialogo con Georgia
   sopra(gg,s){const t=performance.now()/1000;
-    if(SET.fase===0){const z=1+.05*Math.min(1,(t-SET.tn)/4);if(setOk(SET.nick)){gg.save();gg.imageSmoothingEnabled=false;const w=W/z,h=H/z,k=SET.nick.naturalWidth/W;
+    if(SET.fase===0){const z=1+.05*Math.min(1,(t-SET.tn)/4);if(setOk(SET.nick)){gg.save();gg.imageSmoothingEnabled=true;const w=W/z,h=H/z,k=SET.nick.naturalWidth/W;
       gg.drawImage(SET.nick,(W-w)/2*k,(H-h)/2*k,w*k,h*k,0,0,W,H);gg.restore()}return}
     if(SET.fase===2){setCam(gg,SET.fr[3],[480,240],[480,240],1,0,0,1);return}
     if(SET.fase===4){setCam(gg,SET.fr[2],[611,300],[480,240],1.5,0,0,1);return}
@@ -1480,12 +1480,12 @@ const GEO={bg:mkImg('img/scene/settimo-dialogo-r1.png'),lib:mkImg('img/scene/set
 const geoOk=im=>im&&im.complete&&im.naturalWidth;
 function geoFig(gg,im,x,yb,h,flip){if(!geoOk(im))return;const w=im.naturalWidth*h/im.naturalHeight;
   gg.save();gg.globalAlpha=.35;gg.fillStyle='#000';gg.beginPath();gg.ellipse(x,yb-.5,w*.38,2,0,0,Math.PI*2);gg.fill();gg.globalAlpha=1;
-  gg.imageSmoothingEnabled=false;gg.translate(x,yb-h);if(flip)gg.scale(-1,1);gg.drawImage(im,-w/2,0,w,h);gg.restore()}
+  gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.translate(x,yb-h);if(flip)gg.scale(-1,1);gg.drawImage(im,-w/2,0,w,h);gg.restore()}
 function geoPrimo(gg,im,z,cx,cy,al){if(!geoOk(im))return;const iw=im.naturalWidth,ih=im.naturalHeight,w=iw/z,h=ih/z;   // primo piano: ingrandito z volte attorno a (cx,cy) in frazioni
-  const sx=Math.max(0,Math.min(iw-w,cx*iw-w/2)),sy=Math.max(0,Math.min(ih-h,cy*ih-h/2));gg.save();gg.globalAlpha=al;gg.imageSmoothingEnabled=false;gg.drawImage(im,sx,sy,w,h,0,0,W,H);gg.restore()}
+  const sx=Math.max(0,Math.min(iw-w,cx*iw-w/2)),sy=Math.max(0,Math.min(ih-h,cy*ih-h/2));gg.save();gg.globalAlpha=al;gg.imageSmoothingEnabled=true;gg.drawImage(im,sx,sy,w,h,0,0,W,H);gg.restore()}
 function geoVignetta(gg,a){const r=gg.createRadialGradient(W/2,H*.55,H*.35,W/2,H*.55,W*.62);r.addColorStop(0,'rgba(0,0,0,0)');r.addColorStop(1,'rgba(4,6,14,'+a+')');gg.save();gg.fillStyle=r;gg.fillRect(0,0,W,H);gg.restore()}
 function geoDue(gg,s,t){const im=GEO.bg;if(geoOk(im)){const k=im.naturalWidth/1200,sx=(125+Math.sin(t*.25)*8)*k,sy=(100+Math.sin(t*.18)*4)*k;   // la porta chiusa, camera che respira appena
-    gg.save();gg.imageSmoothingEnabled=false;gg.drawImage(im,sx,sy,960*k,480*k,0,0,W,H);gg.restore()}
+    gg.save();gg.imageSmoothingEnabled=true;gg.drawImage(im,sx,sy,960*k,480*k,0,0,W,H);gg.restore()}
   const G=s.attori.donna,p=s.giocatore,gb=G&&G.talking?Math.sin(t*9)*.25:0;
   geoFig(gg,GEO.g[GEO.ge],142+GEO.gx,118+gb,95*GEO.gk,true);   // Georgia davanti alla porta, (10 dic) specchiata: guarda Nick
   if(GEO.nk<0)geoFig(gg,GEO.p[parlaF(p,t,.7)],62,127,114,true);   // Nick di profilo verso di lei, gesti mentre parla
