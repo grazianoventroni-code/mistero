@@ -1572,7 +1572,7 @@ function barStrada(gg,sed){const ok=im=>im&&im.complete&&im.naturalWidth,M=sed?B
   for(let k=0;k<2;k++){BARS.next[k]-=dt;if(BARS.next[k]<=0){const vic=k===1;   // corsia lontana (k=0) verso destra, corsia vicina (k=1) verso sinistra
     BARS.car.push({k,i:Math.floor(Math.random()*6),x:vic?392:240,v:(vic?-1:1)*(vic?62+Math.random()*22:38+Math.random()*14)});BARS.next[k]=(vic?1.6:2.2)+Math.random()*(vic?3.5:4.5)}}
   BARS.car=BARS.car.filter(a=>a.x>200&&a.x<430);
-  for(const a of BARS.car.sort((p,q)=>p.k-q.k)){a.x+=a.v*dt;const im=BARS.auto[a.i][a.k?'v':'l'];if(!ok(im))continue;const w=Math.round(im.naturalWidth*1.554),h=Math.round(im.naturalHeight*1.554),yb=a.k?153:139,x=Math.round(a.x),fl=a.v<0;
+  for(const a of BARS.car.sort((p,q)=>p.k-q.k)){a.x+=a.v*dt;const im=BARS.auto[a.i][a.k?'v':'l'];if(!ok(im))continue;const w=Math.round(im.naturalWidth*1.787),h=Math.round(im.naturalHeight*1.787),yb=a.k?153:139,x=Math.round(a.x),fl=a.v<0;
     c.save();c.translate(fl?x+w:x,0);if(fl)c.scale(-1,1);
     c.globalAlpha=.22;c.save();c.translate(0,yb*2);c.scale(1,-1);c.drawImage(im,0,yb-h,w,h);c.restore();   // riflesso sull'asfalto bagnato
     c.globalAlpha=1;c.drawImage(im,0,yb-h,w,h);
