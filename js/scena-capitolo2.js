@@ -1416,7 +1416,7 @@ const setOk=im=>im.complete&&im.naturalWidth;
 const setSrc=(im,vero)=>{const k=im.naturalWidth/960;return im===vero?[291*k,140*k,640*k,320*k]:[0,0,im.naturalWidth,im.naturalHeight]};   // taglio dell'immagine reale: 1,5x sulla veranda
 function setCam(gg,im,p,q,z,dx,dy,al){if(!setOk(im))return;const iw=im.naturalWidth,ih=im.naturalHeight,k=iw/960;   // il punto p del fotogramma va in q sullo schermo, ingrandito z volte
   const w=960/z,h=480/z;let sx=p[0]-q[0]/z,sy=p[1]-q[1]/z;sx=Math.max(0,Math.min(960-w,sx));sy=Math.max(0,Math.min(480-h,sy));
-  gg.save();gg.globalAlpha=al;gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(im,sx*k,sy*k,w*k,h*k,dx,dy,W,H);gg.restore()}
+  gg.save();gg.globalAlpha=al;gg.imageSmoothingEnabled=false;gg.drawImage(im,sx*k,sy*k,w*k,h*k,dx,dy,W,H);gg.restore()}
 function setFilm(gg,u,dx,dy){const P=SET.P,L=[0,1,2].map(i=>Math.log(P[i+1][2]/P[i][2])),tot=L[0]+L[1]+L[2];
   let i=0,acc=0;while(i<2&&u>(acc+L[i])/tot){acc+=L[i];i++}
   const loc=Math.max(0,Math.min(1,(u*tot-acc)/L[i])),Z=P[i+1][2]/P[i][2],z=Math.pow(Z,loc),f=(z-1)/(Z-1),
@@ -1444,7 +1444,7 @@ registraScena({
       await pausa(3.4);A.tensione&&A.tensione(.15);   // Georgia esce, la donna del sogno
       await pausa(2.2);s.vaiScena('c2-georgia')})},   // (10 dic) poi il dialogo con Georgia
   sopra(gg,s){const t=performance.now()/1000;
-    if(SET.fase===0){const z=1+.05*Math.min(1,(t-SET.tn)/4);if(setOk(SET.nick)){gg.save();gg.imageSmoothingEnabled=true;const w=W/z,h=H/z,k=SET.nick.naturalWidth/W;
+    if(SET.fase===0){const z=1+.05*Math.min(1,(t-SET.tn)/4);if(setOk(SET.nick)){gg.save();gg.imageSmoothingEnabled=false;const w=W/z,h=H/z,k=SET.nick.naturalWidth/W;
       gg.drawImage(SET.nick,(W-w)/2*k,(H-h)/2*k,w*k,h*k,0,0,W,H);gg.restore()}return}
     if(SET.fase===2){setCam(gg,SET.fr[3],[480,240],[480,240],1,0,0,1);return}
     if(SET.fase===4){setCam(gg,SET.fr[2],[611,300],[480,240],1.5,0,0,1);return}
@@ -1480,12 +1480,12 @@ const GEO={bg:mkImg('img/scene/settimo-dialogo-r1.png'),lib:mkImg('img/scene/set
 const geoOk=im=>im&&im.complete&&im.naturalWidth;
 function geoFig(gg,im,x,yb,h,flip){if(!geoOk(im))return;const w=im.naturalWidth*h/im.naturalHeight;
   gg.save();gg.globalAlpha=.35;gg.fillStyle='#000';gg.beginPath();gg.ellipse(x,yb-.5,w*.38,2,0,0,Math.PI*2);gg.fill();gg.globalAlpha=1;
-  gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.translate(x,yb-h);if(flip)gg.scale(-1,1);gg.drawImage(im,-w/2,0,w,h);gg.restore()}
+  gg.imageSmoothingEnabled=false;gg.translate(x,yb-h);if(flip)gg.scale(-1,1);gg.drawImage(im,-w/2,0,w,h);gg.restore()}
 function geoPrimo(gg,im,z,cx,cy,al){if(!geoOk(im))return;const iw=im.naturalWidth,ih=im.naturalHeight,w=iw/z,h=ih/z;   // primo piano: ingrandito z volte attorno a (cx,cy) in frazioni
-  const sx=Math.max(0,Math.min(iw-w,cx*iw-w/2)),sy=Math.max(0,Math.min(ih-h,cy*ih-h/2));gg.save();gg.globalAlpha=al;gg.imageSmoothingEnabled=true;gg.drawImage(im,sx,sy,w,h,0,0,W,H);gg.restore()}
+  const sx=Math.max(0,Math.min(iw-w,cx*iw-w/2)),sy=Math.max(0,Math.min(ih-h,cy*ih-h/2));gg.save();gg.globalAlpha=al;gg.imageSmoothingEnabled=false;gg.drawImage(im,sx,sy,w,h,0,0,W,H);gg.restore()}
 function geoVignetta(gg,a){const r=gg.createRadialGradient(W/2,H*.55,H*.35,W/2,H*.55,W*.62);r.addColorStop(0,'rgba(0,0,0,0)');r.addColorStop(1,'rgba(4,6,14,'+a+')');gg.save();gg.fillStyle=r;gg.fillRect(0,0,W,H);gg.restore()}
 function geoDue(gg,s,t){const im=GEO.bg;if(geoOk(im)){const k=im.naturalWidth/1200,sx=(125+Math.sin(t*.25)*8)*k,sy=(100+Math.sin(t*.18)*4)*k;   // la porta chiusa, camera che respira appena
-    gg.save();gg.imageSmoothingEnabled=true;gg.drawImage(im,sx,sy,960*k,480*k,0,0,W,H);gg.restore()}
+    gg.save();gg.imageSmoothingEnabled=false;gg.drawImage(im,sx,sy,960*k,480*k,0,0,W,H);gg.restore()}
   const G=s.attori.donna,p=s.giocatore,gb=G&&G.talking?Math.sin(t*9)*.25:0;
   geoFig(gg,GEO.g[GEO.ge],142+GEO.gx,118+gb,95*GEO.gk,true);   // Georgia davanti alla porta, (10 dic) specchiata: guarda Nick
   if(GEO.nk<0)geoFig(gg,GEO.p[parlaF(p,t,.7)],62,127,114,true);   // Nick di profilo verso di lei, gesti mentre parla
@@ -1529,12 +1529,12 @@ registraScena({
       GEO.fase='dito';GEO.tf=GEO.t;A.tensione&&A.tensione(.45);await pausa(3.2);   // la sua mano si avvicina al simbolo...
       GEO.fase='glitch';GEO.tf=GEO.t;try{A.sting('glitch',1)}catch(e){}A.musicStop&&A.musicStop(.05);await pausa(1.7);   // ...lo sfiora: la strada si spezza come nel sogno
       GEO.fase='nero';await pausa(.35);GEO.fase='due';GEO.ge=7;GEO.nk=7;await pausa(2.2);   // silenzio
-      await g(7,'Questo… io lo disegno da quando ero bambina. Sui quaderni, sui muri.');
-      GEO.ge=4;await g(4,'Non ho mai saputo cos\'era.');
+      for(let i=0;i<5;i++){GEO.gx+=.6;GEO.gk-=.002;await pausa(.02)}await pausa(1.1);   // (10 dic, Graziano) Georgia ha un sussulto (scatta indietro): e' sconvolta, ma non dice perche'
+      GEO.nk=6;await n('Cosa c\'è? Lo ha già visto?');
+      GEO.ge=5;await pausa(1.6);   // lei non risponde
+      await n('La prego, mi dica qualcosa.');
       A.musicStart&&A.musicStart('mystery',4);
-      GEO.nk=6;await n('Allora non sono pazzo.');
-      await g(2,'O lo siamo in due.');
-      await pausa(1.2);await n('Non qui. Andiamo a sederci da qualche parte, così parliamo con calma.');   // (10 dic) poi il bar «il barco»
+      GEO.ge=4;await g(4,'Non qui. Andiamo a parlare in un posto più tranquillo.');
       await pausa(1.4);fadeTo(1,1.2);await pausa(1.4);s.vaiScena('c2-bar-esterno')})},
   sopra(gg,s){const t=GEO.t,d=t-GEO.tf;
     if(GEO.fase==='nero'){gg.save();gg.fillStyle='#000';gg.fillRect(0,0,W,H);gg.restore();return}
@@ -1565,45 +1565,39 @@ const BAR={vuoto:mkImg('img/scene/bar-interno-vuoto-r4.png'),sed:mkImg('img/scen
 function barPrete(gg){const im=BAR.prete;if(!(im.complete&&im.naturalWidth))return;const d=BAR.t-BAR.ts,dy=d>=0&&d<.12?-.5:0;   // sussulto: mezzo pixel, un attimo
   gg.save();gg.imageSmoothingEnabled=false;gg.drawImage(im,0,dy,W,H);gg.restore()}
 function barImg(gg,im,z,cx,cy,al){if(!(im.complete&&im.naturalWidth))return;const iw=im.naturalWidth,ih=im.naturalHeight,w=iw/z,h=ih/z;
-  const sx=Math.max(0,Math.min(iw-w,cx*iw-w/2)),sy=Math.max(0,Math.min(ih-h,cy*ih-h/2));gg.save();gg.globalAlpha=al;gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(im,sx,sy,w,h,0,0,W,H);gg.restore()}
+  const sx=Math.max(0,Math.min(iw-w,cx*iw-w/2)),sy=Math.max(0,Math.min(ih-h,cy*ih-h/2));gg.save();gg.globalAlpha=al;gg.imageSmoothingEnabled=false;gg.drawImage(im,sx,sy,w,h,0,0,W,H);gg.restore()}
 registraScena({
   id:'c2-bar',sfondo:'img/scene/bar-interno-vuoto-r4.png',
   giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:230,y:117,dir:'W'},
   attori:[{nome:'donna',etichetta:'GEORGIA',x:222,y:112,dir:'W'}],
-  area:[[36,94],[212,94],[212,106],[256,106],[256,121],[36,121]],ostacoli:[[[132,86],[194,86],[194,99],[132,99]],[[36,96],[112,96],[112,114],[36,114]]],rif:[100,1.4],   // (10 dic) tavoli e sedie sono ostacoli
+  area:[[-20,114.5],[36,114.5],[36,94],[212,94],[212,106],[236,106],[236,121],[-20,121]],ostacoli:[[[132,86],[194,86],[194,99],[132,99]],[[36,96],[112,96],[112,114],[36,114]]],rif:[100,1.4],   // (10 dic) tavoli e sedie sono ostacoli
  audioPassi:true,ambiente:{stanza:1,vento:0,pioggia:.12,fuoco:0},suggerimento:'',senzaEtichette:true,
   aggiorna(s,dt){BAR.t+=dt;if(BAR.fase!=='vuoto'){const p=s.giocatore,G=s.attori.donna;if(p)p.visibile=false;if(G)G.visibile=false}},
   entra(s){Object.assign(BAR,{fase:'vuoto',t:0,tf:0,ts:-9});fadeTo(0,1.6);s.occupato=true;document.getElementById('bHint').style.display='none';
     A.musicStart&&A.musicStart('mystery',3);A.musicVol&&A.musicVol(.3,3);A.tensione&&A.tensione(0);
-    {const p=s.giocatore,G=s.attori.donna;if(p){p.x=246;p.y=117.5;p.dir='W';p.state='idle';p.visibile=true}if(G){G.x=252;G.y=112;G.dir='W';G.visibile=true}}   // (10 dic) entrano da destra, fuori campo
+    {const p=s.giocatore,G=s.attori.donna;if(p){p.x=-14;p.y=118;p.dir='E';p.state='idle';p.visibile=true}if(G){G.x=-6;G.y=116;G.dir='E';G.visibile=true}}   // (10 dic) entrano da SINISTRA, fuori campo, davanti ai tavolini
     s.sequenza(async()=>{const p=s.giocatore,G=s.attori.donna,F={frontale:false},g=t=>s.dici(G,t,F),n=t=>s.dici(p,t,F);
       await pausa(.6);
-      await Promise.all([G.vaiA(199,100.5,false,'W'),(async()=>{await pausa(.4);await p.vaiA(127,100.5,false,'E')})()]);   // al tavolino della vetrina: lei accanto alla sedia di destra, lui girando attorno al tavolo fino a quella di sinistra
+      await Promise.all([G.vaiA(199,100.5,false,'W'),(async()=>{await pausa(.5);await p.vaiA(127,100.5,false,'E')})()]);   // vanno al tavolino di destra, davanti alla vetrina, girando attorno a tavoli e sedie
       await pausa(.5);BAR.fase='sed';BAR.tf=BAR.t;await pausa(1.6);   // si siedono (dissolvenza sull'immagine con loro seduti)
-      await g('Qui almeno nessuno ci ascolta. Allora… mi racconti tutto dall\'inizio.');
-      await n('Una baita in montagna. Un libro chiuso col lucchetto. Quella notte ho sognato un ponte… il Ponte del Diavolo.');
-      await g('Quello vicino a Lucca? La gobba di pietra sul fiume?');
-      await n('Proprio quello. Il giorno dopo ci sono andato. E il simbolo c\'era davvero, inciso nella pietra.');
-      await g('Lo stesso del libro.');
-      await n('Lo stesso. Ma nel sogno c\'era anche una chiesa. Nera. Tutta nera.');
-      try{A.sting('rintocco',.55)}catch(e){}A.tensione&&A.tensione(.15);await pausa(1.3);
-      BAR.ts=BAR.t;await pausa(1.6);   // (solo la prima volta) il prete ha un piccolissimo sussulto (il tintinnio e' stato tolto)
-      await g('Una chiesa nera? E dov\'è?');
-      await n('Non lo so. Non so nemmeno se esiste davvero.');
-      await g('Magari è solo un sogno.');
-      await n('Anche questo posto era solo un sogno. Fino a stamattina.');
-      await g('Una chiesa nera…');
-      try{A.sting('rintocco',.45)}catch(e){}await pausa(2.4);A.tensione&&A.tensione(.15);   // solo il rintocco, niente tintinnio
-      await g('Perché proprio noi? Perché io?');
-      await n('Speravo me lo dicesse lei.');
-      await pausa(.6);try{A.sting('simbolo',1)}catch(e){}A.tensione&&A.tensione(.15);await pausa(1.2);   // l'illuminazione
-      await g('Aspetti… io l\'ho già visto. Non solo sui miei quaderni.');
-      await n('Dove?');
-      await g('A Palazzo Vecchio. Nella Sala Rossa c\'è un affresco… in un angolo, quasi nascosto.');
-      await g('Ci ero andata con la scuola, da ragazzina. Ero rimasta incantata e non sapevo perché.');
-      await n('Allora è lì che dobbiamo andare.');
-      await g('Adesso?');
-      await n('Adesso.');
+      // (10 dic) dialogo di Graziano
+      await g('Raccontami il tuo sogno. Dall\'inizio alla fine.');
+      await n('Era un sogno strano. Vivido, confuso… ma in qualche modo reale.');
+      await n('C\'era il Ponte del Diavolo, il simbolo inciso sulla pietra. Poi c\'era una piccola chiesa… una chiesa nera…');
+      try{A.sting('rintocco',.5)}catch(e){}BAR.ts=BAR.t;await pausa(1.6);   // rintocco lontano e il piccolo sussulto del prete
+      await n('…e poi c\'era il ristorante. E tu… c\'eri tu.');
+      await pausa(2.4);   // Georgia lo guarda, scossa, in silenzio
+      await n('Io non so chi sei. Non so nemmeno il tuo nome… Io mi chiamo Nick.');
+      await g('Io… io sono Georgia.');
+      await n('Perché quel simbolo ti ha scosso così tanto? L\'hai già visto?');
+      await pausa(.6);A.tensione&&A.tensione(.12);
+      await g('Sì… sì, l\'ho visto. L\'ho visto qui, a Firenze. A Palazzo Vecchio.');
+      await g('È disegnato in un arazzo, nella Sala Rossa. Lo ricordo bene perché lo vidi da bambina, e non capivo il suo significato.');
+      await g('Non c\'entra nulla col resto del disegno. Tutte le volte che sono tornata lì dentro, l\'ho osservato.');
+      await n('Cosa?! Ma che senso ha? Il simbolo c\'era anche sul ponte. Non nel punto in cui l\'ho sognato, ma esiste davvero!');
+      await n('E ora tu mi dici che si trova identico da un\'altra parte. Cosa significa? Cos\'è questo libro? Che senso ha tutto questo?');
+      await pausa(.8);try{A.sting('simbolo',.8)}catch(e){}
+      await g('C\'è solo un modo per scoprirlo…');
       await pausa(.8);BAR.fase='via';BAR.tf=BAR.t;A.tensione&&A.tensione(.1);await pausa(2.2);   // si alzano ed escono: resta il prete
       await pausa(3.5);A.setHint('CONTINUA…',true)})},
   sopra(gg,s){const t=BAR.t,d=t-BAR.tf;
