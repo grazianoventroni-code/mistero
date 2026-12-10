@@ -1550,33 +1550,35 @@ registraScena({
    poi l'inquadratura con loro seduti (bar-interno-seduti-r3) per tutto il dialogo; alla fine escono e resta il prete. Prova diretta: ?c2-bar-esterno, ?c2-bar */
 registraScena({
   id:'c2-bar-esterno',sfondo:'img/scene/bar-esterno-r2.png',
-  giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:256,y:105,dir:'W'},
-  attori:[{nome:'donna',etichetta:'GEORGIA',x:270,y:102,dir:'W'}],
+  giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:266,y:106,dir:'W'},
+  attori:[{nome:'donna',etichetta:'GEORGIA',x:262,y:100.5,dir:'W'}],
   area:[[-40,94],[280,94],[280,111],[-40,111]],rif:[100,1.2],audioPassi:true,ambiente:{stanza:0,vento:.3,pioggia:0,fuoco:0},suggerimento:'',senzaEtichette:true,
   entra(s){fadeTo(0,1.6);s.occupato=true;document.getElementById('bHint').style.display='none';A.musicStart&&A.musicStart('mystery',3);A.musicVol&&A.musicVol(.35,3);A.tensione&&A.tensione(.05);
-    const p=s.giocatore,G=s.attori.donna;
+    const p=s.giocatore,G=s.attori.donna;if(p){p.x=266;p.y=106;p.dir='W';p.state='idle'}if(G){G.x=262;G.y=100.5;G.dir='W';G.visibile=true}
     s.sequenza(async()=>{await pausa(.8);
-      await Promise.all([G.vaiA(128,100,false,'W'),(async()=>{await pausa(.5);await p.vaiA(156,104,false,'W')})()]);   // (10 dic) arrivano da DESTRA: lei davanti, lui dietro
+      await Promise.all([G.vaiA(128,100,false,'W'),p.vaiA(140,105,false,'W')]);   // (10 dic) arrivano INSIEME dal marciapiede a destra, uno accanto all'altra
       await G.vaiA(120,97,false,'N');G.dir='N';await pausa(.4);G.visibile=false;   // lei entra per prima
       await p.vaiA(120,98,false,'N');p.dir='N';await pausa(.5);
       fadeTo(1,1.2);await pausa(1.4);s.vaiScena('c2-bar')})}
 });
 const BAR={vuoto:mkImg('img/scene/bar-interno-vuoto-r4.png'),sed:mkImg('img/scene/bar-interno-seduti-r4.png'),prete:mkImg('img/scene/bar-prete-r4.png'),fase:'vuoto',t:0,tf:0,ts:-9};   // (10 dic) pixel art 480x240 (_strumenti/c2_bar_sfondi.py); il prete e' un ritaglio a parte
-function barPrete(gg){const im=BAR.prete;if(!(im.complete&&im.naturalWidth))return;const d=BAR.t-BAR.ts,dy=d>=0&&d<.16?-1:d>=.16&&d<.3?-.5:0;   // sussulto: un attimo su di mezzo-un pixel
+function barPrete(gg){const im=BAR.prete;if(!(im.complete&&im.naturalWidth))return;const d=BAR.t-BAR.ts,dy=d>=0&&d<.12?-.5:0;   // sussulto: mezzo pixel, un attimo
   gg.save();gg.imageSmoothingEnabled=false;gg.drawImage(im,0,dy,W,H);gg.restore()}
 function barImg(gg,im,z,cx,cy,al){if(!(im.complete&&im.naturalWidth))return;const iw=im.naturalWidth,ih=im.naturalHeight,w=iw/z,h=ih/z;
   const sx=Math.max(0,Math.min(iw-w,cx*iw-w/2)),sy=Math.max(0,Math.min(ih-h,cy*ih-h/2));gg.save();gg.globalAlpha=al;gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(im,sx,sy,w,h,0,0,W,H);gg.restore()}
 registraScena({
   id:'c2-bar',sfondo:'img/scene/bar-interno-vuoto-r4.png',
-  giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:226,y:115,dir:'W'},
-  attori:[{nome:'donna',etichetta:'GEORGIA',x:214,y:110,dir:'W'}],
-  area:[[60,95],[214,95],[214,104],[232,104],[232,120],[60,120]],rif:[100,1.4],audioPassi:true,ambiente:{stanza:1,vento:0,pioggia:.12,fuoco:0},suggerimento:'',senzaEtichette:true,
+  giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:230,y:117,dir:'W'},
+  attori:[{nome:'donna',etichetta:'GEORGIA',x:222,y:112,dir:'W'}],
+  area:[[36,94],[212,94],[212,106],[256,106],[256,121],[36,121]],ostacoli:[[[132,86],[194,86],[194,99],[132,99]],[[36,96],[112,96],[112,114],[36,114]]],rif:[100,1.4],   // (10 dic) tavoli e sedie sono ostacoli
+ audioPassi:true,ambiente:{stanza:1,vento:0,pioggia:.12,fuoco:0},suggerimento:'',senzaEtichette:true,
   aggiorna(s,dt){BAR.t+=dt;if(BAR.fase!=='vuoto'){const p=s.giocatore,G=s.attori.donna;if(p)p.visibile=false;if(G)G.visibile=false}},
   entra(s){Object.assign(BAR,{fase:'vuoto',t:0,tf:0,ts:-9});fadeTo(0,1.6);s.occupato=true;document.getElementById('bHint').style.display='none';
     A.musicStart&&A.musicStart('mystery',3);A.musicVol&&A.musicVol(.3,3);A.tensione&&A.tensione(0);
+    {const p=s.giocatore,G=s.attori.donna;if(p){p.x=246;p.y=117.5;p.dir='W';p.state='idle';p.visibile=true}if(G){G.x=252;G.y=112;G.dir='W';G.visibile=true}}   // (10 dic) entrano da destra, fuori campo
     s.sequenza(async()=>{const p=s.giocatore,G=s.attori.donna,F={frontale:false},g=t=>s.dici(G,t,F),n=t=>s.dici(p,t,F);
       await pausa(.6);
-      await Promise.all([G.vaiA(192,97,false,'W'),(async()=>{await pausa(.4);await p.vaiA(140,97,false,'E')})()]);   // al tavolino della vetrina
+      await Promise.all([G.vaiA(199,100.5,false,'W'),(async()=>{await pausa(.4);await p.vaiA(127,100.5,false,'E')})()]);   // al tavolino della vetrina: lei accanto alla sedia di destra, lui girando attorno al tavolo fino a quella di sinistra
       await pausa(.5);BAR.fase='sed';BAR.tf=BAR.t;await pausa(1.6);   // si siedono (dissolvenza sull'immagine con loro seduti)
       await g('Qui almeno nessuno ci ascolta. Allora… mi racconti tutto dall\'inizio.');
       await n('Una baita in montagna. Un libro chiuso col lucchetto. Quella notte ho sognato un ponte… il Ponte del Diavolo.');
@@ -1585,7 +1587,7 @@ registraScena({
       await g('Lo stesso del libro.');
       await n('Lo stesso. Ma nel sogno c\'era anche una chiesa. Nera. Tutta nera.');
       try{A.sting('rintocco',.55)}catch(e){}A.tensione&&A.tensione(.15);await pausa(1.3);
-      BAR.ts=BAR.t;try{A.sting('tazzina',1.4)}catch(e){}await pausa(1.6);   // (solo la prima volta) il prete ha un piccolo sussulto e la tazzina tintinna
+      BAR.ts=BAR.t;await pausa(1.6);   // (solo la prima volta) il prete ha un piccolissimo sussulto (il tintinnio e' stato tolto)
       await g('Una chiesa nera? E dov\'è?');
       await n('Non lo so. Non so nemmeno se esiste davvero.');
       await g('Magari è solo un sogno.');
