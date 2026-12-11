@@ -1756,22 +1756,93 @@ const TRM={t:0};
    scalati con la prospettiva della scena (piedi sul pavimento davanti al sedile; da seduti ~76% dell'altezza in piedi) */
 function trmSeduto(gg,s,nome,x,yf,h){const im=cuImg('seduto_'+nome);if(!im.complete||!im.naturalWidth)return;   // (11 dic) h fissa: il bacino (52% della figura) poggia sul cuscino, i piedi sul pavimento
   const w=h*im.naturalWidth/im.naturalHeight;gg.save();gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(im,x-w/2,yf-h,w,h);gg.restore()}
+/* (11 dic, Graziano) ENIGMA DELL'OBLITERATRICE: il biglietto va infilato nel verso giusto (fronte/retro e freccia su/giu': 4 modi).
+   Indizi: Lillo dice sempre la verita', Greg mente sempre (lo dice Kurt). Chi dice dove va il tram lo tradisce: il tram va in Centro.
+   Lillo: freccia dentro la feritoia, banda nera verso di te -> RETRO + freccia SU (giusto). Greg dice l'opposto (= come si parte). */
+TRM.fase='arrivo';
 registraScena({
   id:'c2-tram',inventario:true,sfondo:'img/scene/tram-novoli-interno-pioggia.png',
   giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:112,y:128,dir:'N'},
   attori:[{nome:'donna',etichetta:'GEORGIA',x:130,y:130,dir:'N',k:.9},
     {nome:'kurt-cobain',etichetta:'KURT',x:121,y:88,dir:'S'},   // (11 dic, Graziano) Kurt in piedi nel corridoio, non troppo in fondo
-    {nome:'lillo',etichetta:'LILLO',x:166,y:60,dir:'S',visibile:false},{nome:'greg',etichetta:'GREG',x:47,y:58,dir:'S',visibile:false}],   // seduti: disegnati in oggetti[] (servono per le battute)
+    {nome:'lillo',etichetta:'LILLO',x:168,y:66,dir:'S',visibile:false},{nome:'greg',etichetta:'GREG',x:47,y:66,dir:'S',visibile:false}],   // seduti: disegnati in oggetti[] (servono per le battute)
   oggetti:[{baseY:104,disegna(gg,s){trmSeduto(gg,s,'greg',47,128,85)}},{baseY:106,disegna(gg,s){trmSeduto(gg,s,'lillo',168,129,85)}}],
   area:[[94,135],[146,135],[139,100],[133,74],[115,74],[106,100]],   // (11 dic) solo il corridoio, niente piedi tra i sedili
   orizzonte:36,rif:[100,2.5],audioPassi:true,ambiente:{stanza:.35,vento:0,pioggia:.2,fuoco:0},suggerimento:'',senzaEtichette:true,
+  punti:[
+    {nome:'OBLITERATRICE',rect:[198,58,36,50],cammina:{x:141,y:118,dir:'E'},visibile:()=>TRM.fase==='gioco',usa:async(s,p)=>{
+      await s.dici(p,'Vediamo da che parte va infilato.',{frontale:false});s.vaiScena('c2-obliteratrice')}},
+    {nome:'GREG',rect:[30,42,34,70],cammina:{x:104,y:112,dir:'W'},visibile:()=>TRM.fase!=='arrivo',usa:async(s,p)=>trmIndizio(s,p,'greg')},
+    {nome:'LILLO',rect:[150,42,36,70],cammina:{x:138,y:112,dir:'E'},visibile:()=>TRM.fase!=='arrivo',usa:async(s,p)=>trmIndizio(s,p,'lillo')}],
+  parla:{
+    'kurt-cobain':async(s,a,p)=>{const F={frontale:false};
+      if(TRM.fase==='timbrato'){await s.dici(a,'Bravo. Io il biglietto non l\'ho mai timbrato in vita mia.',F);return}
+      await s.dici(p,'Scusi, lei sa come si usa questa macchinetta?',F);
+      await s.dici(a,'No. Ma quei due lì seduti sì. Si conoscono da una vita.',F);
+      await s.dici(a,'Solo che uno dice sempre la verità e l\'altro mente sempre. Non chiedermi quale.',F)},
+    donna:async(s,a,p)=>{const F={frontale:false};await s.dici(a,TRM.fase==='timbrato'?'Siamo in regola. Ora pensiamo a dove scendere.':'Timbra anche il mio, Nick. Non ho voglia di prendere una multa.',F)}},
   aggiorna(s,dt){TRM.t+=dt;for(const n of ['lillo','greg'])if(s.attori[n])s.attori[n].visibile=false},   // seduti: disegnati da trmSeduto
   entra(s){TRM.t=0;fadeTo(0,1.6);document.getElementById('bHint').style.display='none';A.setRain&&A.setRain(.2,true);
     A.musicStart&&A.musicStart('mystery',3);A.musicVol&&A.musicVol(.25,3);
-    const p=s.giocatore,G=s.attori.donna;if(p){p.x=112;p.y=128;p.dir='N'}if(G){G.x=130;G.y=130;G.dir='N'}
+    const p=s.giocatore,G=s.attori.donna,F={frontale:false};
+    if(TRM.fase!=='arrivo'){if(p){p.x=141;p.y=118;p.dir='E'}if(G){G.x=135;G.y=101;G.dir='S'}   // si torna dal primo piano dell'obliteratrice
+      if(TRM.fase==='timbrato'&&!TRM.detto){TRM.detto=true;s.sequenza(async()=>{await pausa(.8);await s.dici(p,'Timbrati tutti e due. Siamo in regola.',F);await pausa(.6);A.setHint('CONTINUA…',true)})}
+      else if(TRM.fase==='timbrato')A.setHint('CONTINUA…',true);
+      return}
+    if(p){p.x=112;p.y=128;p.dir='N'}if(G){G.x=130;G.y=130;G.dir='N'}
     s.sequenza(async()=>{await pausa(.6);
-      await Promise.all([p.vaiA(102,119,false,'N'),(async()=>{await pausa(.5);await G.vaiA(135,101,false,'N')})()]);   // entrano e si fermano ai lati del corridoio: i passeggeri restano in vista
-      await pausa(1.5);A.setHint('CONTINUA…',true)})}
+      await Promise.all([p.vaiA(102,119,false,'N'),(async()=>{await pausa(.5);await G.vaiA(135,101,false,'N')})()]);   // entrano nel corridoio
+      await pausa(.5);G.dir='S';await s.dici(G,'Prima di tutto timbriamo i biglietti. Qui i controllori non perdonano.',F);
+      TRM.fase='gioco'})}
+});
+async function trmIndizio(s,p,chi){const F={frontale:false},a=s.attori[chi];
+  if(chi==='lillo'){   // dice sempre la verita'
+    await s.dici(p,'Scusi, lei sa da che parte si infila il biglietto?',F);
+    await s.dici(a,'Certo. Questo tram va in Centro, e io lo prendo tutti i giorni.',F);
+    await s.dici(a,'La freccia va dentro la feritoia. E la banda nera la devi vedere tu.',F)}
+  else{   // mente sempre
+    await s.dici(p,'Scusi, lei sa da che parte si infila il biglietto?',F);
+    await s.dici(a,'Sicuro. Questo tram va ad Action, lo prendo tutti i giorni.',F);
+    await s.dici(a,'La freccia deve puntare verso di te. E la banda nera non si deve vedere.',F)}}
+/* PRIMO PIANO DELL'OBLITERATRICE: il biglietto sotto la feritoia. GIRA = fronte/retro, RUOTA = freccia su/giu', tocco sulla feritoia = infila.
+   Sbagliato: solo il suono d'errore e il biglietto torna fuori. Giusto: timbro con data e ora, poi anche quello di Georgia. Tocco fuori = si torna. */
+const OBL={retro:false,su:false,anim:0,stato:'',t:0,fine:false};
+const OBL_BT={gira:[190,34,40,16],ruota:[190,56,40,16],infila:[190,78,40,16]};
+function oblBiglietto(gg,x,y,w,h,retro,su,timbro){gg.save();gg.fillStyle='#e9e2cf';gg.fillRect(x,y,w,h);gg.fillStyle='#c9bfa6';gg.fillRect(x,y+h-1,w,1);gg.fillRect(x+w-1,y,1,h);
+  if(retro){gg.fillStyle='#16171a';gg.fillRect(x+w*.62,y,w*.16,h)}   // banda magnetica
+  else{gg.fillStyle='#8a1f1a';gg.fillRect(x,y,w,6);gg.fillStyle='#e9e2cf';gg.font='bold 4px monospace';gg.textBaseline='middle';gg.textAlign='center';gg.fillText('TRAMVIA',x+w/2,y+3.2);
+    gg.fillStyle='#3a3a3a';gg.font='3px monospace';gg.fillText('CORSA',x+w/2,y+12);gg.fillText('SINGOLA',x+w/2,y+16);gg.fillText('90 MIN',x+w/2,y+20)}
+  const cx=x+(retro?w*.3:w/2),cy=y+h*.74,d=su?-1:1;gg.fillStyle='#8a1f1a';   // freccia stampata
+  gg.beginPath();gg.moveTo(cx,cy+d*7);gg.lineTo(cx-4,cy+d*2);gg.lineTo(cx+4,cy+d*2);gg.fill();gg.fillRect(cx-1.2,cy+(su?2:-7),2.4,5);
+  if(timbro){gg.fillStyle='rgba(40,50,140,.85)';gg.font='3px monospace';gg.textAlign='center';gg.fillText('11.12 17:52',x+w/2,y+h-6)}
+  gg.restore()}
+registraScena({
+  id:'c2-obliteratrice',sfondo:'img/scene/tram-novoli-interno-pioggia.png',
+  area:[[0,0],[2,0],[2,2],[0,2]],suggerimento:'',senzaEtichette:true,ambiente:{stanza:.35,vento:0,pioggia:.2,fuoco:0},
+  disegnaSfondo(gg,s){R(0,0,W,H,'#151922');
+    gg.save();gg.fillStyle='#b88a14';gg.fillRect(56,4,120,112);gg.fillStyle='#e2b123';gg.fillRect(58,6,116,108);gg.fillStyle='#f2c94a';gg.fillRect(58,6,116,3);   // cassa gialla
+    gg.fillStyle='#22262e';gg.fillRect(74,14,84,26);gg.fillStyle='#0c1a33';gg.fillRect(77,17,78,20);   // schermo
+    gg.font='bold 6px monospace';gg.textAlign='center';gg.textBaseline='middle';
+    const ok=OBL.stato==='ok';gg.fillStyle=ok?'#9fe0ff':'#5d8fd0';gg.fillText(ok?'CONVALIDATO':'INSERIRE',116,24);gg.fillText(ok?'11.12  17:52':'BIGLIETTO',116,31);
+    gg.fillStyle='#3a2c06';gg.fillRect(92,48,48,5);gg.fillStyle='#000';gg.fillRect(94,49.5,44,2);   // feritoia
+    gg.fillStyle='#4a3606';gg.font='bold 4px monospace';gg.fillText('INSERIRE QUI',116,44);
+    // biglietto: sale nella feritoia durante l'animazione
+    const bw=28,bh=44,bx=102,by0=60,e=OBL.anim,by=by0-e*12;
+    gg.save();gg.beginPath();gg.rect(0,51,W,H);gg.clip();oblBiglietto(gg,bx,by,bw,bh,OBL.retro,OBL.su,ok);gg.restore();
+    for(const [k,[x,y,w,h]] of Object.entries(OBL_BT)){gg.fillStyle='#2b3038';gg.fillRect(x,y,w,h);gg.fillStyle='#454b55';gg.fillRect(x,y,w,1.5);gg.fillStyle='#dfe6ee';gg.font='bold 5px monospace';gg.fillText(k.toUpperCase(),x+w/2,y+h/2+.5)}
+    gg.fillStyle='#8893a0';gg.font='4px monospace';gg.textAlign='left';gg.fillText('◄ tram',4,114);
+    gg.restore()},
+  aggiorna(s,dt){OBL.t+=dt;
+    if(OBL.stato==='dentro'){OBL.anim=Math.min(1,OBL.anim+dt*3);if(OBL.anim>=1){const giusto=OBL.retro&&OBL.su;
+        if(giusto){OBL.stato='ok';OBL.t=0;try{A.motore.suonaClip('audio/effetti/tram_campanello_r1.mp3',.25)}catch(e){}A.sfx.take()}else{OBL.stato='fuori';A.sfx.no()}}}
+    else if(OBL.stato==='fuori'){OBL.anim=Math.max(0,OBL.anim-dt*3);if(OBL.anim<=0)OBL.stato=''}
+    else if(OBL.stato==='ok'){OBL.anim=Math.max(0,OBL.anim-dt*1.5);if(OBL.t>2.6&&!OBL.fine){OBL.fine=true;TRM.fase='timbrato';s.vaiScena('c2-tram')}}},
+  giu(s,x,y){if(OBL.stato)return;const den=(r)=>x>=r[0]&&x<=r[0]+r[2]&&y>=r[1]&&y<=r[1]+r[3];
+    if(den(OBL_BT.gira)){OBL.retro=!OBL.retro;A.sfx.plic();return}
+    if(den(OBL_BT.ruota)){OBL.su=!OBL.su;A.sfx.plic();return}
+    if(den(OBL_BT.infila)||den([88,42,56,14])){OBL.stato='dentro';OBL.anim=0;return}
+    if(x<54||x>236){OBL.fine=true;s.vaiScena('c2-tram')}},   // fuori dalla macchinetta: si torna nel tram
+  entra(s){OBL.retro=false;OBL.su=false;OBL.anim=0;OBL.stato='';OBL.t=0;OBL.fine=false;A.say&&A.say('');document.getElementById('bHint').style.display='none';fadeTo(0,.8);s.occupato=false}
 });
 /* (11 dic) PRIMO PIANO DEL TABELLONE: cifre a 7 segmenti, alcune bruciate. Si tocca un segmento per accenderlo o spegnerlo, la leva per confermare.
    Giusto: Centro 6', Action 12'. Sbagliato: solo il suono d'errore e le cifre tornano rotte. Un tocco fuori dal tabellone torna alla fermata. */
