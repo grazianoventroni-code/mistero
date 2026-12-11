@@ -1700,7 +1700,7 @@ registraScena({
   rif:[95,.974],audioPassi:true,ambiente:{stanza:0,vento:.35,pioggia:.35,fuoco:0},suggerimento:'',senzaEtichette:true,
   oggetti:[{baseY:88,disegna(gg,s){novPalo(gg,s)}}],
   punti:[
-    {nome:'TABELLONE',rect:[61,46,20,11],cammina:{x:53,y:90.5,dir:'N'},visibile:()=>NOV.fase==='gioco',usa:async(s,p)=>{await s.dici(p,'Le cifre sono mezze spente. Vediamo se riesco a rimetterle a posto.',{frontale:false});NOV.fase='tabellone';s.vaiScena('c2-tabellone')}},
+    {nome:'TABELLONE',rect:[61,46,20,11],cammina:{x:53,y:90.5,dir:'N'},visibile:()=>NOV.fase==='gioco',usa:async(s,p)=>{await s.dici(p,'La riga per il Centro funziona. Quella per Action è mezza spenta: vediamo se riesco a rimetterla a posto.',{frontale:false});NOV.fase='tabellone';s.vaiScena('c2-tabellone')}},
     {nome:'OROLOGIO',rect:[66,39,10,7],cammina:{x:53,y:90.5,dir:'N'},visibile:()=>NOV.fase==='gioco',usa:async(s,p)=>novIndizio(s,p,'orologio')},
     {nome:'ORARI',rect:[70,64,7,8],cammina:{x:56,y:90,dir:'N'},visibile:()=>NOV.fase==='gioco',usa:async(s,p)=>novIndizio(s,p,'cartello')}],
   parla:{
@@ -1743,7 +1743,7 @@ registraScena({
    Giusto: Centro 6', Action 12'. Sbagliato: solo il suono d'errore e le cifre tornano rotte. Un tocco fuori dal tabellone torna alla fermata. */
 const TAB_SEG={a:[1,0,10,2.4],b:[10,1,2.4,10],c:[10,12,2.4,10],d:[1,21.6,10,2.4],e:[-.4,12,2.4,10],f:[-.4,1,2.4,10],g:[1,10.8,10,2.4]};
 const TAB_OK=[['a','c','d','e','f','g'],['b','c'],['a','b','d','e','g']];
-const TAB_ROTTO=()=>[['a','c','d','f','g'],['c'],['a','b','d','g']];
+const TAB_ROTTO=()=>[['a','c','d','e','f','g'],['c'],['a','b','d','g']];   // (11 dic, Graziano) la riga del Centro funziona gia' (6'), e' rotta solo quella di Action (12')
 const TAB={cif:[],pos:[[168,30],[154,70],[170,70]],t:0,fl:0,ok:false,fine:false,errT:-9};
 const tabLeva={x:206,y:52,w:14,h:30};
 registraScena({
@@ -1769,7 +1769,8 @@ registraScena({
       const giusto=TAB.cif.every((on,k)=>on.length===TAB_OK[k].length&&TAB_OK[k].every(q=>on.includes(q)));
       if(giusto){TAB.ok=true;TAB.tOk=TAB.t;TAB.fl=.8;A.sfx.take();try{A.tone(110,1.2,'sine',.06,110);A.tone(220,1.2,'sine',.025,220)}catch(e){}}   // il tabellone si riaccende con un ronzio
       else{TAB.fl=.6;A.sfx.no();TAB.cif=TAB_ROTTO()}return}
-    for(let k=0;k<TAB.cif.length;k++){const [x0,y0]=TAB.pos[k];for(const [n,[sx,sy,w,h]] of Object.entries(TAB_SEG)){if(x>=x0+sx-1.5&&x<=x0+sx+w+1.5&&y>=y0+sy-1.5&&y<=y0+sy+h+1.5){
+    for(let k=1;k<TAB.cif.length;k++){   // la cifra del Centro (k=0) non si tocca
+     const [x0,y0]=TAB.pos[k];for(const [n,[sx,sy,w,h]] of Object.entries(TAB_SEG)){if(x>=x0+sx-1.5&&x<=x0+sx+w+1.5&&y>=y0+sy-1.5&&y<=y0+sy+h+1.5){
       const on=TAB.cif[k],i=on.indexOf(n);if(i>=0)on.splice(i,1);else on.push(n);A.sfx.plic();return}}}
     if(x<14||x>226||y<8||y>112){NOV.fase='gioco';TAB.fine=true;s.vaiScena('c2-novoli')}},   // fuori dal tabellone: si torna alla fermata
   entra(s){TAB.cif=TAB_ROTTO();TAB.ok=false;TAB.fine=false;TAB.t=0;TAB.fl=0;A.say('');document.getElementById('bHint').style.display='none';fadeTo(0,.9);s.occupato=false}
