@@ -1667,17 +1667,22 @@ async function novIndizio(s,p,quale){const F={frontale:false};
   await pausa(.6);NOV.cart=0}
 /* (11 dic, Graziano) con lo zoom i tre personaggi fermi sono disegnati dagli originali ad alta risoluzione (window.CUP): Nick, Georgia e Anna di profilo.
    Chi cammina torna allo sprite normale. Originali: _strumenti/c2_novoli_primipiani.py */
-function novPrimiPiani(s){window.CUP=[];const z=window.__ZC&&window.__ZC.k>1.02;NOV.z=z;
+function novPrimiPiani(s){window.CUP=[];const z=window.__ZC&&window.__ZC.k>1.02&&!NOV.nocu;NOV.z=z;
   const p=s.giocatore,G=s.attori.donna,An=s.attori.anna;
   // (11 dic, Graziano) Nick e Anna parlano e gesticolano (pose cu_nick_t0..7 e cu_anna_t0..7, disegnate girate verso sinistra: specchiate se guardano a destra)
   const nT='cu_nick_t'+parlaF(p,NOV.t,.9),aT='cu_anna_t'+parlaF(An,NOV.t,.4),gT='cu_georgia_t'+parlaF(null,NOV.t,.2);   // Georgia (per ora) non gesticola: solo ferma e battito di ciglia
   for(const [a,dx,sx] of [[G,gT,null],[p,null,nT],[An,null,aT]]){if(!a)continue;
     const fermo=!a.path.length&&a.state!=='walk',ok=z&&fermo&&a._nov!==false;
+    if(NOV.saliti&&a!==An){a.visibile=false;a._cu=false;continue}   // saliti sul tram
     if(!z||!fermo||(a===An&&a.x<0)){if(a._cu){a.visibile=true;a._cu=false}continue}
     if(!a.visibile&&!a._cu)continue;
     a.visibile=false;a._cu=true;const h=a.altezza()*.97;
     if(a.dir==='W')window.CUP.push(sx?cuQ(sx,a.x,a.y,h):cuQ(dx,a.x,a.y,h,true));else window.CUP.push(dx?cuQ(dx,a.x,a.y,h):cuQ(sx,a.x,a.y,h,true))}
   if(z&&NOV.cart)window.CUP.push({fn:(c,ox)=>novCartello(c,ox)})}
+/* (11 dic, Graziano) il tram che arriva: livello ritagliato (_strumenti/c2_tram.py) che avanza lungo i binari dal punto di fuga, rallentando */
+const NOV_TRAM=mkImg('img/scene/tram-novoli-tram-pioggia.png');
+function novTram(gg){if(NOV.tram===undefined||NOV.tram===null||!NOV_TRAM.complete)return;const e=Math.min(1,(NOV.t-NOV.tram)/3.4),k=1-Math.pow(1-e,3),sc=.1+.9*k,VX=150,VY=63;
+  gg.save();gg.globalAlpha=Math.min(1,e*5);gg.imageSmoothingEnabled=false;gg.drawImage(NOV_TRAM,VX*(1-sc),VY*(1-sc),W*sc,H*sc);gg.restore()}
 /* (11 dic) primo piano del cartello degli orari: foglio bagnato e strappato, disegnato a 480x240 */
 function novCartello(gg,schermo){const e=Math.min(1,(NOV.t-NOV.tc)/.35);if(!NOV.cart||e<=0)return;
   if(!NOV.CO){const O=document.createElement('canvas');O.width=240;O.height=200;const c=O.getContext('2d');
@@ -1698,7 +1703,7 @@ registraScena({
   attori:[{nome:'donna',etichetta:'GEORGIA',x:-26,y:107,dir:'E',k:.9},{nome:'anna',etichetta:'ANNA',x:300,y:77,dir:'W',k:1.11}],
   area:[[-40,98],[0,95],[50,85],[112,74],[112,78],[50,93],[0,106],[-40,108]],ostacoli:[[[69,86.5],[73.5,86.5],[73.5,89],[69,89]]],
   rif:[95,.974],audioPassi:true,ambiente:{stanza:0,vento:.35,pioggia:.35,fuoco:0},suggerimento:'',senzaEtichette:true,
-  oggetti:[{baseY:88,disegna(gg,s){novPalo(gg,s)}}],
+  oggetti:[{baseY:88,disegna(gg,s){novPalo(gg,s)}},{baseY:80,disegna(gg,s){novTram(gg)}}],
   punti:[
     {nome:'TABELLONE',rect:[61,46,20,11],cammina:{x:53,y:90.5,dir:'N'},visibile:()=>NOV.fase==='gioco',usa:async(s,p)=>{await s.dici(p,'La riga per il Centro funziona. Quella per Action è mezza spenta: vediamo se riesco a rimetterla a posto.',{frontale:false});NOV.fase='tabellone';s.vaiScena('c2-tabellone')}},
     {nome:'OROLOGIO',rect:[66,39,10,7],cammina:{x:53,y:90.5,dir:'N'},visibile:()=>NOV.fase==='gioco',usa:async(s,p)=>novIndizio(s,p,'orologio')},
@@ -1708,7 +1713,7 @@ registraScena({
     donna:async(s,a,p)=>{const F={frontale:false};await s.dici(a,'Il nostro è quello per il Centro, verso Palazzo Vecchio.',F)}},
   aggiorna(s,dt){NOV.t+=dt;NOV.dt=dt;novPrimiPiani(s)},
   sopra(gg,s){novPioggia(gg,Math.min(.1,NOV.dt||0));if(!NOV.z)novCartello(gg)},
-  entra(s){NOV.t=0;NOV.cart=0;zoomCam(1,120,60,2,true);fadeTo(0,2);document.getElementById('bHint').style.display='none';A.setRain&&A.setRain(.35,false);
+  entra(s){NOV.t=0;NOV.cart=0;NOV.tram=null;NOV.saliti=false;NOV.nocu=false;zoomCam(1,120,60,2,true);fadeTo(0,2);document.getElementById('bHint').style.display='none';A.setRain&&A.setRain(.35,false);
     A.musicStart&&A.musicStart('mystery',4);A.musicVol&&A.musicVol(.3,3);A.tensione&&A.tensione(.05);
     const p=s.giocatore,G=s.attori.donna,An=s.attori.anna,F={frontale:false},g=t=>s.dici(G,t,F),n=t=>s.dici(p,t,F),an=t=>s.dici(An,t,F);
     const posa=()=>{p.x=48;p.y=90.5;p.dir='E';G.x=35;G.y=90.5;G.dir='E';An.x=61.5;An.y=90.2;An.dir='W';for(const q of [p,G,An]){q.state='idle';q.visibile=true}};
@@ -1717,8 +1722,12 @@ registraScena({
         await an('Dodici minuti… allora ce la faccio. Grazie! Ecco, questi sono vostri.');
         A.giveItem('biglietti');try{A.sting('scoperta',.6)}catch(e){}await pausa(1);
         await g('E il nostro passa tra sei minuti. Andiamo, Nick.');
-        await pausa(1.2);try{A.motore.suonaClip('audio/effetti/tram_campanello_r1.mp3',.8)}catch(e){}await pausa(2.5);   // arriva la tramvia per il Centro
-        fadeTo(1,1.6);await pausa(2);A.setHint('CONTINUA…',true)});
+        await pausa(.8);   // (11 dic, Graziano) arriva la tramvia: avanza lungo i binari dal fondo della strada e si ferma alla fermata
+        NOV.tram=NOV.t;try{A.motore.suonaClip('audio/effetti/tram_frenata_r1.mp3',.7)}catch(e){}await pausa(3.6);
+        try{A.motore.suonaClip('audio/effetti/tram_campanello_r1.mp3',.8)}catch(e){}await pausa(1);
+        await Promise.all([p.vaiA(67,83.5,false,'N'),(async()=>{await pausa(.4);await G.vaiA(64,84.5,false,'N')})()]);   // salgono dalla prima porta
+        NOV.saliti=true;p.visibile=false;G.visibile=false;await pausa(1.2);
+        NOV.nocu=true;fadeTo(1,1.4);await pausa(1.8);s.vaiScena('c2-tram')});   // nocu: niente primi piani sopra la dissolvenza
       else NOV.fase='gioco';
       return}
     if(p){p.x=-14;p.y=104;p.dir='E';p.state='idle'}if(G){G.x=-26;G.y=107;G.dir='E';G.visibile=true}if(An){An.x=300;An.y=77;An.visibile=false}
@@ -1738,6 +1747,27 @@ registraScena({
       await an('Devo andare da Action, ma il tabellone degli orari è rotto. Il mio è appena passato… o forse no. Non si capisce niente.');
       await an('Se mi dite tra quanto passa il tram per Action, i biglietti sono vostri.');
       NOV.fase='gioco'})}
+});
+/* (11 dic, Graziano) DENTRO LA TRAMVIA: Nick e Georgia salgono; tra i passeggeri ci sono Kurt Cobain, Lillo e Greg (in piedi nel corridoio).
+   Sfondo: _strumenti/c2_tram.py (interno con la pioggia sui finestrini). Il corridoio va dal fondo (y~70) verso chi guarda (y~120).
+   Prospettiva: orizzonte all'altezza della porta in fondo (y 36); a y 100 un uomo ha scala 2,15. Prova: ?c2-tram */
+const TRM={t:0};
+registraScena({
+  id:'c2-tram',inventario:true,sfondo:'img/scene/tram-novoli-interno-pioggia.png',
+  giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:112,y:128,dir:'N'},
+  attori:[{nome:'donna',etichetta:'GEORGIA',x:130,y:130,dir:'N',k:.9},
+    {nome:'kurt-cobain',etichetta:'KURT',x:123,y:70,dir:'S'},
+    {nome:'lillo',etichetta:'LILLO',x:115,y:84,dir:'E'},
+    {nome:'greg',etichetta:'GREG',x:129,y:84.5,dir:'W'}],
+  area:[[90,135],[150,135],[146,104],[138,72],[110,72],[100,104]],
+  orizzonte:36,rif:[100,2.15],audioPassi:true,ambiente:{stanza:.35,vento:0,pioggia:.2,fuoco:0},suggerimento:'',senzaEtichette:true,
+  aggiorna(s,dt){TRM.t+=dt},
+  entra(s){TRM.t=0;fadeTo(0,1.6);document.getElementById('bHint').style.display='none';A.setRain&&A.setRain(.2,true);
+    A.musicStart&&A.musicStart('mystery',3);A.musicVol&&A.musicVol(.25,3);
+    const p=s.giocatore,G=s.attori.donna;if(p){p.x=112;p.y=128;p.dir='N'}if(G){G.x=130;G.y=130;G.dir='N'}
+    s.sequenza(async()=>{await pausa(.6);
+      await Promise.all([p.vaiA(100,112,false,'N'),(async()=>{await pausa(.5);await G.vaiA(139,112,false,'N')})()]);   // entrano e si fermano ai lati del corridoio: i passeggeri restano in vista
+      await pausa(1.5);A.setHint('CONTINUA…',true)})}
 });
 /* (11 dic) PRIMO PIANO DEL TABELLONE: cifre a 7 segmenti, alcune bruciate. Si tocca un segmento per accenderlo o spegnerlo, la leva per confermare.
    Giusto: Centro 6', Action 12'. Sbagliato: solo il suono d'errore e le cifre tornano rotte. Un tocco fuori dal tabellone torna alla fermata. */
