@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <script>/* (12 nov) pulizia: a ogni versione nuova si tolgono service worker e memoria vecchi e si ricarica una volta.
    Un service worker rimasto da versioni precedenti serviva script e indice delle voci superati (le voci non si sentivano). BUILD0 lo aggiorna pubblica.py. */
-(function(){var BUILD0='11 dic 15:10';try{if(!('serviceWorker' in navigator)||localStorage.getItem('mistero-build')===BUILD0)return;localStorage.setItem('mistero-build',BUILD0);window.__pulizia=1;
+(function(){var BUILD0='11 dic 15:50';try{if(!('serviceWorker' in navigator)||localStorage.getItem('mistero-build')===BUILD0)return;localStorage.setItem('mistero-build',BUILD0);window.__pulizia=1;
  var t=setTimeout(function(){location.reload()},4000);
  Promise.all([navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}),
    window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0]).then(function(){clearTimeout(t);location.reload()},function(){clearTimeout(t);location.reload()})}catch(e){}})();</script>
@@ -81,11 +81,11 @@ button:active{background:#1a2438;transform:translate(1px,1px)}
 <div id="probe" style="position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"></div>
 <div id="rot"><i></i><div>RUOTA IL TELEFONO<br>IN ORIZZONTALE</div></div>
 
-<script src="js/motore.js?v=11dic1510"></script>
-<script src="js/scena-demo.js?v=11dic1510"></script>
-<script src="js/scena-tutti.js?v=11dic1510"></script>
-<script src="js/scena-ramones.js?v=11dic1510"></script>
-<script src="js/scena-capitolo2.js?v=11dic1510"></script>
+<script src="js/motore.js?v=11dic1550"></script>
+<script src="js/scena-demo.js?v=11dic1550"></script>
+<script src="js/scena-tutti.js?v=11dic1550"></script>
+<script src="js/scena-ramones.js?v=11dic1550"></script>
+<script src="js/scena-capitolo2.js?v=11dic1550"></script>
 <script>
 (()=>{
 "use strict";
@@ -2211,7 +2211,9 @@ function frame(ms){const t=ms/1000;
 
 /* tocco -> coordinate della scena 240x120 (tiene conto dei margini laterali e di un eventuale riquadro con bande) */
 const ptr=e=>{const r=cv.getBoundingClientRect(),k=Math.min(r.width/DW,r.height/H),ox=r.left+(r.width-DW*k)/2,oy=r.top+(r.height-H*k)/2;
-  return [(e.clientX-ox)/k-OX,(e.clientY-oy)/k]};
+  const x=(e.clientX-ox)/k-OX,y=(e.clientY-oy)/k;
+  if(ZC.k>1.001){const sw=W/ZC.k,sh=H/ZC.k,sx=Math.max(0,Math.min(W-sw,ZC.x-sw/2)),sy=Math.max(0,Math.min(H-sh,ZC.y-sh/2));return [sx+x/ZC.k,sy+y/ZC.k]}   // (11 dic) con lo zoom il tocco va riportato sulla scena
+  return [x,y]};
 window.addEventListener('resize',resizeDisplay);window.addEventListener('orientationchange',()=>setTimeout(resizeDisplay,200));
 resizeDisplay();
 document.addEventListener('pointerdown',e=>{if(e.target.id==='bSkip')return;finishText()});
@@ -2253,7 +2255,7 @@ document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(SILENT_EL)SILENT_EL.pause()}else if(AU.ctx)unmuteSilentSwitch();if(AU.ctx){if(document.hidden)AU.ctx.suspend();else AU.ctx.resume()}});
 
 /* aggiornamento automatico: se sul server c'e' una versione piu' nuova di questa, ricarica una volta (cancella anche le copie salvate) */
-const BUILD='11 dic 15:10';
+const BUILD='11 dic 15:50';
 {const ve=document.getElementById('ver');if(ve)ve.textContent='v. '+BUILD;
  if(location.protocol.startsWith('http')){
   fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{

@@ -1665,8 +1665,19 @@ async function novIndizio(s,p,quale){const F={frontale:false};
   await s.dici(p,'«Direzione Centro: ai minuti quattro, sedici, ventotto, quaranta, cinquantadue.»',F);
   await s.dici(p,'«Direzione Periferia: ai minuti dieci, ventidue, trentaquattro, quarantasei… e cinquantotto.»',F);
   await pausa(.6);NOV.cart=0}
+/* (11 dic, Graziano) con lo zoom i tre personaggi fermi sono disegnati dagli originali ad alta risoluzione (window.CUP): Nick, Georgia e Anna di profilo.
+   Chi cammina torna allo sprite normale. Originali: _strumenti/c2_novoli_primipiani.py */
+function novPrimiPiani(s){window.CUP=[];const z=window.__ZC&&window.__ZC.k>1.02;NOV.z=z;
+  const p=s.giocatore,G=s.attori.donna,An=s.attori.anna;
+  for(const [a,dx,sx] of [[G,'cu_georgia_profdx',null],[p,'cu_nick_profdx','cu_nick_profsx'],[An,null,'cu_anna_profsx']]){if(!a)continue;
+    const fermo=!a.path.length&&a.state!=='walk',ok=z&&fermo&&a._nov!==false;
+    if(!z||!fermo||(a===An&&a.x<0)){if(a._cu){a.visibile=true;a._cu=false}continue}
+    if(!a.visibile&&!a._cu)continue;
+    a.visibile=false;a._cu=true;const h=a.altezza()*.97;
+    if(a.dir==='W')window.CUP.push(sx?cuQ(sx,a.x,a.y,h):cuQ(dx,a.x,a.y,h,true));else window.CUP.push(dx?cuQ(dx,a.x,a.y,h):cuQ(sx,a.x,a.y,h,true))}
+  if(z&&NOV.cart)window.CUP.push({fn:(c,ox)=>novCartello(c,ox)})}
 /* (11 dic) primo piano del cartello degli orari: foglio bagnato e strappato, disegnato a 480x240 */
-function novCartello(gg){const e=Math.min(1,(NOV.t-NOV.tc)/.35);if(!NOV.cart||e<=0)return;
+function novCartello(gg,schermo){const e=Math.min(1,(NOV.t-NOV.tc)/.35);if(!NOV.cart||e<=0)return;
   if(!NOV.CO){const O=document.createElement('canvas');O.width=240;O.height=200;const c=O.getContext('2d');
     c.fillStyle='#e9e2c6';c.beginPath();c.moveTo(4,4);c.lineTo(236,4);c.lineTo(236,150);for(let x=236;x>=4;x-=8)c.lineTo(x,150+((x*37)%23)+(x>120?10:0));c.closePath();c.fill();   // carta, strappata in basso
     for(let i=0;i<9;i++){c.globalAlpha=.08+.05*(i%3);c.fillStyle='#8a8a7a';c.beginPath();c.ellipse(30+((i*67)%190),40+((i*41)%110),14+(i%4)*6,9+(i%3)*5,0,0,7);c.fill()}c.globalAlpha=1;   // macchie d'acqua
@@ -1678,7 +1689,7 @@ function novCartello(gg){const e=Math.min(1,(NOV.t-NOV.tc)/.35);if(!NOV.cart||e<
     c.globalAlpha=.55;c.fillText(':58',198,120);c.globalAlpha=1;   // l'ultimo numero e' sbiadito
     c.fillStyle='rgba(60,70,80,.25)';c.fillRect(150,96,50,30);   // alone di pioggia sopra gli orari
     NOV.CO=O}
-  const w=120*e,h=100*e;gg.save();gg.fillStyle='rgba(0,0,0,'+(.55*e)+')';gg.fillRect(0,0,W,H);gg.imageSmoothingEnabled=false;gg.drawImage(NOV.CO,120-w/2,54-h/2,w,h);gg.restore()}
+  const w=120*e,h=100*e;gg.save();gg.fillStyle='rgba(0,0,0,'+(.55*e)+')';gg.fillRect(0,0,typeof schermo==='number'?W+2*schermo:W,H);gg.imageSmoothingEnabled=false;const X0=typeof schermo==='number'?schermo:0;gg.drawImage(NOV.CO,X0+120-w/2,54-h/2,w,h);gg.restore()}
 registraScena({
   id:'c2-novoli',inventario:true,sfondo:'img/scene/firenze-via-di-novoli-pioggia.png',
   giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:-14,y:104,dir:'E'},
@@ -1687,20 +1698,20 @@ registraScena({
   rif:[95,.974],audioPassi:true,ambiente:{stanza:0,vento:.35,pioggia:.35,fuoco:0},suggerimento:'',senzaEtichette:true,
   oggetti:[{baseY:88,disegna(gg,s){novPalo(gg,s)}}],
   punti:[
-    {nome:'TABELLONE',rect:[61,46,20,11],cammina:{x:56,y:90,dir:'N'},visibile:()=>NOV.fase==='gioco',usa:async(s,p)=>{await s.dici(p,'Le cifre sono mezze spente. Vediamo se riesco a rimetterle a posto.',{frontale:false});NOV.fase='tabellone';s.vaiScena('c2-tabellone')}},
-    {nome:'OROLOGIO',rect:[66,39,10,7],cammina:{x:56,y:90,dir:'N'},visibile:()=>NOV.fase==='gioco',usa:async(s,p)=>novIndizio(s,p,'orologio')},
-    {nome:'ORARI',rect:[70,64,7,8],cammina:{x:66,y:89,dir:'N'},visibile:()=>NOV.fase==='gioco',usa:async(s,p)=>novIndizio(s,p,'cartello')}],
+    {nome:'TABELLONE',rect:[61,46,20,11],cammina:{x:53,y:90.5,dir:'N'},visibile:()=>NOV.fase==='gioco',usa:async(s,p)=>{await s.dici(p,'Le cifre sono mezze spente. Vediamo se riesco a rimetterle a posto.',{frontale:false});NOV.fase='tabellone';s.vaiScena('c2-tabellone')}},
+    {nome:'OROLOGIO',rect:[66,39,10,7],cammina:{x:53,y:90.5,dir:'N'},visibile:()=>NOV.fase==='gioco',usa:async(s,p)=>novIndizio(s,p,'orologio')},
+    {nome:'ORARI',rect:[70,64,7,8],cammina:{x:56,y:90,dir:'N'},visibile:()=>NOV.fase==='gioco',usa:async(s,p)=>novIndizio(s,p,'cartello')}],
   parla:{
     anna:async(s,a,p)=>{const F={frontale:false};await s.dici(a,'Il mio è quello per la Periferia. Mi basta sapere tra quanti minuti passa.',F)},
     donna:async(s,a,p)=>{const F={frontale:false};await s.dici(a,'Il nostro è quello per il Centro, verso Palazzo Vecchio.',F)}},
-  aggiorna(s,dt){NOV.t+=dt;NOV.dt=dt},
-  sopra(gg,s){novPioggia(gg,Math.min(.1,NOV.dt||0));novCartello(gg)},
+  aggiorna(s,dt){NOV.t+=dt;NOV.dt=dt;novPrimiPiani(s)},
+  sopra(gg,s){novPioggia(gg,Math.min(.1,NOV.dt||0));if(!NOV.z)novCartello(gg)},
   entra(s){NOV.t=0;NOV.cart=0;zoomCam(1,120,60,2,true);fadeTo(0,2);document.getElementById('bHint').style.display='none';A.setRain&&A.setRain(.35,false);
     A.musicStart&&A.musicStart('mystery',4);A.musicVol&&A.musicVol(.3,3);A.tensione&&A.tensione(.05);
     const p=s.giocatore,G=s.attori.donna,An=s.attori.anna,F={frontale:false},g=t=>s.dici(G,t,F),n=t=>s.dici(p,t,F),an=t=>s.dici(An,t,F);
     const posa=()=>{p.x=48;p.y=90.5;p.dir='E';G.x=36;G.y=93;G.dir='E';An.x=63;An.y=88.5;An.dir='W';for(const q of [p,G,An]){q.state='idle';q.visibile=true}};
-    if(NOV.fase!=='arrivo'){posa();
-      if(NOV.fase==='risolto')s.sequenza(async()=>{zoomCam(2,62,67,1.6,true);await pausa(1.4);   // enigma risolto: Anna da' i biglietti (inquadratura stretta)
+    if(NOV.fase!=='arrivo'){posa();zoomCam(2,62,67,1.6,true);
+      if(NOV.fase==='risolto')s.sequenza(async()=>{await pausa(1.4);   // enigma risolto: Anna da' i biglietti (inquadratura stretta)
         await an('Dodici minuti… allora ce la faccio. Grazie! Ecco, questi sono vostri.');
         A.giveItem('biglietti');try{A.sting('scoperta',.6)}catch(e){}await pausa(1);
         await g('E il nostro passa tra sei minuti. Andiamo, Nick.');
@@ -1715,15 +1726,16 @@ registraScena({
       await g('La fermata è questa. Con la tramvia arriviamo in centro in un quarto d\'ora.');
       await n('Allora prendiamo i biglietti.');
       await g('Lascia stare la macchinetta. È rotta da settimane.');
-      An.x=112;An.y=76;An.dir='W';An.visibile=true;await An.vaiA(63,88.5,false,'W');p.dir='E';G.dir='E';
-      zoomCam(2,62,67,1.6);await pausa(1.6);   // (11 dic, Graziano) zoom: i tre personaggi e il tabellone degli orari
+      An.x=-16;An.y=106;An.dir='E';An.visibile=true;p.dir='W';G.dir='W';   // (11 dic, Graziano) Anna arriva dalla stessa parte dei protagonisti
+      await An.vaiA(63,88.5,false,'W');An.dir='W';p.dir='E';G.dir='E';
+      zoomCam(2,62,67,1.6);await pausa(1.6);   // lo zoom resta: si gioca cosi'   // (11 dic, Graziano) zoom: i tre personaggi e il tabellone degli orari
       await n('Mi scusi… sa dove si possono comprare i biglietti, qui vicino?');
       await an('Da nessuna parte. La macchinetta è rotta e il tabaccaio oggi è chiuso.');
       await an('Però… io ne ho due. Ve li lascio volentieri, se mi date una mano con una cosa.');
       await n('Che cosa?');
       await an('Devo andare da Action, ma il tabellone degli orari è rotto. Il mio è appena passato… o forse no. Non si capisce niente.');
       await an('Se mi dite tra quanto passa il tram per la Periferia, i biglietti sono vostri.');
-      zoomCam(1,120,60,1.6);await pausa(1.4);NOV.fase='gioco'})}
+      NOV.fase='gioco'})}
 });
 /* (11 dic) PRIMO PIANO DEL TABELLONE: cifre a 7 segmenti, alcune bruciate. Si tocca un segmento per accenderlo o spegnerlo, la leva per confermare.
    Giusto: Centro 6', Periferia 12'. Sbagliato: solo il suono d'errore e le cifre tornano rotte. Un tocco fuori dal tabellone torna alla fermata. */
