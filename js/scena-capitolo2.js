@@ -1669,7 +1669,7 @@ async function novIndizio(s,p,quale){const F={frontale:false};
    Chi cammina torna allo sprite normale. Originali: _strumenti/c2_novoli_primipiani.py */
 function novPrimiPiani(s){window.CUP=[];const z=window.__ZC&&window.__ZC.k>1.02;NOV.z=z;
   const p=s.giocatore,G=s.attori.donna,An=s.attori.anna;
-  for(const [a,dx,sx] of [[G,'cu_georgia_profdx',null],[p,'cu_nick_profdx','cu_nick_profsx'],[An,null,'cu_anna_profsx']]){if(!a)continue;
+  for(const [a,dx,sx] of [[G,'cu_georgia_profdx',null],[p,'cu_nick_profdx','cu_nick_profsx'],[An,null,'cu_anna_tqsx']]){if(!a)continue;
     const fermo=!a.path.length&&a.state!=='walk',ok=z&&fermo&&a._nov!==false;
     if(!z||!fermo||(a===An&&a.x<0)){if(a._cu){a.visibile=true;a._cu=false}continue}
     if(!a.visibile&&!a._cu)continue;
@@ -1693,7 +1693,7 @@ function novCartello(gg,schermo){const e=Math.min(1,(NOV.t-NOV.tc)/.35);if(!NOV.
 registraScena({
   id:'c2-novoli',inventario:true,sfondo:'img/scene/firenze-via-di-novoli-pioggia.png',
   giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:-14,y:104,dir:'E'},
-  attori:[{nome:'donna',etichetta:'GEORGIA',x:-26,y:107,dir:'E',k:.9},{nome:'anna',etichetta:'ANNA',x:300,y:77,dir:'W',k:1.12}],
+  attori:[{nome:'donna',etichetta:'GEORGIA',x:-26,y:107,dir:'E',k:.9},{nome:'anna',etichetta:'ANNA',x:300,y:77,dir:'W',k:.78}],
   area:[[-40,98],[0,95],[50,85],[112,74],[112,78],[50,93],[0,106],[-40,108]],ostacoli:[[[69,86.5],[73.5,86.5],[73.5,89],[69,89]]],
   rif:[95,.974],audioPassi:true,ambiente:{stanza:0,vento:.35,pioggia:.35,fuoco:0},suggerimento:'',senzaEtichette:true,
   oggetti:[{baseY:88,disegna(gg,s){novPalo(gg,s)}}],
@@ -1709,7 +1709,7 @@ registraScena({
   entra(s){NOV.t=0;NOV.cart=0;zoomCam(1,120,60,2,true);fadeTo(0,2);document.getElementById('bHint').style.display='none';A.setRain&&A.setRain(.35,false);
     A.musicStart&&A.musicStart('mystery',4);A.musicVol&&A.musicVol(.3,3);A.tensione&&A.tensione(.05);
     const p=s.giocatore,G=s.attori.donna,An=s.attori.anna,F={frontale:false},g=t=>s.dici(G,t,F),n=t=>s.dici(p,t,F),an=t=>s.dici(An,t,F);
-    const posa=()=>{p.x=48;p.y=90.5;p.dir='E';G.x=36;G.y=93;G.dir='E';An.x=63;An.y=88.5;An.dir='W';for(const q of [p,G,An]){q.state='idle';q.visibile=true}};
+    const posa=()=>{p.x=48;p.y=90.5;p.dir='E';G.x=36;G.y=93;G.dir='E';An.x=62;An.y=90;An.dir='W';for(const q of [p,G,An]){q.state='idle';q.visibile=true}};
     if(NOV.fase!=='arrivo'){posa();zoomCam(2,62,67,1.6,true);
       if(NOV.fase==='risolto')s.sequenza(async()=>{await pausa(1.4);   // enigma risolto: Anna da' i biglietti (inquadratura stretta)
         await an('Dodici minuti… allora ce la faccio. Grazie! Ecco, questi sono vostri.');
@@ -1727,7 +1727,7 @@ registraScena({
       await n('Allora prendiamo i biglietti.');
       await g('Lascia stare la macchinetta. È rotta da settimane.');
       An.x=-16;An.y=106;An.dir='E';An.visibile=true;p.dir='W';G.dir='W';   // (11 dic, Graziano) Anna arriva dalla stessa parte dei protagonisti
-      await An.vaiA(63,88.5,false,'W');An.dir='W';p.dir='E';G.dir='E';
+      await An.vaiA(62,90,false,'W');An.dir='W';p.dir='E';G.dir='E';
       zoomCam(2,62,67,1.6);await pausa(1.6);   // lo zoom resta: si gioca cosi'   // (11 dic, Graziano) zoom: i tre personaggi e il tabellone degli orari
       await n('Mi scusi… sa dove si possono comprare i biglietti, qui vicino?');
       await an('Da nessuna parte. La macchinetta è rotta e il tabaccaio oggi è chiuso.');
