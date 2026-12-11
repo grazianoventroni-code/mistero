@@ -1695,7 +1695,7 @@ function novCartello(gg,schermo){const e=Math.min(1,(NOV.t-NOV.tc)/.35);if(!NOV.
 registraScena({
   id:'c2-novoli',inventario:true,sfondo:'img/scene/firenze-via-di-novoli-pioggia.png',
   giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:-14,y:104,dir:'E'},
-  attori:[{nome:'donna',etichetta:'GEORGIA',x:-26,y:107,dir:'E',k:.9},{nome:'anna',etichetta:'ANNA',x:300,y:77,dir:'W',k:1.07}],
+  attori:[{nome:'donna',etichetta:'GEORGIA',x:-26,y:107,dir:'E',k:.9},{nome:'anna',etichetta:'ANNA',x:300,y:77,dir:'W',k:1.11}],
   area:[[-40,98],[0,95],[50,85],[112,74],[112,78],[50,93],[0,106],[-40,108]],ostacoli:[[[69,86.5],[73.5,86.5],[73.5,89],[69,89]]],
   rif:[95,.974],audioPassi:true,ambiente:{stanza:0,vento:.35,pioggia:.35,fuoco:0},suggerimento:'',senzaEtichette:true,
   oggetti:[{baseY:88,disegna(gg,s){novPalo(gg,s)}}],
