@@ -1670,8 +1670,8 @@ async function novIndizio(s,p,quale){const F={frontale:false};
 function novPrimiPiani(s){window.CUP=[];const z=window.__ZC&&window.__ZC.k>1.02;NOV.z=z;
   const p=s.giocatore,G=s.attori.donna,An=s.attori.anna;
   // (11 dic, Graziano) Nick e Anna parlano e gesticolano (pose cu_nick_t0..7 e cu_anna_t0..7, disegnate girate verso sinistra: specchiate se guardano a destra)
-  const nT='cu_nick_t'+parlaF(p,NOV.t,.9),aT='cu_anna_t'+parlaF(An,NOV.t,.4);
-  for(const [a,dx,sx] of [[G,'cu_georgia_profdx',null],[p,null,nT],[An,null,aT]]){if(!a)continue;
+  const nT='cu_nick_t'+parlaF(p,NOV.t,.9),aT='cu_anna_t'+parlaF(An,NOV.t,.4),gT='cu_georgia_t'+parlaF(null,NOV.t,.2);   // Georgia (per ora) non gesticola: solo ferma e battito di ciglia
+  for(const [a,dx,sx] of [[G,gT,null],[p,null,nT],[An,null,aT]]){if(!a)continue;
     const fermo=!a.path.length&&a.state!=='walk',ok=z&&fermo&&a._nov!==false;
     if(!z||!fermo||(a===An&&a.x<0)){if(a._cu){a.visibile=true;a._cu=false}continue}
     if(!a.visibile&&!a._cu)continue;
