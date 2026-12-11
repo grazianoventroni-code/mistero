@@ -1660,9 +1660,25 @@ function novPalo(gg,s){const O=document.createElement('canvas');O.width=480;O.he
   gg.save();gg.imageSmoothingEnabled=false;gg.drawImage(O,0,0,W,H);gg.restore()}
 async function novIndizio(s,p,quale){const F={frontale:false};
   if(quale==='orologio'){await s.dici(p,'L\'orologio della fermata segna le diciassette e quarantasei.',F);return}
+  NOV.cart=1;NOV.tc=NOV.t;await pausa(.5);   // (11 dic, Graziano) si vede il cartello in primo piano, mentre Nick lo legge
   await s.dici(p,'Il cartello degli orari è fradicio e strappato. Si legge solo:',F);
   await s.dici(p,'«Direzione Centro: ai minuti quattro, sedici, ventotto, quaranta, cinquantadue.»',F);
-  await s.dici(p,'«Direzione Periferia: ai minuti dieci, ventidue, trentaquattro, quarantasei… e cinquantotto.»',F)}
+  await s.dici(p,'«Direzione Periferia: ai minuti dieci, ventidue, trentaquattro, quarantasei… e cinquantotto.»',F);
+  await pausa(.6);NOV.cart=0}
+/* (11 dic) primo piano del cartello degli orari: foglio bagnato e strappato, disegnato a 480x240 */
+function novCartello(gg){const e=Math.min(1,(NOV.t-NOV.tc)/.35);if(!NOV.cart||e<=0)return;
+  if(!NOV.CO){const O=document.createElement('canvas');O.width=240;O.height=200;const c=O.getContext('2d');
+    c.fillStyle='#e9e2c6';c.beginPath();c.moveTo(4,4);c.lineTo(236,4);c.lineTo(236,150);for(let x=236;x>=4;x-=8)c.lineTo(x,150+((x*37)%23)+(x>120?10:0));c.closePath();c.fill();   // carta, strappata in basso
+    for(let i=0;i<9;i++){c.globalAlpha=.08+.05*(i%3);c.fillStyle='#8a8a7a';c.beginPath();c.ellipse(30+((i*67)%190),40+((i*41)%110),14+(i%4)*6,9+(i%3)*5,0,0,7);c.fill()}c.globalAlpha=1;   // macchie d'acqua
+    c.fillStyle='#d9662a';c.fillRect(4,4,232,22);c.fillStyle='#fff6e0';c.font='bold 13px monospace';c.textAlign='center';c.fillText('TRAMVIA  LINEA 1',120,20);
+    c.fillStyle='#2a2a2a';c.font='bold 11px monospace';c.textAlign='left';
+    c.fillText('Fermata: VIA DI NOVOLI',14,44);
+    c.font='bold 10px monospace';c.fillText('direzione CENTRO',14,68);c.font='10px monospace';c.fillText('ai minuti  :04  :16  :28  :40  :52',14,82);
+    c.font='bold 10px monospace';c.fillText('direzione PERIFERIA',14,106);c.font='10px monospace';c.fillText('ai minuti  :10  :22  :34  :46',14,120);
+    c.globalAlpha=.55;c.fillText(':58',198,120);c.globalAlpha=1;   // l'ultimo numero e' sbiadito
+    c.fillStyle='rgba(60,70,80,.25)';c.fillRect(150,96,50,30);   // alone di pioggia sopra gli orari
+    NOV.CO=O}
+  const w=120*e,h=100*e;gg.save();gg.fillStyle='rgba(0,0,0,'+(.55*e)+')';gg.fillRect(0,0,W,H);gg.imageSmoothingEnabled=false;gg.drawImage(NOV.CO,120-w/2,54-h/2,w,h);gg.restore()}
 registraScena({
   id:'c2-novoli',inventario:true,sfondo:'img/scene/firenze-via-di-novoli-pioggia.png',
   giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:-14,y:104,dir:'E'},
@@ -1678,13 +1694,13 @@ registraScena({
     anna:async(s,a,p)=>{const F={frontale:false};await s.dici(a,'Il mio è quello per la Periferia. Mi basta sapere tra quanti minuti passa.',F)},
     donna:async(s,a,p)=>{const F={frontale:false};await s.dici(a,'Il nostro è quello per il Centro, verso Palazzo Vecchio.',F)}},
   aggiorna(s,dt){NOV.t+=dt;NOV.dt=dt},
-  sopra(gg,s){novPioggia(gg,Math.min(.1,NOV.dt||0))},
-  entra(s){NOV.t=0;fadeTo(0,2);document.getElementById('bHint').style.display='none';A.setRain&&A.setRain(.35,false);
+  sopra(gg,s){novPioggia(gg,Math.min(.1,NOV.dt||0));novCartello(gg)},
+  entra(s){NOV.t=0;NOV.cart=0;zoomCam(1,120,60,2,true);fadeTo(0,2);document.getElementById('bHint').style.display='none';A.setRain&&A.setRain(.35,false);
     A.musicStart&&A.musicStart('mystery',4);A.musicVol&&A.musicVol(.3,3);A.tensione&&A.tensione(.05);
     const p=s.giocatore,G=s.attori.donna,An=s.attori.anna,F={frontale:false},g=t=>s.dici(G,t,F),n=t=>s.dici(p,t,F),an=t=>s.dici(An,t,F);
     const posa=()=>{p.x=48;p.y=90.5;p.dir='E';G.x=36;G.y=93;G.dir='E';An.x=63;An.y=88.5;An.dir='W';for(const q of [p,G,An]){q.state='idle';q.visibile=true}};
     if(NOV.fase!=='arrivo'){posa();
-      if(NOV.fase==='risolto')s.sequenza(async()=>{await pausa(1.4);   // enigma risolto: Anna da' i biglietti
+      if(NOV.fase==='risolto')s.sequenza(async()=>{zoomCam(2,62,67,1.6,true);await pausa(1.4);   // enigma risolto: Anna da' i biglietti (inquadratura stretta)
         await an('Dodici minuti… allora ce la faccio. Grazie! Ecco, questi sono vostri.');
         A.giveItem('biglietti');try{A.sting('scoperta',.6)}catch(e){}await pausa(1);
         await g('E il nostro passa tra sei minuti. Andiamo, Nick.');
@@ -1699,14 +1715,15 @@ registraScena({
       await g('La fermata è questa. Con la tramvia arriviamo in centro in un quarto d\'ora.');
       await n('Allora prendiamo i biglietti.');
       await g('Lascia stare la macchinetta. È rotta da settimane.');
-      An.x=112;An.y=76;An.dir='W';An.visibile=true;await An.vaiA(63,88.5,false,'W');p.dir='E';G.dir='E';await pausa(.4);   // Anna arriva dal fondo del marciapiede
+      An.x=112;An.y=76;An.dir='W';An.visibile=true;await An.vaiA(63,88.5,false,'W');p.dir='E';G.dir='E';
+      zoomCam(2,62,67,1.6);await pausa(1.6);   // (11 dic, Graziano) zoom: i tre personaggi e il tabellone degli orari
       await n('Mi scusi… sa dove si possono comprare i biglietti, qui vicino?');
       await an('Da nessuna parte. La macchinetta è rotta e il tabaccaio oggi è chiuso.');
       await an('Però… io ne ho due. Ve li lascio volentieri, se mi date una mano con una cosa.');
       await n('Che cosa?');
       await an('Devo andare da Action, ma il tabellone degli orari è rotto. Il mio è appena passato… o forse no. Non si capisce niente.');
       await an('Se mi dite tra quanto passa il tram per la Periferia, i biglietti sono vostri.');
-      NOV.fase='gioco'})}
+      zoomCam(1,120,60,1.6);await pausa(1.4);NOV.fase='gioco'})}
 });
 /* (11 dic) PRIMO PIANO DEL TABELLONE: cifre a 7 segmenti, alcune bruciate. Si tocca un segmento per accenderlo o spegnerlo, la leva per confermare.
    Giusto: Centro 6', Periferia 12'. Sbagliato: solo il suono d'errore e le cifre tornano rotte. Un tocco fuori dal tabellone torna alla fermata. */
