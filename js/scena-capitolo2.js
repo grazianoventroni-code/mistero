@@ -1680,9 +1680,9 @@ function novPrimiPiani(s){window.CUP=[];const z=window.__ZC&&window.__ZC.k>1.02&
     if(a.dir==='W')window.CUP.push(sx?cuQ(sx,a.x,a.y,h):cuQ(dx,a.x,a.y,h,true));else window.CUP.push(dx?cuQ(dx,a.x,a.y,h):cuQ(sx,a.x,a.y,h,true))}
   if(z&&NOV.cart)window.CUP.push({fn:(c,ox)=>novCartello(c,ox)})}
 /* (11 dic, Graziano) il tram che arriva: livello ritagliato (_strumenti/c2_tram.py) che avanza lungo i binari dal punto di fuga, rallentando */
-const NOV_TRAM=mkImg('img/scene/tram-novoli-tram-pioggia.png');
+const NOV_TRAM=mkImg('img/scene/tram-novoli-tram-pioggia.png'),NOV_LAMP=mkImg('img/scene/tram-novoli-palo-pioggia.png');   // il lampione torna davanti al tram fermo
 function novTram(gg){if(NOV.tram===undefined||NOV.tram===null||!NOV_TRAM.complete)return;const e=Math.min(1,(NOV.t-NOV.tram)/3.4),k=1-Math.pow(1-e,3),sc=.1+.9*k,VX=150,VY=63;
-  gg.save();gg.globalAlpha=Math.min(1,e*5);gg.imageSmoothingEnabled=false;gg.drawImage(NOV_TRAM,VX*(1-sc),VY*(1-sc),W*sc,H*sc);gg.restore()}
+  gg.save();gg.globalAlpha=Math.min(1,e*5);gg.imageSmoothingEnabled=false;gg.drawImage(NOV_TRAM,VX*(1-sc),VY*(1-sc),W*sc,H*sc);if(e>=1&&NOV_LAMP.complete)gg.drawImage(NOV_LAMP,0,0,W,H);gg.restore()}
 /* (11 dic) primo piano del cartello degli orari: foglio bagnato e strappato, disegnato a 480x240 */
 function novCartello(gg,schermo){const e=Math.min(1,(NOV.t-NOV.tc)/.35);if(!NOV.cart||e<=0)return;
   if(!NOV.CO){const O=document.createElement('canvas');O.width=240;O.height=200;const c=O.getContext('2d');
@@ -1752,28 +1752,33 @@ registraScena({
    Sfondo: _strumenti/c2_tram.py (interno con la pioggia sui finestrini). Il corridoio va dal fondo (y~70) verso chi guarda (y~120).
    Prospettiva: orizzonte all'altezza della porta in fondo (y 36); a y 100 un uomo ha scala 2,15. Prova: ?c2-tram */
 const TRM={t:0};
+/* Lillo (a destra) e Greg (a sinistra) seduti sui sedili davanti, visti di fronte: originali ad alta risoluzione (_strumenti/c2_tram_seduti.py)
+   scalati con la prospettiva della scena (piedi sul pavimento davanti al sedile; da seduti ~76% dell'altezza in piedi) */
+function trmSeduto(gg,s,nome,x,yf){const im=cuImg('seduto_'+nome);if(!im.complete||!im.naturalWidth)return;const p=s.giocatore;
+  const base=p?p.altezza()/s.scala(p.y):33,h=base*s.scala(yf)*.76,w=h*im.naturalWidth/im.naturalHeight;
+  gg.save();gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(im,x-w/2,yf-h,w,h);gg.restore()}
 registraScena({
   id:'c2-tram',inventario:true,sfondo:'img/scene/tram-novoli-interno-pioggia.png',
   giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:112,y:128,dir:'N'},
   attori:[{nome:'donna',etichetta:'GEORGIA',x:130,y:130,dir:'N',k:.9},
-    {nome:'kurt-cobain',etichetta:'KURT',x:123,y:70,dir:'S'},
-    {nome:'lillo',etichetta:'LILLO',x:115,y:84,dir:'E'},
-    {nome:'greg',etichetta:'GREG',x:129,y:84.5,dir:'W'}],
+    {nome:'kurt-cobain',etichetta:'KURT',x:119,y:90,dir:'S'},   // (11 dic, Graziano) Kurt in piedi nel corridoio, non troppo in fondo
+    {nome:'lillo',etichetta:'LILLO',x:166,y:60,dir:'S',visibile:false},{nome:'greg',etichetta:'GREG',x:47,y:58,dir:'S',visibile:false}],   // seduti: disegnati in oggetti[] (servono per le battute)
+  oggetti:[{baseY:104,disegna(gg,s){trmSeduto(gg,s,'greg',47,104)}},{baseY:106,disegna(gg,s){trmSeduto(gg,s,'lillo',166,106)}}],
   area:[[90,135],[150,135],[146,104],[138,72],[110,72],[100,104]],
   orizzonte:36,rif:[100,2.15],audioPassi:true,ambiente:{stanza:.35,vento:0,pioggia:.2,fuoco:0},suggerimento:'',senzaEtichette:true,
-  aggiorna(s,dt){TRM.t+=dt},
+  aggiorna(s,dt){TRM.t+=dt;for(const n of ['lillo','greg'])if(s.attori[n])s.attori[n].visibile=false},   // seduti: disegnati da trmSeduto
   entra(s){TRM.t=0;fadeTo(0,1.6);document.getElementById('bHint').style.display='none';A.setRain&&A.setRain(.2,true);
     A.musicStart&&A.musicStart('mystery',3);A.musicVol&&A.musicVol(.25,3);
     const p=s.giocatore,G=s.attori.donna;if(p){p.x=112;p.y=128;p.dir='N'}if(G){G.x=130;G.y=130;G.dir='N'}
     s.sequenza(async()=>{await pausa(.6);
-      await Promise.all([p.vaiA(100,112,false,'N'),(async()=>{await pausa(.5);await G.vaiA(139,112,false,'N')})()]);   // entrano e si fermano ai lati del corridoio: i passeggeri restano in vista
+      await Promise.all([p.vaiA(92,116,false,'N'),(async()=>{await pausa(.5);await G.vaiA(145,117,false,'N')})()]);   // entrano e si fermano ai lati del corridoio: i passeggeri restano in vista
       await pausa(1.5);A.setHint('CONTINUA…',true)})}
 });
 /* (11 dic) PRIMO PIANO DEL TABELLONE: cifre a 7 segmenti, alcune bruciate. Si tocca un segmento per accenderlo o spegnerlo, la leva per confermare.
    Giusto: Centro 6', Action 12'. Sbagliato: solo il suono d'errore e le cifre tornano rotte. Un tocco fuori dal tabellone torna alla fermata. */
 const TAB_SEG={a:[1,0,10,2.4],b:[10,1,2.4,10],c:[10,12,2.4,10],d:[1,21.6,10,2.4],e:[-.4,12,2.4,10],f:[-.4,1,2.4,10],g:[1,10.8,10,2.4]};
 const TAB_OK=[['a','c','d','e','f','g'],['b','c'],['a','b','d','e','g']];
-const TAB_ROTTO=()=>[['a','c','d','e','f','g'],['c'],['a','b','d','g']];   // (11 dic, Graziano) la riga del Centro funziona gia' (6'), e' rotta solo quella di Action (12')
+const TAB_ROTTO=()=>[['a','c','d','e','f','g'],[],['g']];   // (11 dic, Graziano) la riga del Centro funziona gia' (6'), e' rotta solo quella di Action (12')
 const TAB={cif:[],pos:[[168,30],[154,70],[170,70]],t:0,fl:0,ok:false,fine:false,errT:-9};
 const tabLeva={x:206,y:52,w:14,h:30};
 registraScena({
