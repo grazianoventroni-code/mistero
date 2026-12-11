@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <script>/* (12 nov) pulizia: a ogni versione nuova si tolgono service worker e memoria vecchi e si ricarica una volta.
    Un service worker rimasto da versioni precedenti serviva script e indice delle voci superati (le voci non si sentivano). BUILD0 lo aggiorna pubblica.py. */
-(function(){var BUILD0='11 dic 11:00';try{if(!('serviceWorker' in navigator)||localStorage.getItem('mistero-build')===BUILD0)return;localStorage.setItem('mistero-build',BUILD0);window.__pulizia=1;
+(function(){var BUILD0='11 dic 11:40';try{if(!('serviceWorker' in navigator)||localStorage.getItem('mistero-build')===BUILD0)return;localStorage.setItem('mistero-build',BUILD0);window.__pulizia=1;
  var t=setTimeout(function(){location.reload()},4000);
  Promise.all([navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}),
    window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0]).then(function(){clearTimeout(t);location.reload()},function(){clearTimeout(t);location.reload()})}catch(e){}})();</script>
@@ -81,11 +81,11 @@ button:active{background:#1a2438;transform:translate(1px,1px)}
 <div id="probe" style="position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"></div>
 <div id="rot"><i></i><div>RUOTA IL TELEFONO<br>IN ORIZZONTALE</div></div>
 
-<script src="js/motore.js?v=11dic1100"></script>
-<script src="js/scena-demo.js?v=11dic1100"></script>
-<script src="js/scena-tutti.js?v=11dic1100"></script>
-<script src="js/scena-ramones.js?v=11dic1100"></script>
-<script src="js/scena-capitolo2.js?v=11dic1100"></script>
+<script src="js/motore.js?v=11dic1140"></script>
+<script src="js/scena-demo.js?v=11dic1140"></script>
+<script src="js/scena-tutti.js?v=11dic1140"></script>
+<script src="js/scena-ramones.js?v=11dic1140"></script>
+<script src="js/scena-capitolo2.js?v=11dic1140"></script>
 <script>
 (()=>{
 "use strict";
@@ -377,6 +377,9 @@ const STING={
   glitch(t){for(const [m,p,v] of [[38,-.5,.07],[39,.5,.06],[45,-.2,.045],[50,.3,.04],[51,0,.035]])note({t,f:mf(m),dur:1.9,vol:v,type:'sawtooth',det:[-10,10],cut:620,q:2,att:.35,rel:1.8,vib:6,send:.3,rev:.9,pan:p});   // (11 dic, Graziano) niente bip ne' effetti elettronici: un accordo d'archi dissonante di suspense
     note({t,f:mf(26),dur:2.4,vol:.15,type:'sine',att:.3,rel:2,cut:180});mBell(t+.05,38,.05,4)},
   tazzina(t){mBell(t,91,.22,.45);mBell(t+.004,103,.08,.25);mBell(t+.1,94,.12,.35);mBell(t+.17,91,.05,.3)},   // (10 dic) la tazzina del prete al bar: un tintinnio piccolo
+  chiesa(t){mBell(t,38,.16,7);mBell(t+.015,50,.05,6);note({t,f:mf(26),dur:5,vol:.12,type:'sine',att:.02,rel:3.5,cut:200});   // (11 dic) «chiesa nera»: rintocco lontano con un accordo cupo e sospeso
+    for(const [m,p,v] of [[45,-.4,.04],[48,.4,.035],[51,0,.03],[56,.2,.02]])note({t:t+.05,f:mf(m),dur:3.2,vol:v,type:'sawtooth',det:[-9,9],cut:700,q:2,att:.6,rel:2.6,vib:5,send:.35,rev:.9,pan:p});
+    for(let i=0;i<4;i++)note({t:t+.5+i*.32,f:mf(81-i*3),dur:.25,vol:.016,type:'sine',att:.02,rel:1.2,send:.6,rev:.9,pan:Math.sin(i*2)*.6})},
   rintocco(t){mBell(t,38,.15,7);mBell(t+.015,50,.05,6);note({t,f:mf(26),dur:5,vol:.11,type:'sine',att:.02,rel:3.5,cut:200})},   // (10 dic) il libro compare davanti a Georgia
   ponte(t){mBell(t,43,.11,5);mBell(t+1.5,38,.1,6);note({t,f:mf(31),dur:4.5,vol:.09,type:'sine',att:1,rel:2.5,cut:260})},
   simbolo(t){for(let i=0;i<6;i++)note({t:t+i*.13,f:mf(82+i*2.5),dur:.2,vol:.025,type:'sine',att:.02,rel:.9,send:.5,rev:.8,pan:Math.sin(i*2.1)})},
@@ -2243,7 +2246,7 @@ document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(SILENT_EL)SILENT_EL.pause()}else if(AU.ctx)unmuteSilentSwitch();if(AU.ctx){if(document.hidden)AU.ctx.suspend();else AU.ctx.resume()}});
 
 /* aggiornamento automatico: se sul server c'e' una versione piu' nuova di questa, ricarica una volta (cancella anche le copie salvate) */
-const BUILD='11 dic 11:00';
+const BUILD='11 dic 11:40';
 {const ve=document.getElementById('ver');if(ve)ve.textContent='v. '+BUILD;
  if(location.protocol.startsWith('http')){
   fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{

@@ -1609,8 +1609,9 @@ registraScena({
       // (10 dic) dialogo di Graziano
       await g('Raccontami il tuo sogno. Dall\'inizio alla fine.');
       await n('Era un sogno strano. Vivido, confuso… ma in qualche modo reale.');
-      await n('C\'era il Ponte del Diavolo, il simbolo inciso sulla pietra. Poi c\'era una piccola chiesa… una chiesa nera…');
-      try{A.sting('rintocco',.5)}catch(e){}BAR.ts=BAR.t;await pausa(1.6);   // rintocco lontano e il piccolo sussulto del prete
+      await n('C\'era il Ponte del Diavolo, il simbolo inciso sulla pietra. Poi c\'era una piccola chiesa…');
+      {const pr=n('…una chiesa nera…');try{A.sting('chiesa',.9)}catch(e){}BAR.ts=BAR.t;await pr}   // (11 dic, Graziano) sulle parole «chiesa nera»: suono di mistero e sussulto del prete, insieme
+      await pausa(1.4);
       await n('…e poi c\'era il ristorante. E tu… c\'eri tu.');
       await pausa(2.4);   // Georgia lo guarda, scossa, in silenzio
       await n('Io non so chi sei. Non so nemmeno il tuo nome… Io mi chiamo Nick.');
