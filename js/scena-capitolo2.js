@@ -1755,7 +1755,7 @@ const TRM={t:0};
 /* Lillo (a destra) e Greg (a sinistra) seduti sui sedili davanti, visti di fronte: originali ad alta risoluzione (_strumenti/c2_tram_seduti.py)
    scalati con la prospettiva della scena (piedi sul pavimento davanti al sedile; da seduti ~76% dell'altezza in piedi) */
 function trmSeduto(gg,s,nome,x,yf){const im=cuImg('seduto_'+nome);if(!im.complete||!im.naturalWidth)return;const p=s.giocatore;
-  const base=p?p.altezza()/s.scala(p.y):33,h=base*s.scala(yf)*.76,w=h*im.naturalWidth/im.naturalHeight;
+  const base=p?p.altezza()/s.scala(p.y):33,h=base*s.scala(yf)*.98,w=h*im.naturalWidth/im.naturalHeight;
   gg.save();gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(im,x-w/2,yf-h,w,h);gg.restore()}
 registraScena({
   id:'c2-tram',inventario:true,sfondo:'img/scene/tram-novoli-interno-pioggia.png',
@@ -1763,7 +1763,7 @@ registraScena({
   attori:[{nome:'donna',etichetta:'GEORGIA',x:130,y:130,dir:'N',k:.9},
     {nome:'kurt-cobain',etichetta:'KURT',x:119,y:90,dir:'S'},   // (11 dic, Graziano) Kurt in piedi nel corridoio, non troppo in fondo
     {nome:'lillo',etichetta:'LILLO',x:166,y:60,dir:'S',visibile:false},{nome:'greg',etichetta:'GREG',x:47,y:58,dir:'S',visibile:false}],   // seduti: disegnati in oggetti[] (servono per le battute)
-  oggetti:[{baseY:104,disegna(gg,s){trmSeduto(gg,s,'greg',47,104)}},{baseY:106,disegna(gg,s){trmSeduto(gg,s,'lillo',166,106)}}],
+  oggetti:[{baseY:104,disegna(gg,s){trmSeduto(gg,s,'greg',47,106)}},{baseY:106,disegna(gg,s){trmSeduto(gg,s,'lillo',166,108)}}],
   area:[[90,135],[150,135],[146,104],[138,72],[110,72],[100,104]],
   orizzonte:36,rif:[100,2.15],audioPassi:true,ambiente:{stanza:.35,vento:0,pioggia:.2,fuoco:0},suggerimento:'',senzaEtichette:true,
   aggiorna(s,dt){TRM.t+=dt;for(const n of ['lillo','greg'])if(s.attori[n])s.attori[n].visibile=false},   // seduti: disegnati da trmSeduto
