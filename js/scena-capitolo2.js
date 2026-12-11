@@ -1760,17 +1760,17 @@ registraScena({
   id:'c2-tram',inventario:true,sfondo:'img/scene/tram-novoli-interno-pioggia.png',
   giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:112,y:128,dir:'N'},
   attori:[{nome:'donna',etichetta:'GEORGIA',x:130,y:130,dir:'N',k:.9},
-    {nome:'kurt-cobain',etichetta:'KURT',x:119,y:90,dir:'S'},   // (11 dic, Graziano) Kurt in piedi nel corridoio, non troppo in fondo
+    {nome:'kurt-cobain',etichetta:'KURT',x:121,y:88,dir:'S'},   // (11 dic, Graziano) Kurt in piedi nel corridoio, non troppo in fondo
     {nome:'lillo',etichetta:'LILLO',x:166,y:60,dir:'S',visibile:false},{nome:'greg',etichetta:'GREG',x:47,y:58,dir:'S',visibile:false}],   // seduti: disegnati in oggetti[] (servono per le battute)
-  oggetti:[{baseY:104,disegna(gg,s){trmSeduto(gg,s,'greg',47,123,77)}},{baseY:106,disegna(gg,s){trmSeduto(gg,s,'lillo',167,124,77)}}],
-  area:[[90,135],[150,135],[146,104],[138,72],[110,72],[100,104]],
-  orizzonte:36,rif:[100,2.15],audioPassi:true,ambiente:{stanza:.35,vento:0,pioggia:.2,fuoco:0},suggerimento:'',senzaEtichette:true,
+  oggetti:[{baseY:104,disegna(gg,s){trmSeduto(gg,s,'greg',47,128,85)}},{baseY:106,disegna(gg,s){trmSeduto(gg,s,'lillo',168,129,85)}}],
+  area:[[94,135],[146,135],[139,100],[133,74],[115,74],[106,100]],   // (11 dic) solo il corridoio, niente piedi tra i sedili
+  orizzonte:36,rif:[100,2.5],audioPassi:true,ambiente:{stanza:.35,vento:0,pioggia:.2,fuoco:0},suggerimento:'',senzaEtichette:true,
   aggiorna(s,dt){TRM.t+=dt;for(const n of ['lillo','greg'])if(s.attori[n])s.attori[n].visibile=false},   // seduti: disegnati da trmSeduto
   entra(s){TRM.t=0;fadeTo(0,1.6);document.getElementById('bHint').style.display='none';A.setRain&&A.setRain(.2,true);
     A.musicStart&&A.musicStart('mystery',3);A.musicVol&&A.musicVol(.25,3);
     const p=s.giocatore,G=s.attori.donna;if(p){p.x=112;p.y=128;p.dir='N'}if(G){G.x=130;G.y=130;G.dir='N'}
     s.sequenza(async()=>{await pausa(.6);
-      await Promise.all([p.vaiA(92,116,false,'N'),(async()=>{await pausa(.5);await G.vaiA(145,117,false,'N')})()]);   // entrano e si fermano ai lati del corridoio: i passeggeri restano in vista
+      await Promise.all([p.vaiA(102,119,false,'N'),(async()=>{await pausa(.5);await G.vaiA(135,101,false,'N')})()]);   // entrano e si fermano ai lati del corridoio: i passeggeri restano in vista
       await pausa(1.5);A.setHint('CONTINUA…',true)})}
 });
 /* (11 dic) PRIMO PIANO DEL TABELLONE: cifre a 7 segmenti, alcune bruciate. Si tocca un segmento per accenderlo o spegnerlo, la leva per confermare.
