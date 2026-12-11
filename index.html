@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <script>/* (12 nov) pulizia: a ogni versione nuova si tolgono service worker e memoria vecchi e si ricarica una volta.
    Un service worker rimasto da versioni precedenti serviva script e indice delle voci superati (le voci non si sentivano). BUILD0 lo aggiorna pubblica.py. */
-(function(){var BUILD0='11 dic 13:30';try{if(!('serviceWorker' in navigator)||localStorage.getItem('mistero-build')===BUILD0)return;localStorage.setItem('mistero-build',BUILD0);window.__pulizia=1;
+(function(){var BUILD0='11 dic 14:30';try{if(!('serviceWorker' in navigator)||localStorage.getItem('mistero-build')===BUILD0)return;localStorage.setItem('mistero-build',BUILD0);window.__pulizia=1;
  var t=setTimeout(function(){location.reload()},4000);
  Promise.all([navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}),
    window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0]).then(function(){clearTimeout(t);location.reload()},function(){clearTimeout(t);location.reload()})}catch(e){}})();</script>
@@ -81,11 +81,11 @@ button:active{background:#1a2438;transform:translate(1px,1px)}
 <div id="probe" style="position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"></div>
 <div id="rot"><i></i><div>RUOTA IL TELEFONO<br>IN ORIZZONTALE</div></div>
 
-<script src="js/motore.js?v=11dic1330"></script>
-<script src="js/scena-demo.js?v=11dic1330"></script>
-<script src="js/scena-tutti.js?v=11dic1330"></script>
-<script src="js/scena-ramones.js?v=11dic1330"></script>
-<script src="js/scena-capitolo2.js?v=11dic1330"></script>
+<script src="js/motore.js?v=11dic1430"></script>
+<script src="js/scena-demo.js?v=11dic1430"></script>
+<script src="js/scena-tutti.js?v=11dic1430"></script>
+<script src="js/scena-ramones.js?v=11dic1430"></script>
+<script src="js/scena-capitolo2.js?v=11dic1430"></script>
 <script>
 (()=>{
 "use strict";
@@ -1209,7 +1209,13 @@ ITEMS.attrezzo={name:'Attrezzo',spr:()=>'ATTREZZO',zoom:2,text:()=>"La torcia mu
 const ATT_G={big:mkImg('img/emb/attrezzo_grande_r1.png'),ico:mkImg('img/emb/attrezzo_icona_r1.png'),cv:{}};
 function attTex(kind){const im=ATT_G[kind],k='a'+kind;if(ATT_G.cv[k]&&ATT_G.cv[k].ok)return ATT_G.cv[k].c;
   const c=document.createElement('canvas'),ok=im.complete&&im.naturalWidth>0;c.width=ok?im.naturalWidth:32;c.height=ok?im.naturalHeight:32;if(ok){c.getContext('2d').drawImage(im,0,0)}ATT_G.cv[k]={c,ok};return c}
-function itemTex(id){const k=ITEMS[id].spr();if(k==='ATTREZZO')return attTex('big');if(k==='LOG'){return logTex()}if(k==='CHIAVI')return chiaviTex('big');if(k==='FUSIBILE')return fusTex('big');if(k==='MELA')return melaTex('big');if(k==='BIGLIETTO')return bigTex('big');return sprTex(k)}
+/* (11 dic) BIGLIETTI DELLA TRAMVIA: i due biglietti che Anna regala a Nick e Georgia (disegnati qui, pixel art) */
+ITEMS.biglietti={name:'Biglietti del tram',spr:()=>'BIGLIETTI',zoom:2,text:()=>"Due biglietti della tramvia. Me li ha dati Anna: uno per me e uno per Georgia."};
+const BGT={cv:{}};
+function bigliettiTex(kind){if(BGT.cv[kind])return BGT.cv[kind];const N=kind==='ico'?32:96,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),u=N/32,r=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(Math.round(a*u),Math.round(b*u),Math.round(w*u),Math.round(h*u))};
+  const uno=(ox,oy)=>{r(ox,oy,20,12,'#3a2a12');r(ox+1,oy+1,18,10,'#efe6c8');r(ox+1,oy+1,18,3,'#d9662a');r(ox+2,oy+5,10,1,'#7a6a4a');r(ox+2,oy+7,7,1,'#7a6a4a');r(ox+1,oy+9,18,1,'#2a2a2a');r(ox+15,oy+5,3,3,'#b04a20')};
+  uno(3,7);uno(9,14);BGT.cv[kind]=c;return c}
+function itemTex(id){const k=ITEMS[id].spr();if(k==='BIGLIETTI')return bigliettiTex('big');if(k==='ATTREZZO')return attTex('big');if(k==='LOG'){return logTex()}if(k==='CHIAVI')return chiaviTex('big');if(k==='FUSIBILE')return fusTex('big');if(k==='MELA')return melaTex('big');if(k==='BIGLIETTO')return bigTex('big');return sprTex(k)}
 function iconOf(id){
   if(id==='matches')return {t:sprTex('matchbox_small'),sc:1.5};
   if(id==='log'){return {t:logTex(),sc:2}}
@@ -1221,6 +1227,7 @@ function iconOf(id){
   if(id==='mela')return {t:melaTex('ico'),sc:1};
   if(id==='biglietto')return {t:bigTex('ico'),sc:1};
   if(id==='attrezzo')return {t:attTex('ico'),sc:1};
+  if(id==='biglietti')return {t:bigliettiTex('ico'),sc:1};
   return {t:sprTex('comic_small'),sc:2}}
 function openCU(id){if(id==='biglietto'&&!S.enigmaCasello){sfx.no();return}   // (19 nov) il biglietto non si apre finche' non e' risolto l'enigma del casello
   CU.id=id;CU.t0=NOW;say(itemText(id))}
@@ -2246,7 +2253,7 @@ document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(SILENT_EL)SILENT_EL.pause()}else if(AU.ctx)unmuteSilentSwitch();if(AU.ctx){if(document.hidden)AU.ctx.suspend();else AU.ctx.resume()}});
 
 /* aggiornamento automatico: se sul server c'e' una versione piu' nuova di questa, ricarica una volta (cancella anche le copie salvate) */
-const BUILD='11 dic 13:30';
+const BUILD='11 dic 14:30';
 {const ve=document.getElementById('ver');if(ve)ve.textContent='v. '+BUILD;
  if(location.protocol.startsWith('http')){
   fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
@@ -2265,7 +2272,7 @@ window.__dbg={say,sayP,VOX,prova,CHARS,storm,SOGNO_T,AU,thunder,setRain,sprTex,i
  const API={g,W,H,RS,R,txt,ell,clamp,lerp,hash,inPoly,nearOnPoly,Actor,loadChar,CHARS,say,setHint,fade,fadeTo,setScene,scenes,mkImg,AU,drive,tone,nburst,spazio,uscita,sting,thunder,engHz,giveItem,removeItem,ITEMS,musicStart,musicStop,sfx,setRain,setFire,musicStart,musicStop,tensione:v=>{MU.ten=v},musicVol:(k,f=2)=>{if(AU.ctx&&MU.bus&&MU.name&&THEMES[MU.name])MU.bus.out.gain.setTargetAtTime(THEMES[MU.name].vol*k,AU.ctx.currentTime,f/3)},cv,wrap:wrapEl,S,refreshInv,audioInit,sayP,voxUrl,voxLoad,setEng,
    view:()=>{const r=cv.getBoundingClientRect();return {k:Math.min(r.width/DW,r.height/H),DW,OX}},now:()=>NOW};
  for(const f of (window.__ext||[])){try{f(API)}catch(e){console.error('estensione',e)}}}
-const boot=()=>{fade.a=1;fade.to=1;const dm=/[?&]demo/.test(location.search)&&scenes.demo,mg=(location.search.match(/[?&](tutti|uomini|donne|bambini|animali|furgone|ramones|capitolo2|c2-esterno|c2-scale|c2-ritorno|c2-capra|c2-simbolo|c2-primopiano|c2-viaggio|c2-casello|c2-chiosco|c2-pannello|c2-partenza|c2-viaggio2|c2-aiuola|c2-tribunale|c2-ritorno-auto|c2-viaggio3|c2-parcheggio|c2-scorcio|c2-basket|c2-basket-gioco|c2-officina-dentro|c2-officina|c2-medaglie|c2-georgia|c2-bar-esterno|c2-bar|c2-novoli|c2-settimo|c2-ponte-film|c2-ponte)(?=[&=#]|$)/)||[])[1],tt=mg&&scenes[mg];
+const boot=()=>{fade.a=1;fade.to=1;const dm=/[?&]demo/.test(location.search)&&scenes.demo,mg=(location.search.match(/[?&](tutti|uomini|donne|bambini|animali|furgone|ramones|capitolo2|c2-esterno|c2-scale|c2-ritorno|c2-capra|c2-simbolo|c2-primopiano|c2-viaggio|c2-casello|c2-chiosco|c2-pannello|c2-partenza|c2-viaggio2|c2-aiuola|c2-tribunale|c2-ritorno-auto|c2-viaggio3|c2-parcheggio|c2-scorcio|c2-basket|c2-basket-gioco|c2-officina-dentro|c2-officina|c2-medaglie|c2-georgia|c2-bar-esterno|c2-bar|c2-novoli|c2-tabellone|c2-settimo|c2-ponte-film|c2-ponte)(?=[&=#]|$)/)||[])[1],tt=mg&&scenes[mg];
  if(mg&&!tt&&!sessionStorage.getItem('heal')){   // i file js in memoria sono vecchi: si svuota la memoria del gioco e si ricarica una volta sola
    sessionStorage.setItem('heal','1');const rl=()=>location.reload();
    (navigator.serviceWorker&&navigator.serviceWorker.getRegistrations?navigator.serviceWorker.getRegistrations().then(rs=>Promise.all(rs.map(r=>r.unregister()))):Promise.resolve()).catch(()=>{}).then(()=>window.caches&&caches.keys?caches.keys().then(ks=>Promise.all(ks.map(k=>caches.delete(k)))):0).catch(()=>{}).then(rl);return}

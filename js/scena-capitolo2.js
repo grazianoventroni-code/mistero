@@ -1642,15 +1642,106 @@ function novPioggia(gg,dt){if(!NOV.O){NOV.O=document.createElement('canvas');NOV
     c.globalAlpha=.3+.1*(d.l-2);c.fillRect(Math.round(d.x),Math.round(d.y),1,d.l)}
   c.globalAlpha=.3;for(const q of NOV.spr){q.t+=dt;c.fillRect(Math.round(q.x)-(q.t>.06?1:0),Math.round(q.y),q.t>.06?3:1,1)}NOV.spr=NOV.spr.filter(q=>q.t<.14);   // schizzi sull'asfalto
   c.globalAlpha=1;gg.save();gg.imageSmoothingEnabled=false;gg.drawImage(NOV.O,0,0,W,H);gg.restore()}
+/* (11 dic, Graziano) LA FERMATA DELLA TRAMVIA: Nick e Georgia arrivano sul marciapiede, devono andare in centro (Palazzo Vecchio) ma la macchinetta dei biglietti e' rotta.
+   Arriva ANNA: ha due biglietti e li cede se la aiutano. Deve andare da Action ma il TABELLONE degli orari e' rotto (enigma approvato: storia/c2-novoli-tramvia-bozza.md).
+   Indizi: l'orologio (17:46) e il cartello strappato (Centro :04 :16 :28 :40 :52, Periferia :10 :22 :34 :46 :58). Soluzione: Centro 6', Periferia 12'.
+   Palo della fermata (orologio, tabellone, cartello) disegnato a 480x240. Prove: ?c2-novoli, ?c2-tabellone */
+NOV.fase='arrivo';NOV.risolto=false;
+const NOV_PALO={x:71,y:88};
+function novPalo(gg,s){const O=document.createElement('canvas');O.width=480;O.height=240;const c=O.getContext('2d'),X=NOV_PALO.x*2,Y=NOV_PALO.y*2,r=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
+  r(X-1,Y-92,3,92,'#3c4148');r(X-1,Y-92,1,92,'#5d636c');r(X-3,Y-2,7,2,'#2a2e33');   // palo
+  const cx=X,cy=Y-88;c.fillStyle='#22262b';c.beginPath();c.arc(cx+.5,cy+.5,6,0,7);c.fill();c.fillStyle='#d9d6c8';c.beginPath();c.arc(cx+.5,cy+.5,4.6,0,7);c.fill();   // orologio
+  c.strokeStyle='#1a1c20';c.lineWidth=1;c.beginPath();c.moveTo(cx+.5,cy+.5);c.lineTo(cx+.5+Math.sin(5.77/12*6.283)*2.6,cy+.5-Math.cos(5.77/12*6.283)*2.6);c.moveTo(cx+.5,cy+.5);c.lineTo(cx+.5+Math.sin(46/60*6.283)*4,cy+.5-Math.cos(46/60*6.283)*4);c.stroke();
+  r(X-18,Y-80,38,17,'#16181c');r(X-18,Y-80,38,1,'#4a4f57');r(X-17,Y-79,36,15,'#07080a');   // tabellone
+  const on=NOV.risolto,fl=on?1:(Math.sin(NOV.t*13)>.6?.4:1);c.globalAlpha=fl;c.fillStyle='#ffab2e';
+  for(const [k,yy] of [[0,Y-77],[1,Y-70]]){for(let q=0;q<(k?13:9);q++)if(on||(q*7+k*3)%5)c.fillRect(X-15+q*2,yy+2,1,2);   // scritta a puntini (illeggibile da qui)
+    c.fillRect(X+12,yy+1,1,4);if(k||on)c.fillRect(X+14,yy+1,1,4)}c.globalAlpha=1;
+  r(X+2,Y-42,8,10,'#e8e2cc');r(X+2,Y-42,8,1,'#f6f1de');r(X+3,Y-39,5,1,'#8a8576');r(X+3,Y-37,6,1,'#8a8576');r(X+3,Y-35,4,1,'#8a8576');r(X+8,Y-34,2,2,'#5a5a5a');   // cartello degli orari, strappato in basso
+  gg.save();gg.imageSmoothingEnabled=false;gg.drawImage(O,0,0,W,H);gg.restore()}
+async function novIndizio(s,p,quale){const F={frontale:false};
+  if(quale==='orologio'){await s.dici(p,'L\'orologio della fermata segna le diciassette e quarantasei.',F);return}
+  await s.dici(p,'Il cartello degli orari è fradicio e strappato. Si legge solo:',F);
+  await s.dici(p,'«Direzione Centro: ai minuti quattro, sedici, ventotto, quaranta, cinquantadue.»',F);
+  await s.dici(p,'«Direzione Periferia: ai minuti dieci, ventidue, trentaquattro, quarantasei… e cinquantotto.»',F)}
 registraScena({
-  id:'c2-novoli',sfondo:'img/scene/firenze-via-di-novoli-pioggia.png',
-  giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:-60,y:-60,dir:'S'},attori:[],
-  area:[[0,0],[2,0],[2,2],[0,2]],audioPassi:false,ambiente:{stanza:0,vento:.35,pioggia:.35,fuoco:0},suggerimento:'',senzaEtichette:true,
-  aggiorna(s,dt){NOV.t+=dt;NOV.dt=dt;const p=s.giocatore;if(p)p.visibile=false},
+  id:'c2-novoli',inventario:true,sfondo:'img/scene/firenze-via-di-novoli-pioggia.png',
+  giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:-14,y:104,dir:'E'},
+  attori:[{nome:'donna',etichetta:'GEORGIA',x:-26,y:107,dir:'E',k:.9},{nome:'anna',etichetta:'ANNA',x:300,y:77,dir:'W',k:1.12}],
+  area:[[-40,98],[0,95],[50,85],[112,74],[112,78],[50,93],[0,106],[-40,108]],ostacoli:[[[69,86.5],[73.5,86.5],[73.5,89],[69,89]]],
+  rif:[95,.974],audioPassi:true,ambiente:{stanza:0,vento:.35,pioggia:.35,fuoco:0},suggerimento:'',senzaEtichette:true,
+  oggetti:[{baseY:88,disegna(gg,s){novPalo(gg,s)}}],
+  punti:[
+    {nome:'TABELLONE',rect:[61,46,20,11],cammina:{x:56,y:90,dir:'N'},visibile:()=>NOV.fase==='gioco',usa:async(s,p)=>{await s.dici(p,'Le cifre sono mezze spente. Vediamo se riesco a rimetterle a posto.',{frontale:false});NOV.fase='tabellone';s.vaiScena('c2-tabellone')}},
+    {nome:'OROLOGIO',rect:[66,39,10,7],cammina:{x:56,y:90,dir:'N'},visibile:()=>NOV.fase==='gioco',usa:async(s,p)=>novIndizio(s,p,'orologio')},
+    {nome:'ORARI',rect:[70,64,7,8],cammina:{x:66,y:89,dir:'N'},visibile:()=>NOV.fase==='gioco',usa:async(s,p)=>novIndizio(s,p,'cartello')}],
+  parla:{
+    anna:async(s,a,p)=>{const F={frontale:false};await s.dici(a,'Il mio è quello per la Periferia. Mi basta sapere tra quanti minuti passa.',F)},
+    donna:async(s,a,p)=>{const F={frontale:false};await s.dici(a,'Il nostro è quello per il Centro, verso Palazzo Vecchio.',F)}},
+  aggiorna(s,dt){NOV.t+=dt;NOV.dt=dt},
   sopra(gg,s){novPioggia(gg,Math.min(.1,NOV.dt||0))},
-  entra(s){NOV.t=0;fadeTo(0,2);s.occupato=true;document.getElementById('bHint').style.display='none';A.setRain&&A.setRain(.35,false);
+  entra(s){NOV.t=0;fadeTo(0,2);document.getElementById('bHint').style.display='none';A.setRain&&A.setRain(.35,false);
     A.musicStart&&A.musicStart('mystery',4);A.musicVol&&A.musicVol(.3,3);A.tensione&&A.tensione(.05);
-    s.sequenza(async()=>{await pausa(7);A.setHint('CONTINUA…',true)})}
+    const p=s.giocatore,G=s.attori.donna,An=s.attori.anna,F={frontale:false},g=t=>s.dici(G,t,F),n=t=>s.dici(p,t,F),an=t=>s.dici(An,t,F);
+    const posa=()=>{p.x=48;p.y=90.5;p.dir='E';G.x=36;G.y=93;G.dir='E';An.x=63;An.y=88.5;An.dir='W';for(const q of [p,G,An]){q.state='idle';q.visibile=true}};
+    if(NOV.fase!=='arrivo'){posa();
+      if(NOV.fase==='risolto')s.sequenza(async()=>{await pausa(1.4);   // enigma risolto: Anna da' i biglietti
+        await an('Dodici minuti… allora ce la faccio. Grazie! Ecco, questi sono vostri.');
+        A.giveItem('biglietti');try{A.sting('scoperta',.6)}catch(e){}await pausa(1);
+        await g('E il nostro passa tra sei minuti. Andiamo, Nick.');
+        await pausa(1.2);try{A.motore.suonaClip('audio/effetti/tram_campanello_r1.mp3',.8)}catch(e){}await pausa(2.5);   // arriva la tramvia per il Centro
+        fadeTo(1,1.6);await pausa(2);A.setHint('CONTINUA…',true)});
+      else NOV.fase='gioco';
+      return}
+    if(p){p.x=-14;p.y=104;p.dir='E';p.state='idle'}if(G){G.x=-26;G.y=107;G.dir='E';G.visibile=true}if(An){An.x=300;An.y=77;An.visibile=false}
+    s.sequenza(async()=>{await pausa(.8);
+      await Promise.all([p.vaiA(48,90.5,false,'E'),(async()=>{await pausa(.4);await G.vaiA(36,93,false,'E')})()]);   // arrivano insieme sul marciapiede della fermata
+      p.dir='W';await pausa(.4);
+      await g('La fermata è questa. Con la tramvia arriviamo in centro in un quarto d\'ora.');
+      await n('Allora prendiamo i biglietti.');
+      await g('Lascia stare la macchinetta. È rotta da settimane.');
+      An.x=112;An.y=76;An.dir='W';An.visibile=true;await An.vaiA(63,88.5,false,'W');p.dir='E';G.dir='E';await pausa(.4);   // Anna arriva dal fondo del marciapiede
+      await n('Mi scusi… sa dove si possono comprare i biglietti, qui vicino?');
+      await an('Da nessuna parte. La macchinetta è rotta e il tabaccaio oggi è chiuso.');
+      await an('Però… io ne ho due. Ve li lascio volentieri, se mi date una mano con una cosa.');
+      await n('Che cosa?');
+      await an('Devo andare da Action, ma il tabellone degli orari è rotto. Il mio è appena passato… o forse no. Non si capisce niente.');
+      await an('Se mi dite tra quanto passa il tram per la Periferia, i biglietti sono vostri.');
+      NOV.fase='gioco'})}
+});
+/* (11 dic) PRIMO PIANO DEL TABELLONE: cifre a 7 segmenti, alcune bruciate. Si tocca un segmento per accenderlo o spegnerlo, la leva per confermare.
+   Giusto: Centro 6', Periferia 12'. Sbagliato: solo il suono d'errore e le cifre tornano rotte. Un tocco fuori dal tabellone torna alla fermata. */
+const TAB_SEG={a:[1,0,10,2.4],b:[10,1,2.4,10],c:[10,12,2.4,10],d:[1,21.6,10,2.4],e:[-.4,12,2.4,10],f:[-.4,1,2.4,10],g:[1,10.8,10,2.4]};
+const TAB_OK=[['a','c','d','e','f','g'],['b','c'],['a','b','d','e','g']];
+const TAB_ROTTO=()=>[['a','c','d','f','g'],['c'],['a','b','d','g']];
+const TAB={cif:[],pos:[[168,30],[154,70],[170,70]],t:0,fl:0,ok:false,fine:false,errT:-9};
+const tabLeva={x:206,y:52,w:14,h:30};
+registraScena({
+  id:'c2-tabellone',sfondo:'img/scene/firenze-via-di-novoli-pioggia.png',
+  area:[[0,0],[2,0],[2,2],[0,2]],suggerimento:'',senzaEtichette:true,ambiente:{stanza:0,vento:.35,pioggia:.35,fuoco:0},
+  disegnaSfondo(gg,s){R(0,0,W,H,'#0c0e12');
+    gg.save();gg.fillStyle='#2b3038';gg.fillRect(14,8,212,104);gg.fillStyle='#454b55';gg.fillRect(14,8,212,2);gg.fillStyle='#1a1d22';gg.fillRect(14,110,212,2);   // cassa del tabellone
+    gg.fillStyle='#050607';gg.fillRect(22,16,176,88);
+    for(let i=0;i<7;i++){gg.globalAlpha=.12;gg.fillStyle='#9fb4c8';gg.fillRect(24+i*27,16,1,88)}gg.globalAlpha=1;   // gocce sul vetro
+    const ok=TAB.ok,lum=ok?1:.95,amb='#ffab2e';
+    gg.font='bold 10px monospace';gg.textBaseline='middle';gg.textAlign='left';
+    for(const [txt,y] of [['1  CENTRO',42],['1  PERIFERIA',82]]){gg.fillStyle='rgba(255,171,46,.12)';gg.fillText(txt,31,y+.6);gg.fillStyle=amb;gg.globalAlpha=lum;gg.fillText(txt,30,y);gg.globalAlpha=1}
+    TAB.cif.forEach((on,k)=>{const [x0,y0]=TAB.pos[k];for(const [n,[x,y,w,h]] of Object.entries(TAB_SEG)){const acceso=on.includes(n);gg.fillStyle=acceso?amb:'#1d1408';gg.fillRect(x0+x,y0+y,w,h);if(acceso){gg.globalAlpha=.25;gg.fillRect(x0+x-.6,y0+y-.6,w+1.2,h+1.2);gg.globalAlpha=1}}});
+    gg.fillStyle=amb;gg.fillRect(183,32,2,6);gg.fillRect(186,72,2,6);   // gli apici dei minuti
+    if(TAB.fl>0){gg.globalAlpha=Math.min(.5,TAB.fl);gg.fillStyle=TAB.ok?'#ffd27a':'#ff5a40';gg.fillRect(22,16,176,88);gg.globalAlpha=1}
+    const L=tabLeva;gg.fillStyle='#1a1d22';gg.fillRect(L.x,L.y,L.w,L.h);gg.fillStyle='#8a1f1a';const ly=TAB.ok?L.y+L.h-8:L.y+3;gg.fillRect(L.x+3,ly,L.w-6,6);gg.fillStyle='#c8382c';gg.fillRect(L.x+3,ly,L.w-6,1.5);   // leva per confermare
+    gg.fillStyle='#9aa0aa';gg.font='5px monospace';gg.textAlign='center';gg.fillText('OK',L.x+L.w/2,L.y-4);
+    gg.fillStyle='rgba(230,225,205,.75)';gg.font='6px monospace';gg.textAlign='left';gg.fillText('◄ fermata',4,116);
+    gg.restore()},
+  aggiorna(s,dt){TAB.t+=dt;TAB.fl=Math.max(0,TAB.fl-dt*1.2);if(TAB.ok&&!TAB.fine&&TAB.t-TAB.tOk>2.2){TAB.fine=true;NOV.fase='risolto';NOV.risolto=true;s.vaiScena('c2-novoli')}},
+  giu(s,x,y){if(TAB.ok||TAB.fine)return;const L=tabLeva;
+    if(x>=L.x-3&&x<=L.x+L.w+3&&y>=L.y-3&&y<=L.y+L.h+3){   // conferma
+      const giusto=TAB.cif.every((on,k)=>on.length===TAB_OK[k].length&&TAB_OK[k].every(q=>on.includes(q)));
+      if(giusto){TAB.ok=true;TAB.tOk=TAB.t;TAB.fl=.8;A.sfx.take();try{A.tone(110,1.2,'sine',.06,110);A.tone(220,1.2,'sine',.025,220)}catch(e){}}   // il tabellone si riaccende con un ronzio
+      else{TAB.fl=.6;A.sfx.no();TAB.cif=TAB_ROTTO()}return}
+    for(let k=0;k<TAB.cif.length;k++){const [x0,y0]=TAB.pos[k];for(const [n,[sx,sy,w,h]] of Object.entries(TAB_SEG)){if(x>=x0+sx-1.5&&x<=x0+sx+w+1.5&&y>=y0+sy-1.5&&y<=y0+sy+h+1.5){
+      const on=TAB.cif[k],i=on.indexOf(n);if(i>=0)on.splice(i,1);else on.push(n);A.sfx.plic();return}}}
+    if(x<14||x>226||y<8||y>112){NOV.fase='gioco';TAB.fine=true;s.vaiScena('c2-novoli')}},   // fuori dal tabellone: si torna alla fermata
+  entra(s){TAB.cif=TAB_ROTTO();TAB.ok=false;TAB.fine=false;TAB.t=0;TAB.fl=0;A.say('');document.getElementById('bHint').style.display='none';fadeTo(0,.9);s.occupato=false}
 });
 
 /* ---------------- (20 nov) PANNELLO: coperchio al buio (torcia dell'attrezzo) + enigma dei fili al buio ----------------
