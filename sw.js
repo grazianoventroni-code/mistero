@@ -1,7 +1,7 @@
 // Service worker: il gioco funziona offline.
 // - i file del gioco (immagini, audio, icone) sono salvati alla prima apertura (sempre scaricati freschi: cache reload) e serviti dalla memoria del telefono;
 // - la pagina, gli script (.js), gli indici (.json) e questo file si chiedono prima alla rete (cosi' gli aggiornamenti arrivano subito) e, senza rete, si usa la copia salvata.
-const VERSION = "11 dic 17:00";
+const VERSION = "11 dic 17:40";
 const CACHE = "mistero-" + VERSION;
 const FILES = [
   "./",
@@ -686,6 +686,14 @@ const FILES = [
   "img/emb/corsa_occhiali_5.png",
   "img/emb/corsa_occhiali_6.png",
   "img/emb/cu_anna_profsx.png",
+  "img/emb/cu_anna_t0.png",
+  "img/emb/cu_anna_t1.png",
+  "img/emb/cu_anna_t2.png",
+  "img/emb/cu_anna_t3.png",
+  "img/emb/cu_anna_t4.png",
+  "img/emb/cu_anna_t5.png",
+  "img/emb/cu_anna_t6.png",
+  "img/emb/cu_anna_t7.png",
   "img/emb/cu_anna_tqsx.png",
   "img/emb/cu_ax.json",
   "img/emb/cu_georgia_profdx.png",
