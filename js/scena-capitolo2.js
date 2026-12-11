@@ -1553,14 +1553,20 @@ registraScena({
   giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:266,y:106,dir:'W'},
   attori:[{nome:'donna',etichetta:'GEORGIA',x:262,y:100.5,dir:'W',k:.9}],
   area:[[-40,94],[280,94],[280,111],[-40,111]],rif:[100,1.2],audioPassi:true,ambiente:{stanza:0,vento:.3,pioggia:0,fuoco:0},suggerimento:'',senzaEtichette:true,
-  entra(s){fadeTo(0,1.6);s.occupato=true;document.getElementById('bHint').style.display='none';A.musicStart&&A.musicStart('mystery',3);A.musicVol&&A.musicVol(.35,3);A.tensione&&A.tensione(.05);
+  aggiorna(s,dt){BARE.t+=dt},
+  sopra(gg,s){const d=BARE.t-BARE.fl;if(d<0||d>.7)return;const a=d<.08?.55:d<.16?.1:d<.24?.4:.4*Math.max(0,1-(d-.24)/.46);   // (11 dic) lampo: doppio bagliore freddo
+    gg.save();gg.globalAlpha=a;gg.fillStyle='#dfe8ff';gg.fillRect(0,0,W,H);gg.restore()},
+  entra(s){BARE.t=0;BARE.fl=-9;fadeTo(0,1.6);s.occupato=true;document.getElementById('bHint').style.display='none';A.musicStart&&A.musicStart('mystery',3);A.musicVol&&A.musicVol(.35,3);A.tensione&&A.tensione(.05);
     const p=s.giocatore,G=s.attori.donna;if(p){p.x=266;p.y=106;p.dir='W';p.state='idle'}if(G){G.x=262;G.y=100.5;G.dir='W';G.visibile=true}
     s.sequenza(async()=>{await pausa(.8);
       await Promise.all([G.vaiA(128,100,false,'W'),p.vaiA(140,105,false,'W')]);   // (10 dic) arrivano INSIEME dal marciapiede a destra, uno accanto all'altra
+      await pausa(.5);BARE.fl=BARE.t;try{A.thunder&&A.thunder(1.8)}catch(e){}await pausa(.35);   // (11 dic, Graziano) prima di entrare scoppia un tuono (quello della guida nel temporale)...
+      p.dir='E';p.state='act';p.play([['up_1',2.4],['#',0]]);await pausa(2.6);p.dir='W';   // (la posa up_1 e' gia' disegnata verso sinistra: dir E = senza specchiatura)   // ...e Nick guarda in alto il cielo
       await G.vaiA(120,97,false,'N');G.dir='N';await pausa(.4);G.visibile=false;   // lei entra per prima
       await p.vaiA(120,98,false,'N');p.dir='N';await pausa(.5);
       fadeTo(1,1.2);await pausa(1.4);s.vaiScena('c2-bar')})}
 });
+const BARE={t:0,fl:-9};
 const BAR={vuoto:mkImg('img/scene/bar-interno-vuoto-r4.png'),sed:mkImg('img/scene/bar-interno-seduti-r4.png'),prete:mkImg('img/scene/bar-prete-r4.png'),fase:'vuoto',t:0,tf:0,ts:-9};   // (10 dic) pixel art 480x240 (_strumenti/c2_bar_sfondi.py); il prete e' un ritaglio a parte
 /* (10 dic) la strada dietro la vetrina: auto anni '80 che passano nei due sensi (_strumenti/c2_bar_auto.py), riflesso sull'asfalto bagnato,
    fari accesi e pioggia; tutto disegnato a 480x240 e ritagliato con la maschera del vetro (bar-vetro-r5 / -seduti-r5: dietro sedie, tavolino e persone) */
@@ -1581,8 +1587,9 @@ function barStrada(gg,sed){const ok=im=>im&&im.complete&&im.naturalWidth,M=sed?B
   c.globalAlpha=.32;c.fillStyle='#c8d2dc';for(const d of BARS.gocce){d.y+=d.v*dt;d.x-=d.v*dt*.12;if(d.y>184){d.y=36+Math.random()*10;d.x=258+Math.random()*124}c.fillRect(Math.round(d.x),Math.round(d.y),1,3)}c.globalAlpha=1;   // pioggia
   c.globalCompositeOperation='destination-in';c.drawImage(M,0,0);c.globalCompositeOperation='source-over';
   gg.save();gg.imageSmoothingEnabled=false;gg.drawImage(BARS.O,0,0,W,H);gg.restore()}
-function barPrete(gg){const im=BAR.prete;if(!(im.complete&&im.naturalWidth))return;const d=BAR.t-BAR.ts,dy=d>=0&&d<.12?-.5:0;   // sussulto: mezzo pixel, un attimo
-  gg.save();gg.imageSmoothingEnabled=false;gg.drawImage(im,0,dy,W,H);gg.restore()}
+function barPrete(gg){const im=BAR.prete;if(!(im.complete&&im.naturalWidth))return;const d=BAR.t-BAR.ts;   // (11 dic) sussulto piu' evidente: uno scatto in su e un piccolo tremito
+  const dy=d>=0&&d<.32?-Math.round(2.4*Math.sin(Math.PI*d/.32))/2:0,dx=d>=.05&&d<.6?Math.round(Math.sin(d*55)*(1-d/.6)*1.6)/2:0;
+  gg.save();gg.imageSmoothingEnabled=false;gg.drawImage(im,dx,dy,W,H);gg.restore()}
 function barImg(gg,im,z,cx,cy,al){if(!(im.complete&&im.naturalWidth))return;const iw=im.naturalWidth,ih=im.naturalHeight,w=iw/z,h=ih/z;
   const sx=Math.max(0,Math.min(iw-w,cx*iw-w/2)),sy=Math.max(0,Math.min(ih-h,cy*ih-h/2));gg.save();gg.globalAlpha=al;gg.imageSmoothingEnabled=false;gg.drawImage(im,sx,sy,w,h,0,0,W,H);gg.restore()}
 registraScena({
@@ -1618,13 +1625,32 @@ registraScena({
       await pausa(.8);try{A.sting('simbolo',.8)}catch(e){}
       await g('C\'è solo un modo per scoprirlo…');
       await pausa(.8);BAR.fase='via';BAR.tf=BAR.t;A.tensione&&A.tensione(.1);await pausa(2.2);   // si alzano ed escono: resta il prete
-      await pausa(3.5);A.setHint('CONTINUA…',true)})},
+      await pausa(2.5);fadeTo(1,1.4);await pausa(1.6);s.vaiScena('c2-novoli')})},   // (11 dic) la scena si sposta su via di Novoli
   sopra(gg,s){const t=BAR.t,d=t-BAR.tf;
     if(BAR.fase==='sed'){const e=Math.min(1,d/1.4);barImg(gg,BAR.sed,1,.5,.5,e*e*(3-2*e));barStrada(gg,e>.5);barPrete(gg)}   // (10 dic) inquadratura FERMA: si siedono (dissolvenza), il prete sempre visibile
     else if(BAR.fase==='via'){const e=Math.min(1,d/2.2);barImg(gg,BAR.sed,1,.5,.5,1-e*e*(3-2*e));barStrada(gg,e<.5);barPrete(gg)}},   // escono: resta il prete
   sotto(gg,s){if(BAR.fase==='vuoto'){barStrada(gg,false);barPrete(gg)}}
 });
 
+
+/* (11 dic, Graziano) dopo il bar la scena si sposta su VIA DI NOVOLI: cielo cupo e nuvoloso, piove leggermente.
+   Sfondo: _strumenti/c2_novoli_pioggia.py (Gemini, 480x240). Pioggia animata a 480x240. Per ora inquadratura d'ambiente e poi CONTINUA. Prova diretta: ?c2-novoli */
+const NOV={t:0,O:null,gocce:Array.from({length:150},()=>({x:Math.random()*520,y:Math.random()*240,v:150+Math.random()*90,l:2+Math.floor(Math.random()*3)})),spr:[]};
+function novPioggia(gg,dt){if(!NOV.O){NOV.O=document.createElement('canvas');NOV.O.width=480;NOV.O.height=240}const c=NOV.O.getContext('2d');c.clearRect(0,0,480,240);
+  c.fillStyle='#b9c4d0';for(const d of NOV.gocce){d.y+=d.v*dt;d.x-=d.v*dt*.18;if(d.y>240){if(Math.random()<.35)NOV.spr.push({x:d.x,y:150+Math.random()*90,t:0});d.y=-4;d.x=Math.random()*520}
+    c.globalAlpha=.3+.1*(d.l-2);c.fillRect(Math.round(d.x),Math.round(d.y),1,d.l)}
+  c.globalAlpha=.3;for(const q of NOV.spr){q.t+=dt;c.fillRect(Math.round(q.x)-(q.t>.06?1:0),Math.round(q.y),q.t>.06?3:1,1)}NOV.spr=NOV.spr.filter(q=>q.t<.14);   // schizzi sull'asfalto
+  c.globalAlpha=1;gg.save();gg.imageSmoothingEnabled=false;gg.drawImage(NOV.O,0,0,W,H);gg.restore()}
+registraScena({
+  id:'c2-novoli',sfondo:'img/scene/firenze-via-di-novoli-pioggia.png',
+  giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:-60,y:-60,dir:'S'},attori:[],
+  area:[[0,0],[2,0],[2,2],[0,2]],audioPassi:false,ambiente:{stanza:0,vento:.35,pioggia:.35,fuoco:0},suggerimento:'',senzaEtichette:true,
+  aggiorna(s,dt){NOV.t+=dt;NOV.dt=dt;const p=s.giocatore;if(p)p.visibile=false},
+  sopra(gg,s){novPioggia(gg,Math.min(.1,NOV.dt||0))},
+  entra(s){NOV.t=0;fadeTo(0,2);s.occupato=true;document.getElementById('bHint').style.display='none';A.setRain&&A.setRain(.35,false);
+    A.musicStart&&A.musicStart('mystery',4);A.musicVol&&A.musicVol(.3,3);A.tensione&&A.tensione(.05);
+    s.sequenza(async()=>{await pausa(7);A.setHint('CONTINUA…',true)})}
+});
 
 /* ---------------- (20 nov) PANNELLO: coperchio al buio (torcia dell'attrezzo) + enigma dei fili al buio ----------------
    FASE 1 'coperchio': si vede solo dove punta la torcia (il dito). Sul coperchio graffiti (simbolo + numero d'ordine) e 4 viti con teste diverse, ognuna con un simbolo inciso accanto.
