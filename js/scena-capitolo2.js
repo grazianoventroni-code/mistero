@@ -1767,7 +1767,7 @@ registraScena({
   attori:[{nome:'donna',etichetta:'GEORGIA',x:130,y:130,dir:'N',k:.9},
     {nome:'kurt-cobain',etichetta:'KURT',x:121,y:88,dir:'S'},   // (11 dic, Graziano) Kurt in piedi nel corridoio, non troppo in fondo
     {nome:'lillo',etichetta:'LILLO',x:168,y:66,dir:'S',visibile:false},{nome:'greg',etichetta:'GREG',x:47,y:66,dir:'S',visibile:false}],   // seduti: disegnati in oggetti[] (servono per le battute)
-  oggetti:[{baseY:104,disegna(gg,s){trmSeduto(gg,s,'greg',47,128,85)}},{baseY:106,disegna(gg,s){trmSeduto(gg,s,'lillo',168,129,85)}}],
+  oggetti:[{baseY:104,disegna(gg,s){trmSeduto(gg,s,'greg',47,132,93.5)}},{baseY:106,disegna(gg,s){trmSeduto(gg,s,'lillo',168,125,76.5)}}],
   area:[[94,135],[146,135],[139,100],[133,74],[115,74],[106,100]],   // (11 dic) solo il corridoio, niente piedi tra i sedili
   orizzonte:36,rif:[100,2.5],audioPassi:true,ambiente:{stanza:.35,vento:0,pioggia:.2,fuoco:0},suggerimento:'',senzaEtichette:true,
   punti:[
