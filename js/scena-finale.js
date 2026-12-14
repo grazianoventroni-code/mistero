@@ -177,10 +177,9 @@ luogo({id:'f-scale',tema:'fin-palazzo',alChiuso:true,sfondo:'img/scene/firenze-s
       vai(s,su?'f-salarossa':'f-chiostro',su?{x:220,y:113,dir:'W'}:{x:44,y:103,dir:'S'})})}});
 
 /* ================= 5. LA SALA ROSSA ================= */
-function cartoline(gg){for(const [x,y,m] of [[193,101,0],[201,99,1]]){R(x+1,y+8,11,1,'rgba(0,0,0,.4)');R(x,y,12,8,'#b8a888');R(x,y,11,7,'#f0ead8');
-  R(x+1,y+1,6,5,m?'#2a7aa8':'#3a9ac8');R(x+1,y+4,6,2,m?'#c8b070':'#e0c890');R(x+2,y+2,2,1,'#fff');R(x+8,y+1,2,2,'#c04830');R(x+8,y+4,2,1,'#8a8070');R(x+8,y+5,2,1,'#8a8070')}}
-function disco(gg){R(130,102,17,2,'rgba(0,0,0,.4)');R(128,87,16,16,'#e4dcc8');R(129,88,14,14,'#161a2a');R(129,88,14,2,'#262c44');
-  ell(134,98,3.6,3,'#b8bccc',1);ell(134,98,2.2,1.8,'#8a8ea0',1);R(137,90,1,6,'#c8ccd8');R(136,89,3,2,'#e8ecf4');ell(134,98,1,.9,'#161a2a',1);R(130,100,5,1,'#e0b040')}
+function spr(gg,n,x,y,w,h){const i=emb(n);if(!ok(i))return false;gg.save();gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(i,x,y,w,h);gg.restore();return true}   // (14 dic) sprite veri degli oggetti
+function cartoline(gg){R(194,109,13,1,'rgba(0,0,0,.35)');R(207,108,7,1,'rgba(0,0,0,.35)');spr(gg,'cartolina_budoni_r1',193,99,13,10);spr(gg,'cartolina_nuoro_r1',206,97,7,11)}
+function disco(gg){R(130,102,17,2,'rgba(0,0,0,.4)');spr(gg,'copertina_disco_r1',128,87,16,16)}
 luogo({id:'f-salarossa',tema:'fin-palazzo',alChiuso:true,sfondo:'img/scene/firenze-sala-rossa.png',superficie:'tappeto',
   partenza:{x:220,y:113,dir:'W'},attori:[GEO(230,111,'W')],area:[[118,103],[200,102],[236,108],[238,118],[110,118],[98,109]],rif:[102,1.4],
   oggetti:[{baseY:103,disegna(gg){disco(gg)}},{baseY:104,disegna(gg){cartoline(gg)}}],
