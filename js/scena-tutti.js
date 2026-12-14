@@ -12,7 +12,7 @@ const {Scena,VOCI,Dialogo}=A.motore,{R,ell,txt,AU,clamp}=A,fade=A.fade;
 const PERS=[
  ['protagonista-interno','PROTAGONISTA','u'],['protagonista-esterno','PROTAGONISTA ESTERNO','u'],['prete','IL PRETE','u'],['lillo','LILLO','u'],['greg','GREG','u'],
  ['graziano','GRAZIANO','u'],['igor','IGOR','u'],['doc-ritorno-al-futuro','DOC','u'],['marty-mcfly-ritorno-al-futuro','MARTY','u'],['blues-brothers-alto','BLUES BROTHER ALTO','u'],
- ['blues-brothers-basso','BLUES BROTHER BASSO','u'],['macgyver','MACGYVER','u'],['mark-knopfler','MARK','u'],['kurt-cobain','KURT','u'],['controllore-del-treno','IL CONTROLLORE','u'],['neo','NEO','u'],['michael-jackson','MICHAEL JACKSON','u'],
+ ['blues-brothers-basso','BLUES BROTHER BASSO','u'],['macgyver','MACGYVER','u'],['mark-knopfler','MARK','u'],['kurt-cobain','KURT','u'],['controllore-del-treno','IL CONTROLLORE','u'],['neo','NEO','u'],['indiana-jones','INDIANA JONES','u'],['michael-jackson','MICHAEL JACKSON','u'],
  ['donna','LA DONNA','d'],['anna','ANNA','d'],['anna-senza-giacca','ANNA (SENZA GIACCA)','d'],['poliziotta','LA POLIZIOTTA','d'],['lara-croft','LARA','d'],['carmen-san-diego','CARMEN','d'],
  ['leonardo','LEONARDO','b'],['gemella','LE GEMELLE','b'],
  ['khora','KHORA (GATTA)','a'],['mia','MIA (GATTA)','a'],['capra','LA CAPRA','a']];
@@ -26,6 +26,7 @@ Object.assign(VOCI,{
  'michael-jackson':{sx:'m',f0:240,forma:'triangle',cps:34,mod:.14,tp:1.5,tr:1.1,col:'#e8e0c0'},
  'blues-brothers-alto':{sx:'m',f0:130,forma:'sawtooth',cps:24,mod:.05,tp:.7,tr:.9,col:'#c8c8d0'},
  'blues-brothers-basso':{sx:'m',f0:100,forma:'sawtooth',cps:23,mod:.05,tp:.55,tr:.88,col:'#b8b8c4'},
+ 'indiana-jones':{sx:'m',f0:125,forma:'triangle',cps:27,mod:.09,tp:.8,tr:1,col:'#d8a860'},
  macgyver:{sx:'m',f0:160,forma:'triangle',cps:30,mod:.1,tp:.95,tr:1.02,col:'#e0b070'},
  'mark-knopfler':{sx:'m',f0:140,forma:'triangle',cps:27,mod:.07,tp:.85,tr:.95,col:'#d09090'},
  'kurt-cobain':{sx:'m',f0:155,forma:'triangle',cps:26,mod:.16,tp:.95,tr:.9,col:'#c8c8a0'},
@@ -40,7 +41,7 @@ Object.assign(VOCI,{
 const DESC={ // descrizione guida di ogni voce (la stessa con cui sono costruite le voci in genera_voci.py)
  'blues-brothers-alto':'adulto, voce bassa e profonda','blues-brothers-basso':'adulto, voce più squillante','controllore-del-treno':'voce neutra',
  'doc-ritorno-al-futuro':'anziano, squillante e vivace','graziano':'adulto, bassa e sensuale','igor':'adulto, gracchiante e vivace','kurt-cobain':'adulto, voce calda',
- 'lillo':'adulto, più squillante e vivace','greg':'adulto, bassa e profonda','macgyver':'adulto, voce calda','mark-knopfler':'adulto, voce calda',
+ 'lillo':'adulto, più squillante e vivace','greg':'adulto, bassa e profonda','macgyver':'adulto, voce calda','indiana-jones':'adulto, voce calda e decisa','mark-knopfler':'adulto, voce calda',
  'marty-mcfly-ritorno-al-futuro':'ragazzo, squillante e vivace','leonardo':'bambino, vivace e intelligente','gemella':'due voci uguali in coro, robotiche e inquietanti','anna':'adulta, vivace e simpatica','anna-senza-giacca':'adulta, vivace e simpatica','carmen-san-diego':'adulta, bassa e rauca','donna':'adulta, bassa e sensuale','lara-croft':'adulta, bassa e decisa','poliziotta':'adulta, ferma e decisa','prete':'anziano, bassa, profonda, rauca','neo':'adulto, profonda e misteriosa','michael-jackson':'ragazzo, vivace e sottile','khora':'miagolio dolce','mia':'miagolio dolce','capra':'belato','protagonista-interno':'adulto, bassa e intensa','protagonista-esterno':'adulto, bassa e intensa'};
 function frasi(et,nome){
   if(et==='LE GEMELLE')return ['Ciao, siamo le gemelle. Questa è la nostra voce.',"Stanotte non si dorme: c'è troppo da fare.",'Hai sentito anche tu quel rumore?'];
