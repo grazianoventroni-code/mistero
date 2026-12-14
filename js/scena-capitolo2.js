@@ -1756,6 +1756,9 @@ const TRM={t:0};
    scalati con la prospettiva della scena (piedi sul pavimento davanti al sedile; da seduti ~76% dell'altezza in piedi) */
 function trmSeduto(gg,s,nome,x,yf,h){const im=cuImg('seduto_'+nome);if(!im.complete||!im.naturalWidth)return;   // (11 dic) h fissa: il bacino (52% della figura) poggia sul cuscino, i piedi sul pavimento
   const w=h*im.naturalWidth/im.naturalHeight;gg.save();gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(im,x-w/2,yf-h,w,h);gg.restore()}
+/* (14 dic, Graziano) Mark siede nella fila dietro Greg: il sedile davanti (ridisegnato dallo sfondo, punti in pixel dell'immagine 480x240) gli copre una gamba */
+const TRM_BG=mkImg('img/scene/tram-novoli-interno-pioggia.png'),TRM_SEDILE=[[64,143],[67,130],[72,118],[80,109],[93,105],[107,107],[117,113],[122.5,123],[125,138],[127,150],[127,170],[138,175],[138,180],[142,183],[143,208],[117,240],[38,240],[38,202],[64,190]];
+function trmSedileDavanti(gg){if(!TRM_BG.complete||!TRM_BG.naturalWidth)return;gg.save();gg.beginPath();TRM_SEDILE.forEach(([x,y],i)=>i?gg.lineTo(x/2,y/2):gg.moveTo(x/2,y/2));gg.closePath();gg.clip();gg.imageSmoothingEnabled=false;gg.drawImage(TRM_BG,0,0,240,120);gg.restore()}
 /* (11 dic, Graziano) ENIGMA DELL'OBLITERATRICE (versione difficile): il biglietto ha 8 versi (fronte/retro x freccia su/destra/giu'/sinistra).
    Kurt: uno dei due non dice mai una bugia, l'altro non dice mai la verita'. Chi e' chi si capisce guardando la scena:
    Lillo (vero): «da quel finestrino si vede la cupola del Duomo» (si vede); Greg (falso): «su questo tram non sale mai nessuno con l'impermeabile» (Nick ce l'ha).
@@ -1767,14 +1770,14 @@ registraScena({
   attori:[{nome:'donna',etichetta:'GEORGIA',x:130,y:130,dir:'N',k:.9},
     {nome:'kurt-cobain',etichetta:'KURT',x:116,y:88,dir:'S'},// (11 dic, Graziano) Kurt in piedi nel corridoio, non troppo in fondo
     {nome:'lillo',etichetta:'LILLO',x:168,y:66,dir:'S',visibile:false},{nome:'greg',etichetta:'GREG',x:47,y:66,dir:'S',visibile:false},{nome:'mark-knopfler',etichetta:'MARK',x:74,y:66,dir:'S',visibile:false}],   // seduti: disegnati in oggetti[] (servono per le battute)
-  oggetti:[{baseY:100,disegna(gg,s){trmSeduto(gg,s,'mark',74,109,61)}},{baseY:104,disegna(gg,s){trmSeduto(gg,s,'greg',47,132,93.5)}},{baseY:106,disegna(gg,s){trmSeduto(gg,s,'lillo',168,125,76.5)}}],
+  oggetti:[{baseY:100,disegna(gg,s){trmSeduto(gg,s,'mark',73,106,70)}},{baseY:101,disegna(gg,s){trmSedileDavanti(gg)}},{baseY:104,disegna(gg,s){trmSeduto(gg,s,'greg',47,132,93.5)}},{baseY:106,disegna(gg,s){trmSeduto(gg,s,'lillo',168,125,76.5)}}],
   area:[[94,135],[146,135],[139,100],[133,74],[115,74],[106,100]],   // (11 dic) solo il corridoio, niente piedi tra i sedili
   orizzonte:36,rif:[100,2.5],audioPassi:true,ambiente:{stanza:.35,vento:0,pioggia:.2,fuoco:0},suggerimento:'',senzaEtichette:true,
   punti:[
     {nome:'OBLITERATRICE',rect:[198,58,36,50],cammina:{x:141,y:118,dir:'E'},visibile:()=>TRM.fase==='gioco',usa:async(s,p)=>{
       await s.dici(p,'Vediamo da che parte va infilato.',{frontale:false});s.vaiScena('c2-obliteratrice')}},
     {nome:'GREG',rect:[30,42,34,70],cammina:{x:104,y:112,dir:'W'},visibile:()=>TRM.fase!=='arrivo',usa:async(s,p)=>trmIndizio(s,p,'greg')},
-    {nome:'MARK',rect:[64,48,22,56],cammina:{x:104,y:108,dir:'W'},visibile:()=>TRM.fase!=='arrivo',usa:async(s,p)=>s.dici(s.attori['mark-knopfler'],'Ho perso un disco: in copertina c\'è una chitarra d\'argento. Se lo trovate, è mio.',{frontale:false})},   // (14 dic) battuta approvata da Graziano
+    {nome:'MARK',rect:[64,40,22,52],cammina:{x:104,y:108,dir:'W'},visibile:()=>TRM.fase!=='arrivo',usa:async(s,p)=>s.dici(s.attori['mark-knopfler'],'Ho perso un disco: in copertina c\'è una chitarra d\'argento. Se lo trovate, è mio.',{frontale:false})},   // (14 dic) battuta approvata da Graziano
     {nome:'LILLO',rect:[146,42,44,70],cammina:{x:138,y:112,dir:'E'},visibile:()=>TRM.fase!=='arrivo',usa:async(s,p)=>trmIndizio(s,p,'lillo')}],
   parla:{
     'kurt-cobain':async(s,a,p)=>{const F={frontale:false};
