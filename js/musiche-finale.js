@@ -78,7 +78,7 @@
   };
 
   if(!/[?&]materiali(?=[&=#]|$)/.test(location.search))return;
-  const IMMAGINI=['arazzo','montacarichi','meccanismo-vuoto','lapidi','manoscritto','chiesa-interno','pavimento','botola','schermi','prete','strada-tramonto','baita-tramonto','bacio'];
+  const IMMAGINI=['arazzo','montacarichi','meccanismo-vuoto','lapidi','manoscritto','chiesa-interno','prete','strada-tramonto','baita-tramonto','bacio'];
   const box=document.createElement('div');
   box.style.cssText='position:fixed;inset:0;z-index:9999;background:#141116;color:#eee;overflow:auto;padding:14px;font:14px Georgia,serif;touch-action:pan-y;-webkit-overflow-scrolling:touch';
   const titolo=x=>{const h=document.createElement('h3');h.textContent=x;h.style.cssText='margin:14px 0 8px;color:#e0b070';box.appendChild(h)};
