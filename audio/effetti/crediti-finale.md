@@ -1,0 +1,13 @@
+# Suoni del finale (freesound.org, licenza CC0)
+
+- `fin_treno` — «Riding Train interior recording», https://freesound.org/people/gecop/sounds/525058/ (CC0)
+- `fin_galleria` — «Train going though tunnel», https://freesound.org/people/Sadiquecat/sounds/753796/ (CC0)
+- `fin_organo` — «Organ in church.wav», https://freesound.org/people/BonnyOrbit/sounds/442541/ (CC0)
+- `fin_botola` — «Heavy stone door opens 2», https://freesound.org/people/PostProdDog/sounds/578491/ (CC0)
+- `fin_ingranaggi` — «Clockwork motor», https://freesound.org/people/robindouglasjohnson/sounds/698991/ (CC0)
+- `fin_campana` — «Church Bell», https://freesound.org/people/Ittaisha/sounds/383192/ (CC0)
+- `fin_montacarichi` — «chain being pulled on ratchet pulley», https://freesound.org/people/pnwheeler/sounds/832096/ (CC0)
+- `fin_fumo` — «R19-40-Steam Hiss.wav», https://freesound.org/people/craigsmith/sounds/479297/ (CC0)
+- `fin_gatto_beve` — «26.07.27- Cat drinking water», https://freesound.org/people/Valerie-Vivegnis/sounds/865411/ (CC0)
+- `fin_gatto_mangia` — «cat eating cat food.wav», https://freesound.org/people/simone_ds/sounds/366066/ (CC0)
+- `fin_fusa` — «Cat Purring», https://freesound.org/people/aunrea/sounds/485373/ (CC0)
