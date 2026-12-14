@@ -137,7 +137,7 @@ async function poliziotta(s,a,p){const f=St();
     await s.dici(a,'Sono di turno. Da quando, non saprei.',{frontale:false})}}
 luogo({id:'f-piazza',tema:'fin-piazza',sfondo:'img/scene/firenze-palazzo-vecchio.png',
   partenza:{x:26,y:116,dir:'E'},attori:[GEO(14,113,'E'),{nome:'poliziotta',etichetta:'POLIZIOTTA',x:170,y:111,dir:'S'}],
-  area:[[22,108],[222,108],[238,119],[2,119]],rif:[114,.85],
+  area:[[22,108],[222,108],[238,119],[2,119]],rif:[114,1.25],
   uscite:[{nome:'PALAZZO VECCHIO',rect:[126,82,22,24],cammina:{x:136,y:109,dir:'N'},verso:'f-chiostro',arrivo:{x:16,y:112,dir:'E'},
     chiusa:()=>St().polizia===undefined,testoChiusa:'La poliziotta mi sta guardando. Prima sentiamo che cosa vuole.'}],
   punti:[{nome:'LOGGIA',rect:[158,70,48,34],cammina:{x:188,y:109,dir:'N'},usa:async s=>parla(s,'NICK','Statue ferme da secoli. Loro non hanno nessuno da raggiungere.')},
@@ -157,7 +157,7 @@ async function marty(s,a,p){const f=St();
   if((await s.scegli(['La scrivo.','Torno a guardare l\'arazzo.']))===0)vai(s,'f-segnatura')}
 luogo({id:'f-chiostro',tema:'fin-palazzo',alChiuso:true,sfondo:'img/scene/firenze-chiostro.png',
   partenza:{x:16,y:112,dir:'E'},attori:[GEO(30,104,'E'),{nome:'marty-mcfly-ritorno-al-futuro',etichetta:'MARTY',x:62,y:107,dir:'S'},{nome:'prete',etichetta:'UN UOMO',x:224,y:103,dir:'N',k:.95}],
-  area:[[4,101],[236,101],[238,119],[2,119]],ostacoli:[[[84,106],[142,106],[142,120],[84,120]]],rif:[112,1.05],
+  area:[[4,101],[236,101],[238,119],[2,119]],ostacoli:[[[84,106],[142,106],[142,120],[84,120]]],rif:[112,1.35],
   uscite:[{nome:'PIAZZA',rect:[0,62,11,56],cammina:{x:6,y:112,dir:'W'},verso:'f-piazza',arrivo:{x:136,y:111,dir:'S'}}],
   punti:[{nome:'SCALE',rect:[26,48,32,52],cammina:{x:44,y:102,dir:'N'},usa:async s=>{St().su=1;vai(s,'f-scale')}},
     {nome:'FONTANA',rect:[96,60,36,44],cammina:{x:78,y:112,dir:'E'},usa:async s=>parla(s,'NICK','L\'acqua gira e torna sempre nella stessa vasca.')}],
@@ -170,17 +170,19 @@ luogo({id:'f-chiostro',tema:'fin-palazzo',alChiuso:true,sfondo:'img/scene/firenz
 
 /* ================= 4. LE SCALE ================= */
 luogo({id:'f-scale',tema:'fin-palazzo',alChiuso:true,sfondo:'img/scene/firenze-scalinata.png',
-  partenza:{x:110,y:117,dir:'N'},attori:[GEO(134,116,'N')],area:[[60,119],[180,119],[142,89],[98,89]],orizzonte:50,rif:[115,1.15],
+  partenza:{x:110,y:117,dir:'N'},attori:[GEO(134,116,'N')],area:[[60,119],[180,119],[142,89],[98,89]],orizzonte:50,rif:[115,1.4],
   entra(s){fadeTo(0,1.4);const su=!!St().su,p=s.giocatore,G=s.attori.donna;
     if(!su){p.x=112;p.y=91;p.dir='S';G.x=130;G.y=90;G.dir='S'}
     s.sequenza(async()=>{await Promise.all([p.vaiA(su?114:104,su?91:117,false),G.vaiA(su?128:136,su?90:116,false)]);await pausa(.2);
       vai(s,su?'f-salarossa':'f-chiostro',su?{x:220,y:113,dir:'W'}:{x:44,y:103,dir:'S'})})}});
 
 /* ================= 5. LA SALA ROSSA ================= */
-function cartoline(gg){for(const [x,y] of [[194,99],[203,102]]){R(x,y,11,7,'#f0ead8');R(x+1,y+1,9,3,'#3a9ac8');R(x+1,y+4,9,2,'#e0c890');R(x+6,y+2,3,1,'#fff')}}
-function disco(gg){R(128,87,15,15,'#0d0d14');R(129,88,13,13,'#1c2030');ell(135.5,97,4,3.4,'#c8ccd8',1);R(134,89,2,8,'#c8ccd8');R(133,88,4,2,'#e8ecf4');ell(135.5,97,1.4,1.2,'#1c2030',1)}
+function cartoline(gg){for(const [x,y,m] of [[193,101,0],[201,99,1]]){R(x+1,y+8,11,1,'rgba(0,0,0,.4)');R(x,y,12,8,'#b8a888');R(x,y,11,7,'#f0ead8');
+  R(x+1,y+1,6,5,m?'#2a7aa8':'#3a9ac8');R(x+1,y+4,6,2,m?'#c8b070':'#e0c890');R(x+2,y+2,2,1,'#fff');R(x+8,y+1,2,2,'#c04830');R(x+8,y+4,2,1,'#8a8070');R(x+8,y+5,2,1,'#8a8070')}}
+function disco(gg){R(130,102,17,2,'rgba(0,0,0,.4)');R(128,87,16,16,'#e4dcc8');R(129,88,14,14,'#161a2a');R(129,88,14,2,'#262c44');
+  ell(134,98,3.6,3,'#b8bccc',1);ell(134,98,2.2,1.8,'#8a8ea0',1);R(137,90,1,6,'#c8ccd8');R(136,89,3,2,'#e8ecf4');ell(134,98,1,.9,'#161a2a',1);R(130,100,5,1,'#e0b040')}
 luogo({id:'f-salarossa',tema:'fin-palazzo',alChiuso:true,sfondo:'img/scene/firenze-sala-rossa.png',superficie:'tappeto',
-  partenza:{x:220,y:113,dir:'W'},attori:[GEO(230,111,'W')],area:[[118,103],[200,102],[236,108],[238,118],[110,118],[98,109]],rif:[102,1.1],
+  partenza:{x:220,y:113,dir:'W'},attori:[GEO(230,111,'W')],area:[[118,103],[200,102],[236,108],[238,118],[110,118],[98,109]],rif:[102,1.4],
   oggetti:[{baseY:103,disegna(gg){disco(gg)}},{baseY:104,disegna(gg){cartoline(gg)}}],
   punti:[{nome:'ARAZZO',rect:[14,6,90,66],cammina:{x:110,y:110,dir:'W'},usa:async s=>vai(s,'f-arazzo')},
     {nome:'CARTOLINE',rect:[190,94,28,18],cammina:{x:190,y:112,dir:'E'},usa:async s=>{await dialogo(s,[['NICK','Strano, due cartoline della Sardegna. Che ci fanno qui?'],['GEORGIA','Qualcuno le avrà dimenticate.']])}},
@@ -235,7 +237,7 @@ primo({id:'f-segnatura',tema:'fin-palazzo',
 
 /* ================= 8. LA BIBLIOTECA ================= */
 luogo({id:'f-bibl-fuori',tema:'fin-biblioteca',sfondo:'img/scene/biblioteca-esterno.png',
-  partenza:{x:16,y:116,dir:'E'},attori:[GEO(4,115,'E')],area:[[6,111],[234,111],[238,119],[2,119]],rif:[115,.82],
+  partenza:{x:16,y:116,dir:'E'},attori:[GEO(4,115,'E')],area:[[6,111],[234,111],[238,119],[2,119]],rif:[115,1.2],
   uscite:[{nome:'BIBLIOTECA',rect:[108,78,24,34],cammina:{x:120,y:112,dir:'N'},verso:'f-biblioteca',arrivo:{x:112,y:117,dir:'N'}}],
   parla:{donna:async s=>parla(s,'GEORGIA','Il portone è quello sotto le tre arcate.')},
   entra(s){fadeTo(0,1.2);if(!St().biblVista){St().biblVista=1;s.sequenza(async()=>{await pausa(.5);await parla(s,'GEORGIA','La Nazionale. Qui dentro c\'è tutto, se sai come chiederlo.')})}}});
@@ -247,7 +249,7 @@ async function mac(s){const f=St();
   if((await s.scegli(['Proviamo.','Un momento.']))===0)vai(s,'f-contrappeso')}
 luogo({id:'f-biblioteca',tema:'fin-biblioteca',alChiuso:true,sfondo:'img/scene/biblioteca-interno.png',superficie:'legno',
   partenza:{x:112,y:117,dir:'N'},attori:[GEO(132,118,'N'),{nome:'macgyver',etichetta:'MACGYVER',x:146,y:105,dir:'S'}],
-  area:[[80,100],[162,100],[176,119],[64,119]],rif:[105,.95],
+  area:[[80,100],[162,100],[176,119],[64,119]],rif:[105,1.35],
   uscite:[{nome:'USCITA',rect:[60,116,120,4],cammina:{x:112,y:119,dir:'S'},verso:'f-bibl-fuori',arrivo:{x:120,y:113,dir:'S'}}],
   punti:[{nome:'MONTACARICHI',rect:[104,64,32,30],cammina:{x:116,y:101,dir:'N'},usa:async s=>mac(s)},
     {nome:'SCAFFALI',rect:[170,30,60,50],cammina:{x:158,y:108,dir:'E'},usa:async s=>parla(s,'NICK','Milioni di pagine. E a me ne serve una.')}],
@@ -256,7 +258,8 @@ luogo({id:'f-biblioteca',tema:'fin-biblioteca',alChiuso:true,sfondo:'img/scene/b
 
 /* ================= 9. IL CONTRAPPESO ================= */
 const PESI=[9,8,6,5,3,2],COLORI=['#7a2a20','#2a4a68','#3a6a34','#6a4a20','#5a2a58','#285858'],POSTI=[[166,62],[190,62],[214,62],[166,80],[190,80],[214,80]],PIATTO={su:[],fatto:false};
-function libretto(x,y,w,i){R(x,y,w,10,'#140c08');R(x+1,y+1,w-2,8,COLORI[i]);R(x+2,y+1,1,8,'#e0c070');R(x+1,y+7,w-2,1,'#e8dcb4');txt(String(PESI[i]),x+Math.floor(w/2)-2,y+2,'#fff4d0')}
+function libretto(x,y,w,i){const c=COLORI[i];R(x+1,y+10,w,2,'rgba(0,0,0,.35)');R(x,y,w,10,'#120a06');R(x+1,y+1,w-2,8,c);R(x+1,y+1,w-2,2,'rgba(255,255,255,.16)');R(x+1,y+7,w-2,2,'rgba(0,0,0,.28)');
+  R(x+2,y+1,1,8,'#d8b868');R(x+w-3,y+1,1,8,'#d8b868');R(x+w-2,y+2,1,6,'#e8dcb4');R(x+1,y+9,w-2,1,'#e8dcb4');R(x+5,y+1,w-10,8,'#d8b868');R(x+6,y+2,w-12,6,'#1a1008');txt(String(PESI[i]),x+Math.floor(w/2)-2,y+2,'#fff4d0')}
 primo({id:'f-contrappeso',tema:'fin-biblioteca',
   disegna(){bg('fin-montacarichi');R(130,10,56,11,'#1c130d');R(131,11,54,9,'#b08a40');txt('PORTATA 19',139,13,'#241608');
     const tot=PIATTO.su.reduce((a,i)=>a+PESI[i],0);
@@ -302,7 +305,7 @@ async function indyFuori(s){const f=St();
   else await parla(s,'INDIANA','La porta è aperta. Salite.')}
 luogo({id:'f-borgo',tema:'fin-torre',sfondo:'img/scene/giorno-torre-vicolo.png',
   partenza:{x:184,y:117,dir:'W'},attori:[GEO(200,116,'W'),{nome:'indiana-jones',etichetta:'INDIANA',x:96,y:109,dir:'S'}],
-  area:[[34,106],[196,106],[220,119],[8,119]],rif:[112,.95],
+  area:[[34,106],[196,106],[220,119],[8,119]],rif:[112,1.35],
   uscite:[{nome:'PORTA DELLA TORRE',rect:[62,78,18,28],cammina:{x:72,y:108,dir:'N'},verso:'f-meccanismo',arrivo:{x:30,y:115,dir:'E'},
     chiusa:()=>!St().indiana,testoChiusa:'È chiusa. Quello col cappello ha l\'aria di chi ha la chiave.'}],
   punti:[{nome:'OROLOGIO',rect:[44,8,46,46],cammina:{x:90,y:114,dir:'N'},usa:async s=>parla(s,'NICK','Una lancetta sola, ferma sul due. Come nel mio sogno.')}],
@@ -319,7 +322,7 @@ async function ruotaPosto(s){const f=St();
 luogo({id:'f-meccanismo',tema:'fin-torre',alChiuso:true,sfondo:'img/scene/fin-meccanismo-vuoto.png',
   disegnaSfondo(){const f=St();bg(f.montata?'meccanismo-orologio':'fin-meccanismo-vuoto')},
   partenza:{x:30,y:115,dir:'E'},attori:[GEO(20,111,'E'),{nome:'indiana-jones',etichetta:'INDIANA',x:74,y:108,dir:'S'}],
-  area:[[8,108],[232,108],[238,119],[2,119]],rif:[112,1.15],
+  area:[[8,108],[232,108],[238,119],[2,119]],rif:[112,1.5],
   punti:[{nome:'MECCANISMO',rect:[122,10,70,88],cammina:{x:146,y:110,dir:'N'},usa:async s=>ruotaPosto(s)},
     {nome:'CAMPANA',rect:[64,16,30,32],cammina:{x:80,y:114,dir:'N'},usa:async s=>parla(s,'NICK',St().ora?'Adesso ha di nuovo un\'ora da suonare.':'Muta. Aspetta che qualcuno le dica che ora è.')},
     {nome:'SCALA',rect:[0,50,12,68],cammina:{x:8,y:114,dir:'W'},usa:async s=>{const f=St();if(f.sagoma&&!f.ruota)vai(s,'f-cimitero',{x:24,y:116,dir:'E'});else vai(s,'f-borgo',{x:72,y:110,dir:'S'})}}],
@@ -332,7 +335,7 @@ luogo({id:'f-meccanismo',tema:'fin-torre',alChiuso:true,sfondo:'img/scene/fin-me
 luogo({id:'f-cimitero',tema:'fin-cimitero',sfondo:'img/scene/cimitero-tombe.png',superficie:'erba',
   ambiente:{stanza:0,vento:.35,foglie:.5,aria:.5,pioggia:0,fuoco:0},
   partenza:{x:24,y:116,dir:'E'},attori:[GEO(12,113,'E'),{nome:'prete',etichetta:'UN UOMO',x:106,y:94,dir:'S'}],
-  area:[[6,108],[232,108],[238,119],[2,119]],rif:[114,1],
+  area:[[6,108],[232,108],[238,119],[2,119]],rif:[114,1.45],
   punti:[{nome:'LAPIDI',rect:[100,56,76,48],cammina:{x:140,y:110,dir:'N'},usa:async s=>{if(St().lapidi)await parla(s,'NICK','Le quattro lapidi le ho già toccate nell\'ordine giusto.');else vai(s,'f-lapidi')}},
     {nome:'BUSTI',rect:[194,62,44,42],cammina:{x:208,y:110,dir:'N'},usa:async s=>{const f=St();
       if(!f.lapidi)await parla(s,'GEORGIA','Ci sono due busti, là in fondo. Ma prima le lapidi: hanno qualcosa da dire.');else if(!f.ruota)vai(s,'f-busti');else await parla(s,'NICK','I due busti si guardano. Il loro segreto l\'hanno dato.')}},
@@ -411,7 +414,7 @@ primo({id:'f-manoscritto',tema:'fin-torre',
 luogo({id:'f-stazione',tema:'fin-treno',pioggia:.45,sfondo:'img/scene/treno-stazione-partenza.png',superficie:'piastrelle',
   ambiente:{stanza:0,vento:.2,foglie:0,aria:0,pioggia:.45,fuoco:0},
   partenza:{x:30,y:117,dir:'E'},attori:[GEO(16,114,'E'),{nome:'controllore-del-treno',etichetta:'CONTROLLORE',x:82,y:105,dir:'S'}],
-  area:[[24,110],[66,98],[94,98],[134,119],[8,119]],rif:[112,1],
+  area:[[24,110],[66,98],[94,98],[134,119],[8,119]],rif:[112,1.4],
   punti:[{nome:'TRENO',rect:[128,48,102,60],cammina:{x:112,y:114,dir:'E'},usa:async s=>{await parla(s,'CONTROLLORE','In carrozza. Si parte.');vai(s,'f-treno')}},
     {nome:'OROLOGIO',rect:[84,26,26,26],cammina:{x:70,y:110,dir:'N'},usa:async s=>parla(s,'NICK','Un orologio di stazione. Con due lancette, per fortuna.')}],
   parla:{'controllore-del-treno':async s=>{await dialogo(s,[['NICK','Fino a Casaglia.'],['CONTROLLORE','Biglietti timbrati sul tram? Oggi vanno bene. Salite quando volete.']])},
@@ -459,13 +462,13 @@ film({id:'f-arrivo-treno',tema:'fin-treno',pioggia:.4,
 /* ================= 21. LA CHIESA NERA ================= */
 luogo({id:'f-chiesa-fuori',tema:'fin-chiesa',pioggia:.5,sfondo:'img/scene/chiesa-nera.png',
   ambiente:{stanza:0,vento:.5,foglie:.4,aria:0,pioggia:.5,fuoco:0},
-  partenza:{x:28,y:117,dir:'E'},attori:[GEO(14,115,'E')],area:[[20,108],[220,108],[238,119],[2,119]],rif:[114,.85],
+  partenza:{x:28,y:117,dir:'E'},attori:[GEO(14,115,'E')],area:[[20,108],[220,108],[238,119],[2,119]],rif:[114,1.25],
   uscite:[{nome:'PORTONE',rect:[106,62,26,46],cammina:{x:119,y:109,dir:'N'},verso:'f-chiesa',arrivo:{x:120,y:118,dir:'N'}}],
   punti:[{nome:'IL NODO',rect:[134,90,18,18],cammina:{x:146,y:110,dir:'N'},usa:async s=>parla(s,'NICK','Lo stesso nodo. Qui non si nasconde più.')}],
   parla:{donna:async s=>parla(s,'GEORGIA','Il portone è socchiuso. Ci aspettano.')},
   entra(s){fadeTo(0,1.2);if(!St().chiesaVista){St().chiesaVista=1;s.sequenza(async()=>{await pausa(.6);A.sting('simbolo');await dialogo(s,[['NICK','La chiesa del sogno.'],['GEORGIA','Entriamo, prima di ripensarci.']])})}}});
 luogo({id:'f-chiesa',tema:'fin-chiesa',alChiuso:true,sfondo:'img/scene/fin-chiesa-interno.png',
-  partenza:{x:120,y:118,dir:'N'},attori:[GEO(140,117,'N')],area:[[94,103],[148,103],[196,119],[44,119]],rif:[108,.9],
+  partenza:{x:120,y:118,dir:'N'},attori:[GEO(140,117,'N')],area:[[94,103],[148,103],[196,119],[44,119]],rif:[108,1.3],
   uscite:[{nome:'PORTONE',rect:[60,117,120,3],cammina:{x:120,y:119,dir:'S'},verso:'f-chiesa-fuori',arrivo:{x:119,y:112,dir:'S'}}],
   punti:[{nome:'ROSONE',rect:[104,22,34,32],cammina:{x:118,y:105,dir:'N'},usa:async s=>{if(St().botola)vai(s,'f-cripta',{x:60,y:116,dir:'E'});else vai(s,'f-rosone')}},
     {nome:'ALTARE',rect:[102,70,36,28],cammina:{x:120,y:104,dir:'N'},usa:async s=>{if(St().botola)vai(s,'f-cripta',{x:60,y:116,dir:'E'});else vai(s,'f-rosone')}},
@@ -507,7 +510,7 @@ primo({id:'f-rosone',tema:'fin-chiesa',
 
 /* ================= 23. LA CRIPTA ================= */
 luogo({id:'f-cripta',tema:'fin-cripta',alChiuso:true,sfondo:'img/scene/hacker-cripta.png',
-  partenza:{x:60,y:116,dir:'E'},attori:[GEO(46,113,'E')],area:[[44,108],[196,108],[204,119],[34,119]],rif:[114,1.1],
+  partenza:{x:60,y:116,dir:'E'},attori:[GEO(46,113,'E')],area:[[44,108],[196,108],[204,119],[34,119]],rif:[114,1.4],
   punti:[{nome:'SCHERMI',rect:[100,30,84,56],cammina:{x:140,y:110,dir:'N'},usa:async s=>{if(St().schermi)vai(s,'f-trasf');else vai(s,'f-schermi')}},
     {nome:'SCALA',rect:[30,50,36,46],cammina:{x:50,y:110,dir:'W'},usa:async s=>parla(s,'NICK','Indietro non si torna. Non adesso.')}],
   parla:{donna:async s=>parla(s,'GEORGIA','Stanno aspettando che li tocchiamo.')},
@@ -620,7 +623,8 @@ function miaDisegna(){const c=CHARS.mia;if(!MIA.su||!c||!c.ready||!c.img.natural
 async function miaVa(x,y,sec){const x0=MIA.x,y0=MIA.y,n=Math.max(8,Math.round(sec*18));MIA.flip=x<x0;
   for(let i=1;i<=n;i++){MIA.x=x0+(x-x0)*i/n;MIA.y=y0+(y-y0)*i/n;MIA.posa='walk'+(1+Math.floor(i/2)%6);await pausa(sec/n)}MIA.flip=false}
 async function miaPose(lista,giri,passo){for(let g_=0;g_<giri;g_++)for(const p of lista){MIA.posa=p;await pausa(passo)}}
-const ciotole=gg=>{for(const [n,x] of [['ciotola_acqua',106],['ciotola_cibo',122]]){const i=emb(n);if(ok(i))gg.drawImage(i,x,99,14,7)}};
+const CIO=[['ciotola_acqua',140],['ciotola_cibo',154]];   // (14 dic) piu' piccole e di lato, tra divano e libreria
+const ciotole=gg=>{for(const [n,x] of CIO){const i=emb(n);if(ok(i))gg.drawImage(i,x,102,10,5)}};
 async function finale(s){const tok=s.tok,vivo=()=>s.tok===tok;
   const p=s.giocatore,G=s.attori.donna;await pausa(1);
   await Promise.all([p.vaiA(78,108,false,'E'),(async()=>{await pausa(.5);await G.vaiA(108,109,false,'W')})()]);p.dir='E';G.dir='W';await pausa(1);
@@ -633,11 +637,11 @@ async function finale(s){const tok=s.tok,vivo=()=>s.tok===tok;
   BT.fase='bacio';p.visibile=false;G.visibile=false;await pausa(5);
   BT.fase='escono';p.visibile=true;G.visibile=true;p.x=70;p.y=108;G.x=86;G.y=108;await pausa(.6);
   await Promise.all([p.vaiA(24,108,false,'W'),(async()=>{await pausa(.4);await G.vaiA(26,108,false,'W')})()]);sfx.portaApre();await pausa(.6);p.visibile=false;G.visibile=false;await pausa(2.2);
-  if(!vivo())return;BT.fase='mia';MIA.su=true;MIA.x=196;MIA.y=111;MIA.posa='sleep_curled';await pausa(1.6);MIA.posa='stretch';await pausa(1.8);
-  await miaVa(123,108,3);MIA.flip=false;suono('gatto_beve',.8);await miaPose(['drink_1','drink_2','drink_3','drink_4'],4,.17);await pausa(.6);
-  await miaVa(139,108,1);suono('gatto_mangia',.8);await miaPose(['eat_1','eat_2','eat_3','eat_4'],4,.2);await pausa(.6);
+  if(!vivo())return;BT.fase='mia';MIA.su=true;MIA.x=176;MIA.y=95;MIA.posa='stretch';await pausa(1.2);
+  await miaVa(153,105,2);MIA.flip=false;suono('gatto_beve',.8);await miaPose(['drink_1','drink_2','drink_3','drink_4'],4,.17);await pausa(.6);
+  await miaVa(167,105,.8);suono('gatto_mangia',.8);await miaPose(['eat_1','eat_2','eat_3','eat_4'],4,.2);await pausa(.6);
   MIA.posa='stretch';await pausa(2);
-  await miaVa(170,108,1.6);MIA.posa='jump';{const x0=MIA.x,y0=MIA.y;for(let i=1;i<=12;i++){const k=i/12;MIA.x=x0+(196-x0)*k;MIA.y=y0+(89-y0)*k-Math.sin(k*Math.PI)*16;await pausa(.045)}}
+  await miaVa(178,100,1.2);MIA.posa='jump';{const x0=MIA.x,y0=MIA.y;for(let i=1;i<=12;i++){const k=i/12;MIA.x=x0+(196-x0)*k;MIA.y=y0+(89-y0)*k-Math.sin(k*Math.PI)*16;await pausa(.045)}}
   MIA.posa='loaf';await pausa(1.6);MIA.posa='sleep_curled';suono('fusa',.7);await pausa(4);
   if(vivo())BT.fine=true}
 scena({id:'f-baita',tema:'fin-finale',alChiuso:true,

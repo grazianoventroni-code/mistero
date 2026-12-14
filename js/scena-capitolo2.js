@@ -89,7 +89,7 @@ registraScena({
   ambiente:{stanza:0,vento:.4,foglie:.5,aria:1,pioggia:0,fuoco:0},   // (15 nov) niente ronzio a 50 Hz: aria nei tronchi + uccelli, scricchiolii e tic della stufa (ambienteGiorno)
   aggiorna(s,dt){ambienteGiorno(dt,true)},
   suggerimento:'',senzaEtichette:true,
-  oggetti:[{baseY:100,disegna(gg){for(const [n,x] of [['ciotola_acqua',106],['ciotola_cibo',122]]){const i=cuImg(n);if(i.complete&&i.naturalWidth)gg.drawImage(i,x,99,14,7)}}}],   // (14 dic) le ciotole di Mia: tornano nel finale
+  oggetti:[{baseY:100,disegna(gg){for(const [n,x] of [['ciotola_acqua',140],['ciotola_cibo',154]]){const i=cuImg(n);if(i.complete&&i.naturalWidth)gg.drawImage(i,x,102,10,5)}}}],   // (14 dic) le ciotole di Mia: tornano nel finale
   sotto(gg){   // impermeabile e cappello sulla sedia, come la sera prima
     for(const [im,x,y] of [[IMG_COAT,COAT.x,COAT.y],[IMG_HAT,COAT.hx,COAT.hy]])if(im.complete&&im.naturalWidth)gg.drawImage(im,x,y,im.naturalWidth/RS,im.naturalHeight/RS)},
   sopra(gg,s){
