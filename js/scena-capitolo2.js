@@ -1794,8 +1794,8 @@ registraScena({
       await pausa(.5);G.dir='S';await s.dici(G,'Prima di tutto timbriamo i biglietti. Qui i controllori non perdonano.',F);
       await trmConsiglio(s,p);TRM.fase='gioco'})}
 });
-const TRM_FRASI={lillo:['Da quel finestrino si vede la cupola del Duomo.','La freccia non va né in su né in giù.'],
-  greg:['Su questo tram non sale mai nessuno con l\'impermeabile.','La freccia va verso sinistra. E devi vedere la scritta.']};
+const TRM_FRASI={lillo:['Lui porta gli occhiali da quando è nato.','La freccia non va né in su né in giù.'],
+  greg:['E lui è magro come un chiodo.','La freccia va verso sinistra. E devi vedere la scritta.']};
 async function trmConsiglio(s,p){const F={frontale:false},K=s.attori['kurt-cobain'],L=s.attori.lillo,Gr=s.attori.greg;   // (11 dic, Graziano) parte da solo
   await s.dici(p,'Qualcuno sa da che parte si infila il biglietto in quella macchinetta?',F);
   await s.dici(K,'Io no. Chiedete a quei due: si conoscono da una vita.',F);
