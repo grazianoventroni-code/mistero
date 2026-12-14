@@ -1765,22 +1765,23 @@ registraScena({
   id:'c2-tram',inventario:true,sfondo:'img/scene/tram-novoli-interno-pioggia.png',
   giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:112,y:128,dir:'N'},
   attori:[{nome:'donna',etichetta:'GEORGIA',x:130,y:130,dir:'N',k:.9},
-    {nome:'kurt-cobain',etichetta:'KURT',x:116,y:88,dir:'S'},{nome:'mark-knopfler',etichetta:'MARK',x:127,y:87,dir:'S'},   // (11 dic, Graziano) Kurt in piedi nel corridoio, non troppo in fondo
-    {nome:'lillo',etichetta:'LILLO',x:168,y:66,dir:'S',visibile:false},{nome:'greg',etichetta:'GREG',x:47,y:66,dir:'S',visibile:false}],   // seduti: disegnati in oggetti[] (servono per le battute)
-  oggetti:[{baseY:104,disegna(gg,s){trmSeduto(gg,s,'greg',47,132,93.5)}},{baseY:106,disegna(gg,s){trmSeduto(gg,s,'lillo',168,125,76.5)}}],
+    {nome:'kurt-cobain',etichetta:'KURT',x:116,y:88,dir:'S'},// (11 dic, Graziano) Kurt in piedi nel corridoio, non troppo in fondo
+    {nome:'lillo',etichetta:'LILLO',x:168,y:66,dir:'S',visibile:false},{nome:'greg',etichetta:'GREG',x:47,y:66,dir:'S',visibile:false},{nome:'mark-knopfler',etichetta:'MARK',x:74,y:66,dir:'S',visibile:false}],   // seduti: disegnati in oggetti[] (servono per le battute)
+  oggetti:[{baseY:100,disegna(gg,s){trmSeduto(gg,s,'mark',74,109,61)}},{baseY:104,disegna(gg,s){trmSeduto(gg,s,'greg',47,132,93.5)}},{baseY:106,disegna(gg,s){trmSeduto(gg,s,'lillo',168,125,76.5)}}],
   area:[[94,135],[146,135],[139,100],[133,74],[115,74],[106,100]],   // (11 dic) solo il corridoio, niente piedi tra i sedili
   orizzonte:36,rif:[100,2.5],audioPassi:true,ambiente:{stanza:.35,vento:0,pioggia:.2,fuoco:0},suggerimento:'',senzaEtichette:true,
   punti:[
     {nome:'OBLITERATRICE',rect:[198,58,36,50],cammina:{x:141,y:118,dir:'E'},visibile:()=>TRM.fase==='gioco',usa:async(s,p)=>{
       await s.dici(p,'Vediamo da che parte va infilato.',{frontale:false});s.vaiScena('c2-obliteratrice')}},
     {nome:'GREG',rect:[30,42,34,70],cammina:{x:104,y:112,dir:'W'},visibile:()=>TRM.fase!=='arrivo',usa:async(s,p)=>trmIndizio(s,p,'greg')},
+    {nome:'MARK',rect:[64,48,22,56],cammina:{x:104,y:108,dir:'W'},visibile:()=>TRM.fase!=='arrivo',usa:async(s,p)=>s.dici(s.attori['mark-knopfler'],'Ho perso un disco: in copertina c\'è una chitarra d\'argento. Se lo trovate, è mio.',{frontale:false})},   // (14 dic) battuta approvata da Graziano
     {nome:'LILLO',rect:[146,42,44,70],cammina:{x:138,y:112,dir:'E'},visibile:()=>TRM.fase!=='arrivo',usa:async(s,p)=>trmIndizio(s,p,'lillo')}],
   parla:{
     'kurt-cobain':async(s,a,p)=>{const F={frontale:false};
       if(TRM.fase==='timbrato'){await s.dici(a,'Bravo. Io il biglietto non l\'ho mai timbrato in vita mia.',F);return}
       await s.dici(a,'Te l\'ho detto: uno dei due non dice mai una bugia, l\'altro non dice mai la verità. Guardati intorno.',F)},
     donna:async(s,a,p)=>{const F={frontale:false};await s.dici(a,TRM.fase==='timbrato'?'Siamo in regola. Ora pensiamo a dove scendere.':'Timbra anche il mio, Nick. Non ho voglia di prendere una multa.',F)}},
-  aggiorna(s,dt){TRM.t+=dt;for(const n of ['lillo','greg'])if(s.attori[n])s.attori[n].visibile=false},   // seduti: disegnati da trmSeduto
+  aggiorna(s,dt){TRM.t+=dt;for(const n of ['lillo','greg','mark-knopfler'])if(s.attori[n])s.attori[n].visibile=false},   // seduti: disegnati da trmSeduto
   entra(s){TRM.t=0;fadeTo(0,1.6);document.getElementById('bHint').style.display='none';A.setRain&&A.setRain(.2,true);
     A.musicStart&&A.musicStart('mystery',3);A.musicVol&&A.musicVol(.25,3);
     const p=s.giocatore,G=s.attori.donna,F={frontale:false};
