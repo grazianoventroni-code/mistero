@@ -89,6 +89,7 @@ registraScena({
   ambiente:{stanza:0,vento:.4,foglie:.5,aria:1,pioggia:0,fuoco:0},   // (15 nov) niente ronzio a 50 Hz: aria nei tronchi + uccelli, scricchiolii e tic della stufa (ambienteGiorno)
   aggiorna(s,dt){ambienteGiorno(dt,true)},
   suggerimento:'',senzaEtichette:true,
+  oggetti:[{baseY:100,disegna(gg){for(const [n,x] of [['ciotola_acqua',106],['ciotola_cibo',122]]){const i=cuImg(n);if(i.complete&&i.naturalWidth)gg.drawImage(i,x,99,14,7)}}}],   // (14 dic) le ciotole di Mia: tornano nel finale
   sotto(gg){   // impermeabile e cappello sulla sedia, come la sera prima
     for(const [im,x,y] of [[IMG_COAT,COAT.x,COAT.y],[IMG_HAT,COAT.hx,COAT.hy]])if(im.complete&&im.naturalWidth)gg.drawImage(im,x,y,im.naturalWidth/RS,im.naturalHeight/RS)},
   sopra(gg,s){
@@ -1789,8 +1790,8 @@ registraScena({
     A.musicStart&&A.musicStart('mystery',3);A.musicVol&&A.musicVol(.25,3);
     const p=s.giocatore,G=s.attori.donna,F={frontale:false};
     if(TRM.fase!=='arrivo'){if(p){p.x=141;p.y=118;p.dir='E'}if(G){G.x=138;G.y=101;G.dir='S'}   // si torna dal primo piano dell'obliteratrice
-      if(TRM.fase==='timbrato'&&!TRM.detto){TRM.detto=true;s.sequenza(async()=>{await pausa(.8);await s.dici(p,'Timbrati tutti e due. Siamo in regola.',F);await pausa(.6);A.setHint('CONTINUA…',true)})}
-      else if(TRM.fase==='timbrato')A.setHint('CONTINUA…',true);
+      if(TRM.fase==='timbrato'&&!TRM.detto){TRM.detto=true;s.sequenza(async()=>{await pausa(.8);await s.dici(p,'Timbrati tutti e due. Siamo in regola.',F);await pausa(1);s.vaiScena('f-tramvia')})}
+      else if(TRM.fase==='timbrato')s.sequenza(async()=>{await pausa(1);s.vaiScena('f-tramvia')});
       return}
     if(p){p.x=112;p.y=128;p.dir='N'}if(G){G.x=130;G.y=130;G.dir='N'}
     s.sequenza(async()=>{await pausa(.6);
