@@ -191,11 +191,11 @@ luogo({id:'f-scale',tema:'fin-palazzo',alChiuso:true,sfondo:'img/scene/firenze-s
 function og(n,x,y,w,h,gg=g){const i=emb('fo_'+n+'_r1');if(!ok(i))return;gg.save();gg.imageSmoothingEnabled=false;gg.drawImage(i,x,y,w||i.naturalWidth/2,h||i.naturalHeight/2);gg.restore()}
 /* (16 dic) disco appoggiato allo schienale della poltrona, cartoline stese sul pouf (_strumenti/sala_oggetti.py) */
 function sul(gg,n,x,y){const i=emb(n);if(!ok(i))return;gg.save();gg.imageSmoothingEnabled=false;gg.drawImage(i,x,y,i.naturalWidth/2,i.naturalHeight/2);gg.restore()}
-function cartoline(gg){sul(gg,'sala_cartoline_r1',196,98.5)}
+function cartoline(gg){sul(gg,'sala_pouf_r1',185,92.5);sul(gg,'sala_cartoline_r1',196,98.5)}   // lo sgabello sta davanti a chi gli passa dietro
 function disco(gg){sul(gg,'sala_disco_r1',131.5,80.5)}
-luogo({id:'f-salarossa',tema:'fin-palazzo',alChiuso:true,sfondo:'img/scene/firenze-sala-rossa.png',superficie:'tappeto',
+luogo({id:'f-salarossa',tema:'fin-palazzo',alChiuso:true,sfondo:'img/scene/firenze-sala-rossa_r2.png',superficie:'tappeto',
   partenza:{x:220,y:113,dir:'W'},attori:[GEO(230,111,'W')],area:[[118,103],[200,102],[236,108],[238,118],[110,118],[98,109]],rif:[102,1.4],
-  oggetti:[{baseY:100,disegna(gg){disco(gg)}},{baseY:115,disegna(gg){cartoline(gg)}}],
+  oggetti:[{baseY:100,disegna(gg){disco(gg)}},{baseY:117,disegna(gg){cartoline(gg)}}],
   punti:[{nome:'ARAZZO',rect:[14,6,90,66],cammina:{x:110,y:110,dir:'W'},usa:async s=>vai(s,'f-arazzo')},
     {nome:'CARTOLINE',rect:[192,95,26,14],cammina:{x:190,y:112,dir:'E'},usa:async s=>{await dialogo(s,[['NICK','Strano, due cartoline della Sardegna. Che ci fanno qui?'],['LARA','Qualcuno le avrà dimenticate.']])}},
     {nome:'DISCO',rect:[128,78,22,20],cammina:{x:138,y:108,dir:'N'},usa:async s=>{await dialogo(s,[['NICK','Un disco, con una chitarra d\'argento in copertina.'],['NICK','È quello che cercava il tipo del tram.']])}},
