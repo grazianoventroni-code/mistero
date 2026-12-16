@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <script>/* (12 nov) pulizia: a ogni versione nuova si tolgono service worker e memoria vecchi e si ricarica una volta.
    Un service worker rimasto da versioni precedenti serviva script e indice delle voci superati (le voci non si sentivano). BUILD0 lo aggiorna pubblica.py. */
-(function(){var BUILD0='16 dic 17:45';try{if(!('serviceWorker' in navigator)||localStorage.getItem('mistero-build')===BUILD0)return;localStorage.setItem('mistero-build',BUILD0);window.__pulizia=1;
+(function(){var BUILD0='16 dic 18:30';try{if(!('serviceWorker' in navigator)||localStorage.getItem('mistero-build')===BUILD0)return;localStorage.setItem('mistero-build',BUILD0);window.__pulizia=1;
  var t=setTimeout(function(){location.reload()},4000);
  Promise.all([navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}),
    window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0]).then(function(){clearTimeout(t);location.reload()},function(){clearTimeout(t);location.reload()})}catch(e){}})();</script>
@@ -81,13 +81,13 @@ button:active{background:#1a2438;transform:translate(1px,1px)}
 <div id="probe" style="position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"></div>
 <div id="rot"><i></i><div>RUOTA IL TELEFONO<br>IN ORIZZONTALE</div></div>
 
-<script src="js/motore.js?v=16dic1745"></script>
-<script src="js/scena-demo.js?v=16dic1745"></script>
-<script src="js/scena-tutti.js?v=16dic1745"></script>
-<script src="js/scena-ramones.js?v=16dic1745"></script>
-<script src="js/scena-capitolo2.js?v=16dic1745"></script>
-<script src="js/musiche-finale.js?v=16dic1745"></script>
-<script src="js/scena-finale.js?v=16dic1745"></script>
+<script src="js/motore.js?v=16dic1830"></script>
+<script src="js/scena-demo.js?v=16dic1830"></script>
+<script src="js/scena-tutti.js?v=16dic1830"></script>
+<script src="js/scena-ramones.js?v=16dic1830"></script>
+<script src="js/scena-capitolo2.js?v=16dic1830"></script>
+<script src="js/musiche-finale.js?v=16dic1830"></script>
+<script src="js/scena-finale.js?v=16dic1830"></script>
 <script>
 (()=>{
 "use strict";
@@ -552,11 +552,14 @@ function clearSave(){try{localStorage.removeItem(SAVE);localStorage.removeItem(S
 const SAVE2='mistero-salvataggio-manuale-v1';
 function caricaManuale(){try{return JSON.parse(localStorage.getItem(SAVE2))}catch(e){return null}}
 function toast(t){const e=document.getElementById('toast');if(!e)return;e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>{e.style.display='none'},2200)}
-function salvaManuale(){
-  const key=Object.keys(scenes).find(k=>scenes[k]===cur);
+function salvaManuale(silenzioso,chiave){
+  const key=chiave||Object.keys(scenes).find(k=>scenes[k]===cur);
   if(!key||key==='start'||key==='prova'){return}
-  try{localStorage.setItem(SAVE2,JSON.stringify({v:1,scena:key,S:JSON.parse(JSON.stringify(S)),C2:window.__C2?JSON.parse(JSON.stringify(window.__C2)):null,t:Date.now()}));toast('PARTITA SALVATA');if(typeof sfx!=='undefined'&&sfx.take)sfx.take()}
-  catch(e){toast('SALVATAGGIO NON RIUSCITO')}}
+  try{localStorage.setItem(SAVE2,JSON.stringify({v:1,scena:key,S:JSON.parse(JSON.stringify(S)),C2:window.__C2?JSON.parse(JSON.stringify(window.__C2)):null,t:Date.now()}));if(silenzioso)return;toast('PARTITA SALVATA');if(typeof sfx!=='undefined'&&sfx.take)sfx.take()}
+  catch(e){if(!silenzioso)toast('SALVATAGGIO NON RIUSCITO')}}
+/* (16 dic) salvataggio AUTOMATICO a ogni cambio di scena del capitolo 2 e del finale (prima il "Continua" riportava sempre alla baita del capitolo 1). Non si salva se la pagina e' stata aperta con un link diretto di prova (?c2-... / ?f-...) */
+const LINK_DIRETTO=/[?&](capitolo2|c2-[a-z0-9-]+|f-[a-z-]+)(?=[&=#]|$)/.test(location.search);
+function autoSalva(n){if(LINK_DIRETTO||!/^(capitolo2|c2-|f-)/.test(n))return;salvaManuale(true,n)}
 function ripristinaManuale(sv){
   resetState();Object.assign(S,sv.S||{});S.stove=Object.assign({wood:false,lit:false,litAt:-1000},(sv.S&&sv.S.stove)||{});if(S.stove.lit)S.stove.litAt=NOW-100;
   if(window.__C2&&sv.C2)Object.assign(window.__C2,sv.C2);
@@ -2201,7 +2204,7 @@ const prova={actors:[],sel:0,ready:false,lastTap:0,fps:0,fn:0,ft:0,
 loadChar('protagonista-interno');loadChar('protagonista-esterno');   // servono nel sogno e fuori dalla baita
 const scenes={start,drive,outside,inside,bagno,sogno,prova};
 let cur=start;
-function setScene(n){if(n==='start'&&window.__pendingReload){location.reload();return}cur=scenes[n];setHint('');const ve=document.getElementById('ver');if(ve)ve.style.display=n==='start'?'':'none';{const bs=document.getElementById('bSave');if(bs)bs.style.display=n==='start'?'none':''}const io=document.getElementById('ios');if(io)io.style.display=(n==='start'&&IS_IOS&&!navigator.standalone)?'block':'none';cur.enter();refreshInv()}
+function setScene(n){if(n==='start'&&window.__pendingReload){location.reload();return}autoSalva(n);cur=scenes[n];setHint('');const ve=document.getElementById('ver');if(ve)ve.style.display=n==='start'?'':'none';{const bs=document.getElementById('bSave');if(bs)bs.style.display=n==='start'?'none':''}const io=document.getElementById('ios');if(io)io.style.display=(n==='start'&&IS_IOS&&!navigator.standalone)?'block':'none';cur.enter();refreshInv()}
 let lastWR='';
 function frame(ms){const t=ms/1000;
   {const b=document.getElementById('wrap').getBoundingClientRect(),k=Math.round(b.width)+'x'+Math.round(b.height);if(k!==lastWR){lastWR=k;resizeDisplay()}}
@@ -2258,7 +2261,7 @@ document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(SILENT_EL)SILENT_EL.pause()}else if(AU.ctx)unmuteSilentSwitch();if(AU.ctx){if(document.hidden)AU.ctx.suspend();else AU.ctx.resume()}});
 
 /* aggiornamento automatico: se sul server c'e' una versione piu' nuova di questa, ricarica una volta (cancella anche le copie salvate) */
-const BUILD='16 dic 17:45';
+const BUILD='16 dic 18:30';
 {const ve=document.getElementById('ver');if(ve)ve.textContent='v. '+BUILD;
  if(location.protocol.startsWith('http')){
   fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{

@@ -25,7 +25,7 @@ const triSorriso=(c,OX,ox,oy,k,gz,t)=>{const h=gz.altezza()*.97*k,X=OX+(gz.x-ox)
    c.globalAlpha=.5;c.beginPath();c.arc(sx,sy,r*.35,0,7);c.fill();c.restore()}};
 const cuHash=x=>{const v=Math.sin(x*127.1)*43758.5453;return v-Math.floor(v)};
 /* (27 nov) fotogramma 'parla' (0 ascolta,1 bocca a meta',2 mano che spiega,3 mani aperte,4 indice,5 mano al petto,6 braccio teso,7 assenso): chi parla alterna bocca e gesti, chi ascolta sta fermo e ogni tanto annuisce */
-function parlaF(att,t,seed){if(!att||!att.talking)return ((t+seed*7)%4.6<.4)?7:0;
+function parlaF(att,t,seed){if(!att||!att.talking)return ((t+seed*7)%4.6<.4)?((att&&(att.nome==='marco'||att.nome==='piero'))?1:7):0;   // (16 dic) Marco e Piero da fermi: il 7 (lui che ride / mani sui fianchi) faceva saltare l'immagine, si usa l'1 (quasi uguale allo 0)
   const ph=Math.floor(t/1.15+seed*5),r=cuHash(ph+seed),g=r<.62?[2,3,4,6][Math.floor(cuHash(ph*3.1+seed)*4)]:5,sy=Math.floor(t/.17+seed*13);return cuHash(sy*1.7+seed)<.66?g:1}
 const pausa=s=>new Promise(r=>{let t=s*1000/(window.__VEL||1),l=performance.now();const iv=setInterval(()=>{const n=performance.now();if(!window.__PAUSA)t-=n-l;l=n;if(t<=0){clearInterval(iv);r()}},30)});   // (27 nov) si ferma col tasto PAUSA
 /* (13 nov) i testi di Nick stanno in basso, nello stesso riquadro del capitolo 1, con la sua voce (clip Kokoro, indice voci-r2) */
@@ -89,7 +89,7 @@ registraScena({
   ambiente:{stanza:0,vento:.4,foglie:.5,aria:1,pioggia:0,fuoco:0},   // (15 nov) niente ronzio a 50 Hz: aria nei tronchi + uccelli, scricchiolii e tic della stufa (ambienteGiorno)
   aggiorna(s,dt){ambienteGiorno(dt,true)},
   suggerimento:'',senzaEtichette:true,
-  oggetti:[{baseY:100,disegna(gg){for(const [n,x] of [['ciotola_acqua',140],['ciotola_cibo',154]]){const i=cuImg(n);if(i.complete&&i.naturalWidth)gg.drawImage(i,x,102,10,5)}}}],   // (14 dic) le ciotole di Mia: tornano nel finale
+  oggetti:[{baseY:100,disegna(gg){for(const [n,x] of [['ciotola_acqua',73],['ciotola_cibo',86]]){const i=cuImg(n);if(i.complete&&i.naturalWidth)gg.drawImage(i,x,93,9,4.5)}}}],   // (14 dic) le ciotole di Mia: tornano nel finale
   sotto(gg){   // impermeabile e cappello sulla sedia, come la sera prima
     for(const [im,x,y] of [[IMG_COAT,COAT.x,COAT.y],[IMG_HAT,COAT.hx,COAT.hy]])if(im.complete&&im.naturalWidth)gg.drawImage(im,x,y,im.naturalWidth/RS,im.naturalHeight/RS)},
   sopra(gg,s){
@@ -530,7 +530,7 @@ registraScena(viaggioScena('c2-viaggio',()=>{for(const q of VIAGGIO)for(const x 
 registraScena(viaggioScena('c2-viaggio2',()=>{for(const q of VIAGGIO2)for(const x of q.sq)x.f=0;return {src:'video/viaggio2.mp4',dati:VIAGGIO2,next:'c2-aiuola'}},false));   // ingresso a Firenze: cavalcavia con FIRENZE, poi il viale e l'aiuola
 /* casello al tramonto: la scena finale del viaggio (sfondo = ultimo fotogramma del filmato, con l'auto ferma alla cabina); Igor lavora dietro il vetro della cabina */
 registraScena({
-  id:'c2-casello',sfondo:'img/scene/casello-tramonto-arrivo.png',
+  id:'c2-casello',inventario:true,sfondo:'img/scene/casello-tramonto-arrivo.png',
   attori:[{nome:'igor',etichetta:'IGOR',x:-50,y:-50,dir:'S',visibile:false}],   // solo per caricare l'atlante: Igor e' disegnato dietro il vetro
   area:[[0,0],[2,0],[2,2],[0,2]],suggerimento:'',senzaEtichette:true,
   ambiente:{stanza:0,vento:.2,pioggia:0,fuoco:0},
@@ -640,7 +640,7 @@ function aiuNickAtl(gg,nome,alpha){if(alpha<=0)return;const c=A.CHARS['protagoni
 function aiuRabbia(gg,n,alpha){if(alpha<=0||!AIU.rab.complete)return;gg.save();gg.globalAlpha=alpha;gg.drawImage(AIU.rab,n*AIU.NC,0,AIU.NC,AIU.NC,AIU.NX-AIU.NC/8,AIU.NY-(AIU.NC-2)/4,AIU.NC/4,AIU.NC/4);gg.restore()}
 function aiuNickCella(gg,n,alpha){if(alpha<=0||!AIU.nick.complete)return;gg.save();gg.globalAlpha=alpha;gg.drawImage(AIU.nick,n*AIU.NC,0,AIU.NC,AIU.NC,AIU.NX-AIU.NC/8,AIU.NY-(AIU.NC-2)/4,AIU.NC/4,AIU.NC/4);gg.restore()}
 registraScena({
-  id:'c2-aiuola',sfondo:'img/scene/ingresso-firenze-viale.png',
+  id:'c2-aiuola',inventario:true,sfondo:'img/scene/ingresso-firenze-viale.png',
   attori:[{nome:'protagonista-esterno',etichetta:'NICK',x:-50,y:-50,dir:'S',visibile:false}],   // solo per caricare l'atlante di Nick: e' disegnato a mano in sopra()
   area:[[0,0],[2,0],[2,2],[0,2]],suggerimento:'',senzaEtichette:true,
   ambiente:{stanza:0,vento:.2,pioggia:0,fuoco:0},
@@ -761,7 +761,7 @@ function scoppioSuono(){const U=A.AU;if(!U||!U.ctx||U.muted||U.ctx.state!=='runn
   g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.35,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+.5);o.connect(f);f.connect(g);g.connect(U.master);o.start(t);o.stop(t+.55);
   if(U.buf){const n=c.createBufferSource(),ng=c.createGain();n.buffer=U.buf;ng.gain.setValueAtTime(.0001,t);ng.gain.linearRampToValueAtTime(.4,t+.01);ng.gain.exponentialRampToValueAtTime(.0001,t+.3);n.connect(ng);ng.connect(U.master);n.start(t);n.stop(t+.35)}}
 registraScena({
-  id:'c2-parcheggio',sfondo:'img/scene/firenze-castelnuovo-parcheggio.png',
+  id:'c2-parcheggio',inventario:true,sfondo:'img/scene/firenze-castelnuovo-parcheggio.png',
   attori:[{nome:'protagonista-esterno',etichetta:'NICK',x:-50,y:-50,dir:'S',visibile:false}],
   area:[[0,0],[2,0],[2,2],[0,2]],suggerimento:'',senzaEtichette:true,ambiente:{stanza:0,vento:.3,pioggia:0,fuoco:0},
   entra(s){PK.t=0;PK.fase=0;PK.fumo=[];PK.fumoOn=false;PK.tPorta=1e9;PK.tChiude=1e9;A.say('');s.occupato=true;document.getElementById('bHint').style.display='none';fadeTo(0,.9);
@@ -1131,7 +1131,7 @@ function ofPanda(s){const p=s.giocatore,M=s.attori.marco,L=s.attori.leonardo,F={
     p.dir='W';await pausa(2.4);   // Nick guarda lontano, verso la piazza
     await p.vaiA(2,109,false,'W');await pausa(.2);s.vaiScena('c2-medaglie')})}   // se ne va verso sinistra
 registraScena({
-  id:'c2-officina',sfondo:'img/scene/officina-3-senza-vaso.png',
+  id:'c2-officina',inventario:true,sfondo:'img/scene/officina-3-senza-vaso.png',
   giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:252,y:110,dir:'W'},
   attori:[{nome:'leonardo',etichetta:'LEONARDO',x:266,y:112,dir:'W',vel:24,k:.88},{nome:'marco',etichetta:'MARCO',x:100,y:108,dir:'E',visibile:false},{nome:'piero',etichetta:'PIERO',x:119,y:108,dir:'E',visibile:false}],
   area:[[0,101],[240,101],[240,119],[0,119]],ostacoli:[],rif:[108,1.23],audioPassi:false,ambiente:{stanza:0,vento:.15,pioggia:0,fuoco:0},suggerimento:'',senzaEtichette:true,
@@ -1321,7 +1321,7 @@ async function lkFinale(s){const p=s.giocatore,M=s.attori.marco,P=s.attori.piero
   await s.dici(P,'Rimetti gli attrezzi sulla parete, ognuno nella sua sagoma. E sbrigati!',F);
   await p.vaiA(110,95,false,'N');p.dir='N';await pausa(.4);atApri()}   // (4 dic) poi l'enigma 3, la parete degli attrezzi
 registraScena({
-  id:'c2-officina-dentro',sfondo:'img/scene/officina-4.png',
+  id:'c2-officina-dentro',inventario:true,sfondo:'img/scene/officina-4.png',
   giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:236,y:110,dir:'W'},
   attori:[{nome:'marco',etichetta:'MARCO',x:22,y:106,dir:'E',visibile:false},{nome:'piero',etichetta:'PIERO',x:40,y:108,dir:'W',visibile:false}],
   area:[[14,93],[208,93],[214,104],[236,104],[236,119],[10,119]],ostacoli:[],orizzonte:58,rif:[100,1.41],audioPassi:false,ambiente:{stanza:.4,vento:0,pioggia:0,fuoco:0},suggerimento:'',senzaEtichette:true,
@@ -1386,7 +1386,7 @@ function mdoDisegna(gg,s){const t=performance.now()/1000;const L=MDO.corr.slice(
     gg.save();gg.globalAlpha=.3;gg.fillStyle='#000';gg.beginPath();gg.ellipse(c.xx,c.y,w*.32,1.1,0,0,Math.PI*2);gg.fill();gg.globalAlpha=1;
     gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(im,c.xx-w/2,c.y-h,w,h);gg.restore()}}
 registraScena({
-  id:'c2-medaglie',sfondo:'img/scene/piazza-medaglie-oro.png',
+  id:'c2-medaglie',inventario:true,sfondo:'img/scene/piazza-medaglie-oro.png',
   giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:250,y:113,dir:'W'},attori:[],
   area:[[0,86],[64,86],[64,101],[240,101],[240,119],[0,119]],ostacoli:[[[66,100],[148,100],[148,105],[66,105]]],rif:[110,1.2],audioPassi:false,ambiente:{stanza:0,vento:.2,pioggia:0,fuoco:0},suggerimento:'',senzaEtichette:true,
   entra(s){const p=s.giocatore;fadeTo(0,1.2);s.occupato=true;document.getElementById('bHint').style.display='none';A.musicStart&&A.musicStart('mystery',2);MDO.corr=[];
@@ -1425,7 +1425,7 @@ function setFilm(gg,u,dx,dy){const P=SET.P,L=[0,1,2].map(i=>Math.log(P[i+1][2]/P
   setCam(gg,SET.fr[i],P[i],q,z,dx,dy,1);
   const fa=Math.max(0,Math.min(1,(loc-.78)/.22));if(fa>0)setCam(gg,SET.fr[i+1],P[i+1],P[i+1],1,dx,dy,fa)}   // dissolve nel fotogramma successivo
 registraScena({
-  id:'c2-settimo',sfondo:'img/scene/settimo-nick.png',
+  id:'c2-settimo',inventario:true,sfondo:'img/scene/settimo-nick.png',
   giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:120,y:117,dir:'N'},attori:[],
   area:[[60,110],[180,110],[180,119],[60,119]],rif:[117,1.55],audioPassi:false,ambiente:{stanza:0,vento:.25,pioggia:0,fuoco:0},suggerimento:'',senzaEtichette:true,
   entra(s){SET.fase=0;SET.tau=0;SET.tn=performance.now()/1000;fadeTo(0,1.4);s.occupato=true;document.getElementById('bHint').style.display='none';
@@ -1550,7 +1550,7 @@ registraScena({
    Esterno: i due arrivano da sinistra sul marciapiede, lei entra per prima. Interno: entrano dal basso a destra, vanno al tavolino della vetrina,
    poi l'inquadratura con loro seduti (bar-interno-seduti-r3) per tutto il dialogo; alla fine escono e resta il prete. Prova diretta: ?c2-bar-esterno, ?c2-bar */
 registraScena({
-  id:'c2-bar-esterno',sfondo:'img/scene/bar-esterno-r2.png',
+  id:'c2-bar-esterno',inventario:true,sfondo:'img/scene/bar-esterno-r2.png',
   giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:266,y:106,dir:'W'},
   attori:[{nome:'donna',etichetta:'LARA',x:262,y:100.5,dir:'W',k:.9}],
   area:[[-40,94],[280,94],[280,111],[-40,111]],rif:[100,1.2],audioPassi:true,ambiente:{stanza:0,vento:.3,pioggia:0,fuoco:0},suggerimento:'',senzaEtichette:true,
@@ -1594,7 +1594,7 @@ function barPrete(gg){const im=BAR.prete;if(!(im.complete&&im.naturalWidth))retu
 function barImg(gg,im,z,cx,cy,al){if(!(im.complete&&im.naturalWidth))return;const iw=im.naturalWidth,ih=im.naturalHeight,w=iw/z,h=ih/z;
   const sx=Math.max(0,Math.min(iw-w,cx*iw-w/2)),sy=Math.max(0,Math.min(ih-h,cy*ih-h/2));gg.save();gg.globalAlpha=al;gg.imageSmoothingEnabled=false;gg.drawImage(im,sx,sy,w,h,0,0,W,H);gg.restore()}
 registraScena({
-  id:'c2-bar',sfondo:'img/scene/bar-interno-vuoto-r4.png',
+  id:'c2-bar',inventario:true,sfondo:'img/scene/bar-interno-vuoto-r4.png',
   giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:230,y:117,dir:'W'},
   attori:[{nome:'donna',etichetta:'LARA',x:222,y:112,dir:'W',k:.9}],
   area:[[-20,114.5],[36,114.5],[36,94],[212,94],[212,106],[236,106],[236,121],[-20,121]],ostacoli:[[[132,86],[194,86],[194,99],[132,99]],[[36,96],[112,96],[112,114],[36,114]]],rif:[100,1.4],   // (10 dic) tavoli e sedie sono ostacoli
@@ -1823,7 +1823,7 @@ function oblBiglietto(gg,cx,cy,w,h,retro,rot,timbro){gg.save();gg.translate(cx,c
   if(timbro){gg.fillStyle='rgba(40,50,140,.85)';gg.font='3px monospace';gg.textAlign='center';gg.textBaseline='middle';gg.fillText('11.12 17:52',retro?x+w*.3:0,y+h-5)}
   gg.restore()}
 registraScena({
-  id:'c2-obliteratrice',sfondo:'img/scene/tram-novoli-interno-pioggia.png',
+  id:'c2-obliteratrice',inventario:true,sfondo:'img/scene/tram-novoli-interno-pioggia.png',
   area:[[0,0],[2,0],[2,2],[0,2]],suggerimento:'',senzaEtichette:true,ambiente:{stanza:.35,vento:0,pioggia:.2,fuoco:0},
   disegnaSfondo(gg,s){R(0,0,W,H,'#151922');
     gg.save();gg.fillStyle='#b88a14';gg.fillRect(56,4,120,112);gg.fillStyle='#e2b123';gg.fillRect(58,6,116,108);gg.fillStyle='#f2c94a';gg.fillRect(58,6,116,3);   // cassa gialla
@@ -1858,7 +1858,7 @@ const TAB_ROTTO=()=>[['a','c','d','e','f','g'],[],['g']];   // (11 dic, Graziano
 const TAB={cif:[],pos:[[168,30],[154,70],[170,70]],t:0,fl:0,ok:false,fine:false,errT:-9};
 const tabLeva={x:206,y:52,w:14,h:30};
 registraScena({
-  id:'c2-tabellone',sfondo:'img/scene/firenze-via-di-novoli-pioggia.png',
+  id:'c2-tabellone',inventario:true,sfondo:'img/scene/firenze-via-di-novoli-pioggia.png',
   area:[[0,0],[2,0],[2,2],[0,2]],suggerimento:'',senzaEtichette:true,ambiente:{stanza:0,vento:.35,pioggia:.35,fuoco:0},
   disegnaSfondo(gg,s){R(0,0,W,H,'#0c0e12');
     gg.save();gg.fillStyle='#2b3038';gg.fillRect(14,8,212,104);gg.fillStyle='#454b55';gg.fillRect(14,8,212,2);gg.fillStyle='#1a1d22';gg.fillRect(14,110,212,2);   // cassa del tabellone
