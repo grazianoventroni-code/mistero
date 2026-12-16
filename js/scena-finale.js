@@ -201,7 +201,9 @@ luogo({id:'f-salarossa',tema:'fin-palazzo',alChiuso:true,sfondo:'img/scene/firen
     {nome:'DISCO',rect:[128,78,22,20],cammina:{x:138,y:108,dir:'N'},usa:async s=>{await dialogo(s,[['NICK','Un disco, con una chitarra d\'argento in copertina.'],['NICK','È quello che cercava il tipo del tram.']])}},
     {nome:'USCITA',rect:[226,52,14,56],cammina:{x:232,y:110,dir:'E'},usa:async s=>{St().su=0;vai(s,'f-scale')}}],
   parla:{donna:async s=>parla(s,'LARA',St().arazzo?'Giù al chiostro. Lì passa sempre qualcuno del Comune.':'L\'arazzo grande, quello a sinistra. Guardalo da vicino.')},
-  entra(s){fadeTo(0,1.2);const f=St();if(!f.salaVista){f.salaVista=1;s.sequenza(async()=>{await pausa(.5);await dialogo(s,[['LARA','Eccola. Da bambina mi ci perdevo, in quell\'arazzo.'],['NICK','Avviciniamoci.']])})}}});
+  entra(s){fadeTo(0,1.2);const f=St();if(!f.salaVista){f.salaVista=1;s.sequenza(async()=>{await pausa(.5);await dialogo(s,[['LARA','Eccola. Da bambina mi ci perdevo, in quell\'arazzo.'],['NICK','Avviciniamoci.']])})}
+    if(f.esci){delete f.esci;const G=s.attori.donna;G.x=136;G.y=112;G.dir='E';   // (16 dic) visto il simbolo, vanno all'uscita da soli
+      s.sequenza(async()=>{await cammina(s,[232,110],[216,113],'E');f.su=0;vai(s,'f-scale')})}}});
 
 /* ================= 6. L'ARAZZO ================= */
 const AZ={g:0};
@@ -215,7 +217,8 @@ primo({id:'f-arazzo',tema:'fin-palazzo',
     if(dentro(x,y,[202,86,22,20])){
       if(!f.arazzo){AZ.g=1.4;A.sting('glitch');await pausa(1.6);A.sting('simbolo');
         await dialogo(s,[['NICK','Il nodo. Quello del libro.'],['NICK','Hai visto? Si è mosso tutto.'],['LARA','Tranquillo. Poi passa.'],['NICK','Non ti sei spaventata?'],['LARA','...Avrei dovuto?']]);
-        f.arazzo=1;await parla(s,'LARA','Scendiamo. Al chiostro qualcuno del Comune saprà chi l\'ha fatto.')}
+        f.arazzo=1;await parla(s,'LARA','Scendiamo. Al chiostro qualcuno del Comune saprà chi l\'ha fatto.');
+        f.esci=1;vai(s,'f-salarossa',{x:120,y:110,dir:'E'})}
       else await parla(s,'NICK','Lo stesso nodo. Senza inizio e senza fine.');return}
     if([[46,22,24,18],[78,36,24,18],[134,36,24,18],[148,24,24,18]].some(r=>dentro(x,y,r)))return parla(s,'NICK','Colombe. Messe in alto, una per una: si fanno contare.');
     if([[104,20,30,34],[134,62,28,40],[166,36,26,40]].some(r=>dentro(x,y,r)))return parla(s,'NICK','Una torre coi merli. Il campanile col tetto a punta è un\'altra cosa.');
