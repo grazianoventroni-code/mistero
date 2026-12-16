@@ -1,7 +1,7 @@
 // Service worker: il gioco funziona offline.
 // - i file del gioco (immagini, audio, icone) sono salvati alla prima apertura (sempre scaricati freschi: cache reload) e serviti dalla memoria del telefono;
 // - la pagina, gli script (.js), gli indici (.json) e questo file si chiedono prima alla rete (cosi' gli aggiornamenti arrivano subito) e, senza rete, si usa la copia salvata.
-const VERSION = "16 dic 15:40";
+const VERSION = "16 dic 16:55";
 const CACHE = "mistero-" + VERSION;
 const FILES = [
   "./",
@@ -960,7 +960,7 @@ const FILES = [
   "img/emb/panda_giro9_vuota_r3.png",
   "img/emb/panda_retro.png",
   "img/emb/panda_retro_hd.png",
-  "img/emb/panda_retro_lara_r1.png",
+  "img/emb/panda_retro_lara_r2.png",
   "img/emb/ringhiera_r1.png",
   "img/emb/sala_cartoline_r1.png",
   "img/emb/sala_disco_r1.png",
@@ -985,6 +985,7 @@ const FILES = [
   "img/emb/spr_matchburn.png",
   "img/emb/spr_palla_carta.png",
   "img/emb/spr_symbol_r2.png",
+  "img/emb/treno_vapore_r1.png",
   "img/emb/vaso_giu_r1.png",
   "img/emb/vaso_originale_r1.png",
   "img/emb/vaso_su_r1.png",
@@ -1106,6 +1107,7 @@ const FILES = [
   "img/scene/tram-novoli-palo-pioggia.png",
   "img/scene/tram-novoli-tram-pioggia.png",
   "img/scene/treno-arrivo.png",
+  "img/scene/treno-arrivo_r2.png",
   "img/scene/treno-interno.png",
   "img/scene/treno-interno_t0.png",
   "img/scene/treno-interno_t1.png",

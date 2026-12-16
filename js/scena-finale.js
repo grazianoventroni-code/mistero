@@ -307,7 +307,7 @@ primo({id:'f-libro',tema:'fin-torre',
   disegna(){bg('f-libro-torre_r2')},
   entra(s){fadeTo(0,1.4);s.sequenza(async()=>{await pausa(1.2);
     await dialogo(s,[['NICK','È quella. La torre del mio sogno.'],['LARA','C\'è una nota: «Maestro Saverio, orologiaio di Castel San Niccolò. Tessé l\'arazzo e fece l\'orologio».'],
-      ['LARA','«Il mio giorno ha quattro petali, ogni petalo sei ore, e una sola lancetta li percorre.»'],['NICK','Castel San Niccolò. In Casentino.'],['LARA','Ho la macchina. Andiamo.']]);
+      ['LARA','«Il mio giorno ha quattro petali, ogni petalo sei ore, e una sola lancetta li percorre.»'],['NICK','Castel San Niccolò. In Casentino.'],['LARA','Io il Casentino lo conosco bene.'],['NICK','Va bene, guida tu che conosci la strada. Prendiamo la Panda di cortesia dei meccanici.']]);
     St().libro=1;vai(s,'f-viaggio')})}});
 
 /* ================= 11. IL VIAGGIO IN PANDA ================= */
@@ -322,8 +322,8 @@ function autoLiscia(gg,nome,x,yb,w){const i=emb(nome);if(!ok(i))return;const h=w
   ell(x,yb-1,w*.46,Math.max(1,w*.05),'#05060a',.45);gg.save();gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(i,x-w/2,yb-h+d,w,h);gg.restore()}
 film({id:'f-viaggio',tema:'fin-torre',
   passi:[
-    {disegna:(gg,t)=>{bg('strada-autunno');const [x,y,w]=strada([[176,125,56],[182,108,36],[142,98,20],[136,90,11],[148,86,7]],t/6.5);autoLiscia(gg,'panda_retro_lara_r1',x,y,w)},prima:5.5,dopo:.6},
-    {disegna:(gg,t)=>{bg('strada-castel-san-niccolo');const [x,y,w]=strada([[104,92,7],[108,100,14],[112,108,28],[108,122,58]],t/6);autoLiscia(gg,'panda_fronte_lara_r1',x,y,w)},prima:1,
+    {disegna:(gg,t)=>{bg('strada-autunno');const [x,y,w]=strada([[176,125,56],[182,108,36],[142,98,20],[136,90,11],[148,86,7]],t/6.5);autoLiscia(gg,'panda_retro_lara_r2',x,y,w)},prima:5.5,dopo:.6},
+    {disegna:(gg,t)=>{bg('strada-castel-san-niccolo');const [x,y,w]=strada([[44,64,5],[50,70,10],[58,80,19],[62,93,31],[60,108,47],[52,125,66]],t/7);gg.save();gg.globalAlpha=Math.min(1,t/.7);autoLiscia(gg,'panda_fronte_lara_r1',x,y,w);gg.restore()},prima:2.5,
      righe:[['NICK','Non sono mai stato da queste parti.'],['LARA','Lo dici di ogni posto.']],dopo:1},
     {disegna:(gg,t)=>zoomBg(gg,'castel-san-niccolo',1+Math.min(.5,t*.08),.18,.7),prima:1.5,righe:[['NICK','La torre. Con l\'orologio.']],dopo:1.5}],
   fine:s=>vai(s,'f-borgo',{x:184,y:117,dir:'W'})});
@@ -476,8 +476,26 @@ primo({id:'f-treno',tema:'fin-treno',pioggia:.3,
       return}
     sfx.no();if(++TR.err>=3){TR.err=0;await parla(s,'CONTROLLORE','Vi rimando indietro di una galleria. Guardate meglio.');TR.fase='guarda'}}});
 
+/* (16 dic) il treno arriva dalla nebbia e rallenta: ingrandito attorno al punto di fuga dei binari */
+function alone(gg,x,y,r,a,col){const q=gg.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'rgba('+col+','+a+')');q.addColorStop(.35,'rgba('+col+','+a*.4+')');q.addColorStop(1,'rgba('+col+',0)');gg.fillStyle=q;gg.fillRect(x-r,y-r,r*2,r*2)}
+function arrivoTreno(gg,t){bg('treno-arrivo_r2');
+  const VX=112,VY=71,T=6,e=Math.min(1,t/T),s0=.028,s1=.245,s=1/(1/s1+(1/s0-1/s1)*Math.pow(1-e,1.8)),vicino=(s-s0)/(s1-s0),i=emb('treno_vapore_r1');
+  const P=(x,y)=>[VX+(x-463)*s,VY+(y-107-.146*(x-463))*s];   // da un punto del disegno allo schermo
+  if(ok(i)){gg.save();gg.globalAlpha=Math.min(1,t/1.4)*Math.min(1,.35+vicino*2);gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';
+    gg.translate(VX,VY);gg.transform(1,-.146,0,1,0,0);gg.scale(s,s);gg.drawImage(i,-463,-107,440,185);gg.restore()}
+  gg.save();
+  /* la nebbia che lo avvolge, via via piu' leggera */
+  const [cx,cy]=P(240,100);alone(gg,cx,cy,10+150*s,.62*(1-vicino),'38,96,100');
+  /* fumo dal camino: sbuffi che salgono e restano indietro */
+  const [fx,fy]=P(108,6);for(let k=0;k<9;k++){const a=((t*.75+k/9)%1),r=(3+a*15)*(s/s1)+1;alone(gg,fx+a*46*(s/s1)+Math.sin(k*2.3+t)*2*a,fy-a*24*(s/s1),r,.34*(1-a)*Math.min(1,t/1.2),'150,176,178')}
+  /* il faro: alone nella nebbia e fascio verso chi guarda */
+  gg.globalCompositeOperation='lighter';const [lx,ly]=P(75,23),tremo=1+.04*Math.sin(t*23)+.03*Math.sin(t*7.3),su=Math.min(1,t/.8);
+  alone(gg,lx,ly,(9+88*s)*tremo,(.42+.2*(1-vicino))*su,'255,214,140');alone(gg,lx,ly,(2+14*s)*tremo,.9*su,'255,244,210');
+  const q=gg.createLinearGradient(lx,ly,lx-60,ly+34);q.addColorStop(0,'rgba(255,220,150,'+.2*su+')');q.addColorStop(1,'rgba(255,220,150,0)');gg.fillStyle=q;
+  gg.beginPath();gg.moveTo(lx,ly);gg.lineTo(lx-70,ly+14);gg.lineTo(lx-44,ly+56);gg.closePath();gg.fill();
+  gg.restore()}
 film({id:'f-arrivo-treno',tema:'fin-treno',pioggia:.4,
-  passi:[{disegna:(gg,t)=>zoomBg(gg,'treno-arrivo',1+t*.01,.6,.5),entra:()=>suono('treno',.5),prima:2.5,righe:[['LARA','Casaglia. Scendiamo solo noi.']],dopo:1.2}],
+  passi:[{disegna:arrivoTreno,entra:()=>{suono('treno',.55);scn('treno-arrivo_r2');emb('treno_vapore_r1')},prima:6.6,righe:[['LARA','Casaglia. Scendiamo solo noi.']],dopo:1.4}],
   fine:s=>vai(s,'f-chiesa-fuori',{x:28,y:117,dir:'E'})});
 
 /* ================= 21. LA CHIESA NERA ================= */
