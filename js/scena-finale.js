@@ -83,6 +83,7 @@ function film(c){
     entra(s){F.i=0;F.t=0;F.run=true;const tok=s.tok,vivo=()=>s.tok===tok&&F.run;s.occupato=true;fadeTo(0,1.4);
       (async()=>{for(let i=0;i<c.passi.length;i++){if(!vivo())return;F.i=i;F.t=0;const p=c.passi[i];p.entra&&p.entra(s);
           await pausa(p.prima===undefined?1:p.prima);
+          while(p.intero&&vivo()&&F.t<p.prima)await pausa(.1);   // l'animazione va vista tutta anche se il telefono rallenta
           for(const [chi,t] of p.righe||[]){if(!vivo())return;await parla(s,chi,t);await pausa(.3)}
           await pausa(p.dopo===undefined?1.5:p.dopo)}
         if(!vivo())return;F.run=false;c.fine(s)})()}});
@@ -464,7 +465,7 @@ primo({id:'f-treno',tema:'fin-treno',pioggia:.3,
   disegna(){bg('treno-interno_t'+Math.min(3,TR.giro+(TR.fase==='cerca'||TR.fase==='fatto'?1:0)))},
   attori:[{nome:'controllore-del-treno',etichetta:'CONTROLLORE',x:128,y:100,dir:'S'}],rif:[100,1.5],
   sopra(){velo(TR.buio);if(TR.fase==='guarda'&&TR.buio===0){R(92,104,56,13,'#1c130d');R(93,105,54,11,'#8a5c2c');txt('GALLERIA',104,108,'#fff0cc')}},
-  entra(s){const f=St();TR.giro=f.giro||0;if(TR.giro>2)TR.giro=0;TR.fase='guarda';TR.buio=0;TR.err=0;for(let i=0;i<4;i++)scn('treno-interno_t'+i);fadeTo(0,1.4);suono('treno',.3);
+  entra(s){const f=St();TR.giro=f.giro||0;if(TR.giro>2)TR.giro=0;TR.fase='guarda';TR.buio=0;TR.err=0;for(let i=0;i<4;i++)scn('treno-interno_t'+i);scn('treno-arrivo_r2');emb('treno_vapore_r1');fadeTo(0,1.4);suono('treno',.3);
     s.sequenza(async()=>{await pausa(.7);if(TR.giro===0)await dialogo(s,[['CONTROLLORE','Tre gallerie, signori. Guardate bene lo scompartimento.'],['CONTROLLORE','All\'uscita di ognuna, toccate quello che è cambiato. Quando siete pronti, toccate «galleria».']])})},
   async tocco(s,x,y){
     if(TR.fase==='guarda'){if(dentro(x,y,[92,104,56,13])){await galleria(s)}else await parla(s,'NICK','Le valigie, l\'ombrello, il cappello, la mela, i finestrini. Me li devo ricordare.');return}
@@ -495,7 +496,7 @@ function arrivoTreno(gg,t){bg('treno-arrivo_r2');
   gg.beginPath();gg.moveTo(lx,ly);gg.lineTo(lx-70,ly+14);gg.lineTo(lx-44,ly+56);gg.closePath();gg.fill();
   gg.restore()}
 film({id:'f-arrivo-treno',tema:'fin-treno',pioggia:.4,
-  passi:[{disegna:arrivoTreno,entra:()=>{suono('treno',.55);scn('treno-arrivo_r2');emb('treno_vapore_r1')},prima:6.6,righe:[['LARA','Casaglia. Scendiamo solo noi.']],dopo:1.4}],
+  passi:[{disegna:arrivoTreno,entra:()=>{suono('treno',.55);scn('treno-arrivo_r2');emb('treno_vapore_r1')},intero:true,prima:6.6,righe:[['LARA','Casaglia. Scendiamo solo noi.']],dopo:1.4}],
   fine:s=>vai(s,'f-chiesa-fuori',{x:28,y:117,dir:'E'})});
 
 /* ================= 21. LA CHIESA NERA ================= */
