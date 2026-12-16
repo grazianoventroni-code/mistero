@@ -557,13 +557,13 @@ const SC=[
   {img:'giorno-baita-salotto',nome:'LA BAITA',let:'R',r:[73,35,26,32],falso(){og('finestra_notte',73,35,26,32)},detto:'In baita era giorno. Quella è la luna.'},
   {img:'tram-novoli-interno-pioggia',nome:'IL TRAM',let:'O',r:[112,8,18,24],falso(){R(120,4,1,6,'#2a1c10');ell(120,18,10,10,'#ffc850',.18);og('lanterna',115,9)},detto:'Una lanterna da baita, su un tram.'},
   {img:'firenze-palazzo-vecchio',nome:'PALAZZO VECCHIO',let:'X',r:[112,6,28,18],falso(){og('antenna',125,9,13,13)},detto:'Un\'antenna sulla torre di Arnolfo.'},
-  {img:'biblioteca-interno',nome:'LA BIBLIOTECA',let:'V',r:[18,76,26,20],falso(){og('tv',20,77)},detto:'Un televisore in sala di lettura.'},
+  {vero:'biblioteca-interno',img:'biblioteca-interno-tv_r1',nome:'LA BIBLIOTECA',let:'V',r:[21,70,26,22],falso(){},detto:'Un televisore in sala di lettura.'},
   {img:'giorno-torre-vicolo',nome:'LA TORRE',let:'E',r:[46,10,40,40],falso(){g.save();g.strokeStyle='#8a1c18';g.lineWidth=1.6;g.beginPath();g.moveTo(66,30);g.lineTo(58,15);g.stroke();g.restore();ell(66,30,2,2,'#8a1c18',1)},detto:'Due lancette. L\'orologio di Saverio ne ha una sola.'},
-  {img:'treno-interno',nome:'IL TRENO',let:'T',r:[6,22,46,52],falso(){og('finestra_giorno',14,22,40,51)},detto:'Fuori pioveva da quando siamo saliti.'}];
+  {vero:'treno-interno',img:'treno-interno-giorno_r1',nome:'IL TRENO',let:'T',r:[8,20,44,58],altri:[[66,34,34,38],[104,40,34,26],[176,38,30,30],[214,14,26,62]],falso(){},detto:'Fuori pioveva da quando siamo saliti.'}];
 const SHUF=[3,0,5,2,4,1],PAROLA='VORTEX';
 const SH={seq:[],err:0,metti:[],g:0};
 const posM=k=>[8+(k%3)*76,14+Math.floor(k/3)*46];
-function monitor(k,i,num){const [x,y]=posM(k);R(x-3,y-3,78,41,'#2a2e34');R(x-2,y-2,76,39,'#11151a');const im=scn(SC[i].img);if(ok(im))g.drawImage(im,x,y,72,36);
+function monitor(k,i,num){const [x,y]=posM(k);R(x-3,y-3,78,41,'#2a2e34');R(x-2,y-2,76,39,'#11151a');const im=scn(SC[i].vero||SC[i].img);if(ok(im))g.drawImage(im,x,y,72,36);
   g.save();g.globalAlpha=.2;for(let j=y;j<y+36;j+=2)R(x,j,72,1,'#001a0c');g.restore();og('monitor',x-3,y-3,78,43);
   if(num){R(x,y,9,9,'#000');txt(String(num),x+3,y+2,'#70f0a0')}}
 const SLOT=h=>{const a=h*Math.PI/3;return [120+Math.sin(a)*40,52-Math.cos(a)*32]};
@@ -581,7 +581,7 @@ primo({id:'f-schermi',tema:'fin-cripta',
   sopra(){if(SH.g>0)glitch(SH.g)},
   aggiorna(s,dt){if(SH.g>0)SH.g=Math.max(0,SH.g-dt)},
   indietro:s=>vai(s,'f-cripta',{x:140,y:112,dir:'S'}),
-  entra(s){SH.seq=[];SH.err=0;SH.metti=[];SH.g=0;fadeTo(0,1.6);
+  entra(s){SC.forEach(v=>{scn(v.img);if(v.vero)scn(v.vero)});SH.seq=[];SH.err=0;SH.metti=[];SH.g=0;fadeTo(0,1.6);
     if(faseSch()===1)s.sequenza(async()=>{await pausa(.6);await parla(s,'NICK','Sei schermi, sei posti dove siamo stati. Li tocco nell\'ordine in cui li abbiamo vissuti.')})},
   async tocco(s,x,y){const f=St(),F=faseSch();
     if(F===1){const k=[0,1,2,3,4,5].find(k=>{const [mx,my]=posM(k);return dentro(x,y,[mx-3,my-3,78,41])});if(k===undefined)return;const i=SHUF[k];if(SH.seq.includes(i))return;
@@ -592,7 +592,7 @@ primo({id:'f-schermi',tema:'fin-cripta',
         await dialogo(s,[['NICK','Si sono accesi tutti. Ma non sono esattamente come erano.'],['LARA','In ognuno c\'è qualcosa di falso. Trovalo.']])}
       return}
     if(F===2){const d=f.det||0,sc=SC[d];
-      if(!dentro(x,y,sc.r)){sfx.no();SH.err++;if(SH.err===3)await parla(s,'LARA','Aspetta. Guarda lì, dove lampeggia.');return}
+      if(!dentro(x,y,sc.r)&&!(sc.altri||[]).some(q=>dentro(x,y,q))){sfx.no();SH.err++;if(SH.err===3)await parla(s,'LARA','Aspetta. Guarda lì, dove lampeggia.');return}
       A.sting('scoperta',.5);SH.err=0;SH.g=.6;await parla(s,'NICK',sc.detto);await parla(s,'LARA','Si è accesa una lettera: '+sc.let+'.');f.det=d+1;
       if(f.det===6){f.fase=3;SH.metti=[];await dialogo(s,[['NICK','Sei lettere. E un quadrante con sei posti.'],['LARA','Si leggono come le ore: dalla prima alla sesta.']])}
       return}
@@ -650,10 +650,10 @@ scena({id:'f-trasf',tema:'fin-rivelazione',alChiuso:true,
 /* ================= 26. LA GUIDA AL TRAMONTO ================= */
 film({id:'f-guida',tema:'fin-tramonto',
   passi:[
-    {disegna:(gg,t)=>{const d=Math.round(Math.sin(t*9)*.6);zoomBg(gg,'fin-strada-tramonto',1.08,.5+.5*Math.sin(t*.25),.5);const i=emb('img_car_164');if(ok(i))gg.drawImage(i,0,d,W,H+1);
+    {disegna:(gg,t)=>{const d=Math.round(Math.sin(t*9)*.6);zoomBg(gg,'fin-strada-tramonto',1.08,.5+.5*Math.sin(t*.25),.5);const i=emb('img_car_164_r2');if(ok(i))gg.drawImage(i,0,d,W,H+1);
       const v=emb('img_wheel_164');if(ok(v)){const hw=v.naturalWidth,hh=v.naturalHeight,ws=.31,dw=Math.round(hw*ws),dh=Math.round(hh*ws),cy=Math.round(hh*.47*ws);
         gg.save();gg.translate(68,97+d);gg.rotate(.07*Math.sin(t*1.3)+.02*Math.sin(t*3.1));gg.drawImage(v,-dw/2,-cy,dw,dh);gg.drawImage(v,0,hh-1,hw,1,-dw/2,-cy+dh,dw,70);gg.restore()}},prima:6,dopo:0},
-    {disegna:(gg,t)=>{bg('fin-strada-tramonto');autoLiscia(gg,'auto164_fianco_r1',-52+t*46,104,100)},prima:7,dopo:.5}],
+    {disegna:(gg,t)=>{bg('fin-strada-tramonto');autoLiscia(gg,'auto164_fianco_r2',-52+t*46,104,100)},prima:7,dopo:.5}],
   fine:s=>vai(s,'f-baita',{x:34,y:108,dir:'E'})});
 
 /* ================= 27. LA BAITA, IL BACIO, MIA, FINE ================= */
@@ -687,7 +687,8 @@ async function finale(s){const tok=s.tok,vivo=()=>s.tok===tok;
   await miaVa(88,97,.9);suono('gatto_beve',.8);await miaPose(['drink_1','drink_2','drink_3','drink_4'],4,.17);await pausa(.6);
   MIA.posa='stretch';await pausa(2);
   await miaVa(178,101,3);MIA.posa='jump';{const x0=MIA.x,y0=MIA.y;for(let i=1;i<=12;i++){const k=i/12;MIA.x=x0+(196-x0)*k;MIA.y=y0+(89-y0)*k-Math.sin(k*Math.PI)*16;await pausa(.045)}}
-  MIA.posa='loaf';await pausa(1.6);MIA.posa='sleep_curled';suono('fusa',.7);await pausa(4);
+  MIA.posa='loaf';await pausa(1.6);MIA.posa='sleep_curled';window.finSuono&&window.finSuono('fusa',.7);   /* non va fra i suoni di scena: le fusa restano finche' il gioco e' aperto */
+  await pausa(4);
   if(vivo())BT.fine=true}
 scena({id:'f-baita',tema:'fin-finale',alChiuso:true,
   giocatore:'protagonista-interno',nomeGiocatore:'NICK',partenza:{x:34,y:108,dir:'E'},

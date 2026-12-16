@@ -71,8 +71,9 @@
   window.finSuono=function(nome,vol=.8){
     if(!AU.ctx)return()=>{};
     let src=null,fermato=false;
-    (buf[nome]||(buf[nome]=fetch('audio/effetti/fin_'+nome+'.mp3').then(r=>r.arrayBuffer()).then(a=>new Promise((ok,ko)=>AU.ctx.decodeAudioData(a,ok,ko))))).then(b=>{
-      if(fermato)return;const c=AU.ctx,g=c.createGain();g.gain.value=vol;src=c.createBufferSource();src.buffer=b;src.loop=CICLI.includes(nome);src.connect(g);g.connect(AU.master);src.start();
+    (buf[nome]||(buf[nome]=fetch('audio/effetti/fin_'+(nome==='fusa'?'fusa_r2':nome)+'.mp3').then(r=>r.arrayBuffer()).then(a=>new Promise((ok,ko)=>AU.ctx.decodeAudioData(a,ok,ko))))).then(b=>{
+      if(fermato)return;const c=AU.ctx,g=c.createGain();g.gain.value=vol;src=c.createBufferSource();src.buffer=b;src.loop=CICLI.includes(nome);if(nome==='fusa'){src.loopStart=5.03;src.loopEnd=10.06}   // (16 dic) anello senza stacchi (_strumenti/fusa_anello.py)
+      src.connect(g);g.connect(AU.master);src.start();
     }).catch(()=>{delete buf[nome]});
     return()=>{fermato=true;try{src&&src.stop()}catch(e){}};
   };

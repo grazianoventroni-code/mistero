@@ -1,7 +1,7 @@
 // Service worker: il gioco funziona offline.
 // - i file del gioco (immagini, audio, icone) sono salvati alla prima apertura (sempre scaricati freschi: cache reload) e serviti dalla memoria del telefono;
 // - la pagina, gli script (.js), gli indici (.json) e questo file si chiedono prima alla rete (cosi' gli aggiornamenti arrivano subito) e, senza rete, si usa la copia salvata.
-const VERSION = "16 dic 17:05";
+const VERSION = "16 dic 17:30";
 const CACHE = "mistero-" + VERSION;
 const FILES = [
   "./",
@@ -15,6 +15,7 @@ const FILES = [
   "audio/effetti/fin_campana.mp3",
   "audio/effetti/fin_fumo.mp3",
   "audio/effetti/fin_fusa.mp3",
+  "audio/effetti/fin_fusa_r2.mp3",
   "audio/effetti/fin_galleria.mp3",
   "audio/effetti/fin_gatto_beve.mp3",
   "audio/effetti/fin_gatto_mangia.mp3",
@@ -639,6 +640,7 @@ const FILES = [
   "img/emb/auto164_34fronte.png",
   "img/emb/auto164_34retro_hd.png",
   "img/emb/auto164_fianco_r1.png",
+  "img/emb/auto164_fianco_r2.png",
   "img/emb/auto164_fronte.png",
   "img/emb/auto164_retro.png",
   "img/emb/auto164_retro_hd.png",
@@ -844,6 +846,7 @@ const FILES = [
   "img/emb/img_cappello_sedia_r1.png",
   "img/emb/img_cappotto_sedia_r2.png",
   "img/emb/img_car_164.png",
+  "img/emb/img_car_164_r2.png",
   "img/emb/img_dream_0.png",
   "img/emb/img_dream_1.png",
   "img/emb/img_dream_2.png",
@@ -1002,6 +1005,7 @@ const FILES = [
   "img/scene/bar-vetro-seduti-r5.png",
   "img/scene/biblioteca-cupola.png",
   "img/scene/biblioteca-esterno.png",
+  "img/scene/biblioteca-interno-tv_r1.png",
   "img/scene/biblioteca-interno.png",
   "img/scene/casello-cabina.png",
   "img/scene/casello-chiosco.png",
@@ -1108,6 +1112,7 @@ const FILES = [
   "img/scene/tram-novoli-tram-pioggia.png",
   "img/scene/treno-arrivo.png",
   "img/scene/treno-arrivo_r2.png",
+  "img/scene/treno-interno-giorno_r1.png",
   "img/scene/treno-interno.png",
   "img/scene/treno-interno_t0.png",
   "img/scene/treno-interno_t1.png",
