@@ -118,7 +118,9 @@ A.ITEMS.manoscritto={name:'Manoscritto',spr:()=>'MANO',zoom:1,
 film({id:'f-tramvia',tema:'fin-piazza',pioggia:.12,
   passi:[
     {disegna:(gg,t)=>{const k=1.02+t*.012;zoomBg(gg,'firenze-via-di-novoli-pioggia',k);zoomBg2(gg,'tram-novoli-tram-pioggia',k)},prima:1,
-     righe:[['GEORGIA','Scendiamo al capolinea. Da lì sono due passi.'],['NICK','Cupola, campanile... Conosco il disegno, non ricordo di esserci stato.']],dopo:1},
+     righe:[['GEORGIA','Scendiamo al capolinea. Da lì sono due passi.']],dopo:1},
+    {disegna:(gg,t)=>zoomBg(gg,'fin-duomo',1.02+Math.min(.2,t*.025),.55,.35),prima:1.5,
+     righe:[['NICK','Cupola, campanile... Conosco il disegno, non ricordo di esserci stato.']],dopo:1},
     {disegna:(gg,t)=>zoomBg(gg,'firenze-palazzo-vecchio',1.28-Math.min(.28,t*.03),.55,.2),prima:2,
      righe:[['GEORGIA','Palazzo Vecchio. Se quel nodo ha una storia, qualcuno lì dentro la conosce.'],['NICK','Come fai a esserne sicura?'],['GEORGIA','Sono di qui. Certe cose le so.']],dopo:1}],
   fine:s=>vai(s,'f-piazza',{x:26,y:116,dir:'E'})});
@@ -177,6 +179,8 @@ luogo({id:'f-scale',tema:'fin-palazzo',alChiuso:true,sfondo:'img/scene/firenze-s
       vai(s,su?'f-salarossa':'f-chiostro',su?{x:220,y:113,dir:'W'}:{x:44,y:103,dir:'S'})})}});
 
 /* ================= 5. LA SALA ROSSA ================= */
+/* (16 dic) sprite disegnati (fogli Gemini, _strumenti/finale_oggetti.py): doppia risoluzione, pixel netti */
+function og(n,x,y,w,h,gg=g){const i=emb('fo_'+n+'_r1');if(!ok(i))return;gg.save();gg.imageSmoothingEnabled=false;gg.drawImage(i,x,y,w||i.naturalWidth/2,h||i.naturalHeight/2);gg.restore()}
 function spr(gg,n,x,y,w,h){const i=emb(n);if(!ok(i))return false;gg.save();gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(i,x,y,w,h);gg.restore();return true}   // (14 dic) sprite veri degli oggetti
 function cartoline(gg){R(194,109,13,1,'rgba(0,0,0,.35)');R(207,108,7,1,'rgba(0,0,0,.35)');spr(gg,'cartolina_budoni_r1',193,99,13,10);spr(gg,'cartolina_nuoro_r1',206,97,7,11)}
 function disco(gg){R(130,102,17,2,'rgba(0,0,0,.4)');spr(gg,'copertina_disco_r1',128,87,16,16)}
@@ -214,9 +218,7 @@ const SEG={n:[0,0,0]};
 const SEGM=[[1,1,1,0,1,1,1],[0,0,1,0,0,1,0],[1,0,1,1,1,0,1],[1,0,1,1,0,1,1],[0,1,1,1,0,1,0],[1,1,0,1,0,1,1],[1,1,0,1,1,1,1],[1,0,1,0,0,1,0],[1,1,1,1,1,1,1],[1,1,1,1,0,1,1]];
 function cifra(x,y,n,c){const m=SEGM[n],r=[[x,y,10,2],[x,y,2,9],[x+8,y,2,9],[x,y+8,10,2],[x,y+9,2,9],[x+8,y+9,2,9],[x,y+16,10,2]];m.forEach((v,i)=>{if(v)R(...r[i],c)})}
 function freccia(cx,y,su){for(let i=0;i<4;i++)R(cx-i,su?y+i:y+3-i,i*2+1,1,'#e8c870')}
-function icona(k,x,y){if(k===0){R(x+3,y+3,8,11,'#c8a878');for(let i=0;i<3;i++)R(x+2+i*4,y,2,3,'#c8a878');R(x+6,y+9,2,5,'#4a3018')}
-  else if(k===1){R(x+6,y+7,2,7,'#7a5028');R(x+4,y+6,6,2,'#5a3818');ell(x+7,y+3,2.6,3.4,'#f09020',1);ell(x+7,y+4,1.2,1.8,'#fff0a0',1)}
-  else{ell(x+7,y+8,4,2.6,'#f4f4f0',1);ell(x+11,y+6,1.8,1.8,'#f4f4f0',1);R(x+2,y+3,5,2,'#e0e0da');R(x+4,y+5,5,2,'#e0e0da');R(x+1,y+8,3,2,'#e0e0da');R(x+13,y+6,2,1,'#d08030')}}
+function icona(k,x,y){og(['torre','torcia','colomba'][k],x+[0,1,-1][k],y-1)}
 primo({id:'f-segnatura',tema:'fin-palazzo',
   disegna(){bg('firenze-chiostro');velo(.62);R(44,12,152,100,'#3a2414');R(47,15,146,94,'#1c130d');txt('LA SEGNATURA',96,19,'#e8dcb4');
     for(let i=0;i<3;i++){const cx=80+i*40;icona(i,cx-7,28);freccia(cx,47,true);R(cx-9,54,18,24,'#0a0705');cifra(cx-5,57,SEG.n[i],'#f0c860');freccia(cx,81,false)}
@@ -257,10 +259,10 @@ luogo({id:'f-biblioteca',tema:'fin-biblioteca',alChiuso:true,sfondo:'img/scene/b
 
 /* ================= 9. IL CONTRAPPESO ================= */
 const PESI=[9,8,6,5,3,2],COLORI=['#7a2a20','#2a4a68','#3a6a34','#6a4a20','#5a2a58','#285858'],POSTI=[[166,62],[190,62],[214,62],[166,80],[190,80],[214,80]],PIATTO={su:[],fatto:false};
-function libretto(x,y,w,i){const c=COLORI[i];R(x+1,y+10,w,2,'rgba(0,0,0,.35)');R(x,y,w,10,'#120a06');R(x+1,y+1,w-2,8,c);R(x+1,y+1,w-2,2,'rgba(255,255,255,.16)');R(x+1,y+7,w-2,2,'rgba(0,0,0,.28)');
-  R(x+2,y+1,1,8,'#d8b868');R(x+w-3,y+1,1,8,'#d8b868');R(x+w-2,y+2,1,6,'#e8dcb4');R(x+1,y+9,w-2,1,'#e8dcb4');R(x+5,y+1,w-10,8,'#d8b868');R(x+6,y+2,w-12,6,'#1a1008');txt(String(PESI[i]),x+Math.floor(w/2)-2,y+2,'#fff4d0')}
+function libretto(x,y,w,i){R(x+2,y+9,w-4,2,'rgba(0,0,0,.35)');og('libro'+i,x,y,w,10);
+  R(x+Math.floor(w/2)-4,y+2,7,7,'rgba(20,12,6,.85)');txt(String(PESI[i]),x+Math.floor(w/2)-2,y+3,'#fff4d0')}
 primo({id:'f-contrappeso',tema:'fin-biblioteca',
-  disegna(){bg('fin-montacarichi');R(130,10,56,11,'#1c130d');R(131,11,54,9,'#b08a40');txt('PORTATA 19',139,13,'#241608');
+  disegna(){bg('fin-montacarichi');og('targa',128,7,60,13);txt('PORTATA 19',139,11,'#2a1808');
     const tot=PIATTO.su.reduce((a,i)=>a+PESI[i],0);
     PESI.forEach((p,i)=>{if(!PIATTO.su.includes(i))libretto(POSTI[i][0],POSTI[i][1],20,i)});
     PIATTO.su.forEach((i,k)=>libretto(62,75-k*9,22,i));
@@ -422,13 +424,10 @@ luogo({id:'f-stazione',tema:'fin-treno',pioggia:.45,sfondo:'img/scene/treno-staz
 
 /* ================= 20. IL TRENO: COSA E' CAMBIATO ================= */
 const TR={giro:0,fase:'guarda',buio:0,err:0};
-function valigia(x,y,c){R(x,y,17,11,'#140c08');R(x+1,y+1,15,9,c);R(x+6,y-2,5,3,'#140c08');R(x+4,y+1,1,9,'#d8b060');R(x+12,y+1,1,9,'#d8b060')}
-function ombrello(x,y){   // chiuso, appoggiato al sedile: manico curvo, telo rosso, puntale
-  R(x+2,y-4,2,5,'#d8b060');R(x-1,y-5,5,2,'#d8b060');R(x-1,y-4,2,3,'#d8b060');
-  for(let i=0;i<16;i++){const w=i<11?3+Math.floor(i/3):8-(i-10);R(x+3+i*.3-w/2,y+i,Math.max(1,w),1,'#a02830');if(w>2)R(x+3+i*.3,y+i,1,1,'#d85860')}
-  R(x+7,y+16,1,4,'#c8c8d0')}
-function cappello(x,y){ell(x+7,y+7,11,2.8,'#140c08',1);ell(x+7,y+6,10,2.2,'#8a8478',1);R(x+2,y,11,6,'#9a9488');R(x+3,y-1,9,1,'#9a9488');R(x+2,y+4,11,2,'#7a2028')}
-function mela(x,y){ell(x,y,3,3,'#c83028',1);R(x,y-5,1,2,'#4a3018');R(x-2,y-2,1,1,'#ff9080')}
+function valigia(x,y,c){og(c==='#8a2a24'?'valigia_r':'valigia_m',x-2,y-5)}
+function ombrello(x,y){og('ombrello',x-2,y-7)}
+function cappello(x,y){og('cappello',x-4,y-1)}
+function mela(x,y){og('mela',x-4,y-6)}
 const SCOMPARTO={prop(giro,dopo){
   valigia(184,22,(giro===0&&dopo)||giro>0?'#8a2a24':'#6a4a24');
   if(giro>1||(giro===1&&dopo))ombrello(196,66);else ombrello(40,66);
@@ -479,19 +478,16 @@ luogo({id:'f-chiesa',tema:'fin-chiesa',alChiuso:true,sfondo:'img/scene/fin-chies
 const RO={p:1,l:1,accesi:[],err:0,flash:0,aperta:false};
 const ORDR=[[0,1],[1,0],[2,1],[1,2]];
 const spot=()=>[120+(RO.p-1)*17,108+(RO.l-1)*7];
-function petaloR(i,acc){const [p,l]=ORDR[i],x=120+(p-1)*17,y=108+(l-1)*7;ell(x,y,9,4,'#0a0c10',.8);ell(x,y,7.6,3,acc?'#ffe070':'#4a5058',1)}
+function petaloR(i,acc){const [p,l]=ORDR[i],x=120+(p-1)*17,y=108+(l-1)*7;ell(x,y+1,10,4,'#05060a',.6);og(acc?'petalo_on':'petalo_off',x-9,y-4,18,8)}
 function fascio(a,b,w,al){g.save();g.globalAlpha=al;g.strokeStyle='#cfe8ff';g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();g.restore()}
 primo({id:'f-rosone',tema:'fin-chiesa',
   disegna(){bg('fin-chiesa-interno');
     for(let i=0;i<4;i++)petaloR(i,RO.accesi.includes(i));ell(120,108,6,3,'#6a7078',1);
     const P=[58+RO.p*5,88],L=[182,88+RO.l*2],sp=spot(),al=.3+.05*Math.sin(performance.now()/200);
     fascio([121,40],P,3,al);fascio(P,L,2,al);fascio(L,sp,2,al+.1);ell(sp[0],sp[1],7+RO.flash*8,3+RO.flash*4,'#ffffff',.45+RO.flash*.4);
-    /* patena sull'altare di sinistra, leggio a destra, lampada davanti */
-    R(P[0]-1,P[1]+6,3,12,'#6a4a18');ell(P[0],P[1],7,7,'#c89a30',1);ell(P[0],P[1],4.6,4.6,'#f0d070',1);R(P[0]-3+RO.p*2,P[1]-3,2,2,'#fff8d0');
-    R(181,L[1]+4,2,16,'#4a3018');R(176,101,12,2,'#4a3018');R(174,L[1]-5,17,10,'#2a1c10');R(175,L[1]-4,15,8,'#d8c890');R(182,L[1]-4,1,8,'#7a5a30');
-    R(116,94,8,3,'#8a6a20');R(117,88,6,6,'#3a2c10');ell(120,91,2.4,3,RO.flash>0?'#fff6c0':'#e08a20',1);
+    og('patena',P[0]-8,P[1]-9);og('leggio',171,L[1]-8);og('lampada',111,85);if(RO.flash>0)ell(112,87,3,4,'#fff6c0',.8);
     txt('PATENA',P[0]-12,110,'#e8dfc0');txt('LEGGIO',170,108,'#e8dfc0');txt('LAMPADA',106,80,'#e8dfc0');
-    if(RO.aperta){R(100,100,40,17,'#000');for(let k=0;k<5;k++)R(104+k*2,103+k*3,32-k*4,1,'#4a4438')}},
+    if(RO.aperta)og('botola',97,93)},
   aggiorna(s,dt){if(RO.flash>0)RO.flash=Math.max(0,RO.flash-dt*2)},
   indietro:s=>vai(s,'f-chiesa',{x:120,y:106,dir:'S'}),
   entra(s){RO.p=1;RO.l=1;RO.accesi=[];RO.flash=0;RO.aperta=false;fadeTo(0,1.6);s.sequenza(async()=>{await pausa(.8);
@@ -517,17 +513,17 @@ luogo({id:'f-cripta',tema:'fin-cripta',alChiuso:true,sfondo:'img/scene/hacker-cr
 
 /* ================= 24. GLI SCHERMI (l'enigma piu' difficile, 4 fasi salvate) ================= */
 const SC=[
-  {img:'giorno-baita-salotto',nome:'LA BAITA',let:'R',r:[73,35,26,32],falso(){R(75,37,22,28,'#0c1636');ell(89,45,4,4,'#f4f0d0',1);ell(91,43,3.4,3.4,'#0c1636',1);for(const [x,y] of [[79,42],[83,55],[93,58],[78,61]])R(x,y,1,1,'#fff');R(86,37,1,28,'#5a3018');R(75,50,22,1,'#5a3018')},detto:'In baita era giorno. Quella è la luna.'},
-  {img:'tram-novoli-interno-pioggia',nome:'IL TRAM',let:'O',r:[112,8,18,24],falso(){R(120,6,1,9,'#2a1c10');R(115,15,11,2,'#20140a');R(116,17,9,10,'#3a2a14');R(117,18,7,8,'#ffc850');R(120,18,1,8,'#3a2a14');R(115,27,11,2,'#20140a');ell(120,22,10,9,'#ffc850',.18)},detto:'Una lanterna da baita, su un tram.'},
-  {img:'firenze-palazzo-vecchio',nome:'PALAZZO VECCHIO',let:'X',r:[110,0,22,16],falso(){R(120,0,2,11,'#10141c');for(const [y,w] of [[1,11],[4,9],[7,7]])R(121-Math.floor(w/2),y,w,1,'#10141c')},detto:'Un\'antenna sulla torre di Arnolfo.'},
-  {img:'biblioteca-interno',nome:'LA BIBLIOTECA',let:'V',r:[18,76,26,20],falso(){R(22,79,18,14,'#20242c');R(24,81,12,10,'#40d0c0');R(25,83,8,1,'#d0fff4');R(25,86,10,1,'#d0fff4');R(37,82,2,2,'#a0a8b0');R(37,87,2,2,'#a0a8b0');R(27,93,8,2,'#20242c')},detto:'Un televisore in sala di lettura.'},
+  {img:'giorno-baita-salotto',nome:'LA BAITA',let:'R',r:[73,35,26,32],falso(){og('finestra_notte',73,35,26,32)},detto:'In baita era giorno. Quella è la luna.'},
+  {img:'tram-novoli-interno-pioggia',nome:'IL TRAM',let:'O',r:[112,8,18,24],falso(){R(120,4,1,6,'#2a1c10');ell(120,18,10,10,'#ffc850',.18);og('lanterna',115,9)},detto:'Una lanterna da baita, su un tram.'},
+  {img:'firenze-palazzo-vecchio',nome:'PALAZZO VECCHIO',let:'X',r:[112,6,28,18],falso(){og('antenna',125,9,13,13)},detto:'Un\'antenna sulla torre di Arnolfo.'},
+  {img:'biblioteca-interno',nome:'LA BIBLIOTECA',let:'V',r:[18,76,26,20],falso(){og('tv',20,77)},detto:'Un televisore in sala di lettura.'},
   {img:'giorno-torre-vicolo',nome:'LA TORRE',let:'E',r:[46,10,40,40],falso(){g.save();g.strokeStyle='#8a1c18';g.lineWidth=1.6;g.beginPath();g.moveTo(66,30);g.lineTo(58,15);g.stroke();g.restore();ell(66,30,2,2,'#8a1c18',1)},detto:'Due lancette. L\'orologio di Ilario ne ha una sola.'},
-  {img:'treno-interno',nome:'IL TRENO',let:'T',r:[6,22,46,52],falso(){R(17,25,34,45,'#6ac0f0');R(17,56,34,14,'#4a9a50');ell(40,35,5,5,'#ffe860',1);ell(25,44,6,2.4,'#fff',1);ell(29,42,4,2.4,'#fff',1);R(33,25,1,45,'#3a2014')},detto:'Fuori pioveva da quando siamo saliti.'}];
+  {img:'treno-interno',nome:'IL TRENO',let:'T',r:[6,22,46,52],falso(){og('finestra_giorno',14,22,40,51)},detto:'Fuori pioveva da quando siamo saliti.'}];
 const SHUF=[3,0,5,2,4,1],PAROLA='VORTEX';
 const SH={seq:[],err:0,metti:[],g:0};
 const posM=k=>[8+(k%3)*76,14+Math.floor(k/3)*46];
 function monitor(k,i,num){const [x,y]=posM(k);R(x-3,y-3,78,41,'#2a2e34');R(x-2,y-2,76,39,'#11151a');const im=scn(SC[i].img);if(ok(im))g.drawImage(im,x,y,72,36);
-  g.save();g.globalAlpha=.2;for(let j=y;j<y+36;j+=2)R(x,j,72,1,'#001a0c');g.restore();R(x+68,y+36,3,1,'#40e070');
+  g.save();g.globalAlpha=.2;for(let j=y;j<y+36;j+=2)R(x,j,72,1,'#001a0c');g.restore();og('monitor',x-3,y-3,78,43);
   if(num){R(x,y,9,9,'#000');txt(String(num),x+3,y+2,'#70f0a0')}}
 const SLOT=h=>{const a=h*Math.PI/3;return [120+Math.sin(a)*40,52-Math.cos(a)*32]};
 function casella(x,y,l,acc){R(x-7,y-7,15,15,acc?'#70f0a0':'#3a7a58');R(x-6,y-6,13,13,'#04120a');if(l)txt(l,x-2,y-4,'#a8ffc8',2)}
@@ -647,7 +643,7 @@ scena({id:'f-baita',tema:'fin-finale',alChiuso:true,
   giocatore:'protagonista-interno',nomeGiocatore:'NICK',partenza:{x:34,y:108,dir:'E'},
   attori:[GEO(26,109,'E')],area:[[20,104],[180,104],[190,116],[14,116]],rif:[108,1.95],
   ambiente:{stanza:0,vento:.15,foglie:.2,aria:.5,pioggia:0,fuoco:.25},
-  disegnaSfondo(){bg(BT.fase==='bacio'?'fin-bacio':'fin-baita-tramonto');if(BT.fase!=='bacio')ciotole(g)},
+  disegnaSfondo(){bg(BT.fase==='bacio'?'fin-bacio_r2':'fin-baita-tramonto');if(BT.fase!=='bacio')ciotole(g)},
   sopra(){miaDisegna();if(BT.fine){velo(.45);const s='FINE';txt(s,120-(s.length*4*4-4)/2,42,'#f4e8c8',4);txt('GRAZIE PER AVER GIOCATO',74,74,'#e8c890');if(Math.sin(performance.now()/350)>0)txt('TOCCA PER RICOMINCIARE',76,96,'#c8b890')}},
   giu(){if(Dialogo.cor){Dialogo.tocca();return}if(BT.fine)location.href=location.pathname},
   entra(s){BT.fase='parla';BT.fine=false;MIA.su=false;s.occupato=true;fadeTo(0,.8);loadChar('mia');A.musicStart('fin-finale',4);
