@@ -30,8 +30,8 @@ const zoomBg=(gg,n,k,cx=.5,cy=.5)=>{const i=scn(n);if(!ok(i)){R(0,0,W,H,'#05070c
 const zoomBg2=(gg,n,k)=>{const i=scn(n);if(ok(i))gg.drawImage(i,-(W*k-W)*.5,-(H*k-H)*.5,W*k,H*k)};
 const dentro=(x,y,r)=>x>=r[0]&&x<r[0]+r[2]&&y>=r[1]&&y<r[1]+r[3];
 const velo=(a,c='#000')=>{if(a<=0)return;g.save();g.globalAlpha=Math.min(1,a);R(0,0,W,H,c);g.restore()};
-const COL={NICK:'#e8dfc0',GEORGIA:'#9fd6d0',NEO:'#70f0a0',MARTY:'#f0a070',MACGYVER:'#a8d890',INDIANA:'#d8a860',CONTROLLORE:'#c8b0d8',PRETE:'#d9b98a'};
-const CHI={NICK:s=>s.giocatore,GEORGIA:s=>s.attori.donna,NEO:s=>s.attori.neo,PRETE:s=>s.attori.prete,MARTY:s=>s.attori['marty-mcfly-ritorno-al-futuro'],
+const COL={NICK:'#e8dfc0',LARA:'#9fd6d0',NEO:'#70f0a0',MARTY:'#f0a070',MACGYVER:'#a8d890',INDIANA:'#d8a860',CONTROLLORE:'#c8b0d8',PRETE:'#d9b98a'};
+const CHI={NICK:s=>s.giocatore,LARA:s=>s.attori.donna,NEO:s=>s.attori.neo,PRETE:s=>s.attori.prete,MARTY:s=>s.attori['marty-mcfly-ritorno-al-futuro'],
   MACGYVER:s=>s.attori.macgyver,INDIANA:s=>s.attori['indiana-jones'],CONTROLLORE:s=>s.attori['controllore-del-treno']};
 /* battuta: se il personaggio e' in scena parla lui, altrimenti (primi piani) solo il nome sotto lo schermo */
 function parla(s,chi,testo){const a=CHI[chi]&&CHI[chi](s),vivo=a&&a.visibile!==false;
@@ -87,14 +87,14 @@ function film(c){
           await pausa(p.dopo===undefined?1.5:p.dopo)}
         if(!vivo())return;F.run=false;c.fine(s)})()}});
   return sc}
-/* Georgia segue Nick a qualche passo */
+/* Lara segue Nick a qualche passo */
 function segui(s){const G=s.attori.donna,p=s.giocatore;if(!G||!p||s.occupato||G.visibile===false||G.state==='walk'||p.state==='walk')return;
   if(Math.hypot(G.x-p.x,G.y-p.y)>46){const pt=s.mappa.vicina(p.x+(G.x>p.x?22:-22),p.y+1);G.vaiA(pt[0],pt[1],false)}}
 /* scena camminabile del finale */
 function luogo(c){const u=c.aggiorna,e=c.entra;
   return scena(Object.assign({},c,{inventario:true,giocatore:c.giocatore||'protagonista-esterno',nomeGiocatore:'NICK',audioPassi:true,superficie:c.superficie||'pietra',
     aggiorna(s,dt){segui(s);u&&u(s,dt)},entra:e}))}
-const GEO=(x,y,dir='S')=>({nome:'donna',etichetta:'GEORGIA',x,y,dir,k:.9});
+const GEO=(x,y,dir='S')=>({nome:'donna',etichetta:'LARA',x,y,dir,k:.9});
 
 /* ---------------- oggetti nuovi dell'inventario ---------------- */
 const CV={};
@@ -117,12 +117,9 @@ A.ITEMS.manoscritto={name:'Manoscritto',spr:()=>'MANO',zoom:1,
 /* ================= 1. LA TRAMVIA ================= */
 film({id:'f-tramvia',tema:'fin-piazza',pioggia:.12,
   passi:[
-    {disegna:(gg,t)=>{const k=1.02+t*.012;zoomBg(gg,'firenze-via-di-novoli-pioggia',k);zoomBg2(gg,'tram-novoli-tram-pioggia',k)},prima:1,
-     righe:[['GEORGIA','Scendiamo al capolinea. Da lì sono due passi.']],dopo:1},
-    {disegna:(gg,t)=>zoomBg(gg,'fin-duomo',1.02+Math.min(.2,t*.025),.55,.35),prima:1.5,
-     righe:[['NICK','Cupola, campanile... Conosco il disegno, non ricordo di esserci stato.']],dopo:1},
+    {disegna:(gg,t)=>zoomBg(gg,'fin-duomo',1.02+Math.min(.2,t*.025),.55,.35),prima:4,dopo:0},   // (16 dic) dal tram si passa al centro: solo la cupola, senza battute
     {disegna:(gg,t)=>zoomBg(gg,'firenze-palazzo-vecchio',1.28-Math.min(.28,t*.03),.55,.2),prima:2,
-     righe:[['GEORGIA','Palazzo Vecchio. Se quel nodo ha una storia, qualcuno lì dentro la conosce.'],['NICK','Come fai a esserne sicura?'],['GEORGIA','Sono di qui. Certe cose le so.']],dopo:1}],
+     righe:[['LARA','Palazzo Vecchio. Se quel nodo ha una storia, qualcuno lì dentro la conosce.'],['NICK','Come fai a esserne sicura?'],['LARA','Certe cose le so.']],dopo:1}],
   fine:s=>vai(s,'f-piazza',{x:26,y:116,dir:'E'})});
 
 /* ================= 2. LA PIAZZA E LA POLIZIOTTA ================= */
@@ -144,8 +141,8 @@ luogo({id:'f-piazza',tema:'fin-piazza',sfondo:'img/scene/firenze-palazzo-vecchio
     chiusa:()=>St().polizia===undefined,testoChiusa:'La poliziotta mi sta guardando. Prima sentiamo che cosa vuole.'}],
   punti:[{nome:'LOGGIA',rect:[158,70,48,34],cammina:{x:188,y:109,dir:'N'},usa:async s=>parla(s,'NICK','Statue ferme da secoli. Loro non hanno nessuno da raggiungere.')},
     {nome:'TORRE',rect:[108,6,28,48],cammina:{x:120,y:112,dir:'N'},usa:async s=>parla(s,'NICK','Un orologio con due lancette. Il mio, quello del sogno, ne aveva una sola.')}],
-  parla:{poliziotta:poliziotta,donna:async s=>parla(s,'GEORGIA',St().polizia===undefined?'Non l\'ho mai vista, quella. E qui conosco tutti.':'Entriamo. È di qua.')},
-  entra(s){fadeTo(0,1.2);const f=St();if(!f.arrivoPiazza){f.arrivoPiazza=1;s.sequenza(async()=>{await pausa(.6);await dialogo(s,[['NICK','Il nodo del libro... qui qualcuno deve sapere che cos\'è.'],['GEORGIA','Palazzo Vecchio. È di qua, seguimi.']])})}}});
+  parla:{poliziotta:poliziotta,donna:async s=>parla(s,'LARA',St().polizia===undefined?'Non l\'ho mai vista, quella. E qui conosco tutti.':'Entriamo. È di qua.')},
+  entra(s){fadeTo(0,1.2);const f=St();if(!f.arrivoPiazza){f.arrivoPiazza=1;s.sequenza(async()=>{await pausa(.6);await dialogo(s,[['NICK','Il nodo del libro... qui qualcuno deve sapere che cos\'è.'],['LARA','Palazzo Vecchio. È di qua, seguimi.']])})}}});
 
 /* ================= 3. IL CHIOSTRO E MARTY ================= */
 async function marty(s,a,p){const f=St();
@@ -154,7 +151,7 @@ async function marty(s,a,p){const f=St();
       ['MARTY','Un nodo? Mai notato. Aspettate, l\'inventario ce l\'ho qui.'],['MARTY','Ecco la scheda: «Autore ignoto. Vedi le carte alla Nazionale».'],
       ['MARTY','Per averle serve la segnatura. Quelli di allora la nascondevano nell\'opera: torri, torce e colombe. In quest\'ordine.']]);
     f.scheda=1;dai('scheda');
-    const P=s.attori.prete;if(P&&P.visibile!==false){P.visibile=false;f.preteVia=1;await dialogo(s,[['NICK','In quell\'angolo c\'era un uomo. Seduto di spalle.'],['GEORGIA','Non c\'era nessuno, Nick.']])}}
+    const P=s.attori.prete;if(P&&P.visibile!==false){P.visibile=false;f.preteVia=1;await dialogo(s,[['NICK','In quell\'angolo c\'era un uomo. Seduto di spalle.'],['LARA','Non c\'era nessuno, Nick.']])}}
   await parla(s,'MARTY','Allora, questa segnatura?');
   if((await s.scegli(['La scrivo.','Torno a guardare l\'arazzo.']))===0)vai(s,'f-segnatura')}
 luogo({id:'f-chiostro',tema:'fin-palazzo',alChiuso:true,sfondo:'img/scene/firenze-chiostro.png',
@@ -165,10 +162,10 @@ luogo({id:'f-chiostro',tema:'fin-palazzo',alChiuso:true,sfondo:'img/scene/firenz
     {nome:'FONTANA',rect:[96,60,36,44],cammina:{x:78,y:112,dir:'E'},usa:async s=>parla(s,'NICK','L\'acqua gira e torna sempre nella stessa vasca.')}],
   parla:{'marty-mcfly-ritorno-al-futuro':marty,
     prete:async s=>parla(s,'NICK','Non si volta. Sta lì come se aspettasse.'),
-    donna:async s=>parla(s,'GEORGIA',St().arazzo?'Quel ragazzo lavora in Comune. Chiediamo a lui.':'La Sala Rossa è in cima alle scale.')},
+    donna:async s=>parla(s,'LARA',St().arazzo?'Quel ragazzo lavora in Comune. Chiediamo a lui.':'La Sala Rossa è in cima alle scale.')},
   entra(s){fadeTo(0,1.2);const f=St();
     s.attori['marty-mcfly-ritorno-al-futuro'].visibile=!!f.arazzo;s.attori.prete.visibile=!!f.arazzo&&!f.preteVia;
-    if(!f.chiostroVisto){f.chiostroVisto=1;s.sequenza(async()=>{await pausa(.5);await parla(s,'GEORGIA','Le scale sono lì a sinistra. La Sala Rossa è al piano di sopra.')})}}});
+    if(!f.chiostroVisto){f.chiostroVisto=1;s.sequenza(async()=>{await pausa(.5);await parla(s,'LARA','Le scale sono lì a sinistra. La Sala Rossa è al piano di sopra.')})}}});
 
 /* ================= 4. LE SCALE ================= */
 luogo({id:'f-scale',tema:'fin-palazzo',alChiuso:true,sfondo:'img/scene/firenze-scalinata.png',
@@ -188,11 +185,11 @@ luogo({id:'f-salarossa',tema:'fin-palazzo',alChiuso:true,sfondo:'img/scene/firen
   partenza:{x:220,y:113,dir:'W'},attori:[GEO(230,111,'W')],area:[[118,103],[200,102],[236,108],[238,118],[110,118],[98,109]],rif:[102,1.4],
   oggetti:[{baseY:103,disegna(gg){disco(gg)}},{baseY:104,disegna(gg){cartoline(gg)}}],
   punti:[{nome:'ARAZZO',rect:[14,6,90,66],cammina:{x:110,y:110,dir:'W'},usa:async s=>vai(s,'f-arazzo')},
-    {nome:'CARTOLINE',rect:[190,94,28,18],cammina:{x:190,y:112,dir:'E'},usa:async s=>{await dialogo(s,[['NICK','Strano, due cartoline della Sardegna. Che ci fanno qui?'],['GEORGIA','Qualcuno le avrà dimenticate.']])}},
+    {nome:'CARTOLINE',rect:[190,94,28,18],cammina:{x:190,y:112,dir:'E'},usa:async s=>{await dialogo(s,[['NICK','Strano, due cartoline della Sardegna. Che ci fanno qui?'],['LARA','Qualcuno le avrà dimenticate.']])}},
     {nome:'DISCO',rect:[124,84,24,20],cammina:{x:138,y:108,dir:'N'},usa:async s=>{await dialogo(s,[['NICK','Un disco, con una chitarra d\'argento in copertina.'],['NICK','È quello che cercava il tipo del tram.']])}},
     {nome:'USCITA',rect:[226,52,14,56],cammina:{x:232,y:110,dir:'E'},usa:async s=>{St().su=0;vai(s,'f-scale')}}],
-  parla:{donna:async s=>parla(s,'GEORGIA',St().arazzo?'Giù al chiostro. Lì passa sempre qualcuno del Comune.':'L\'arazzo grande, quello a sinistra. Guardalo da vicino.')},
-  entra(s){fadeTo(0,1.2);const f=St();if(!f.salaVista){f.salaVista=1;s.sequenza(async()=>{await pausa(.5);await dialogo(s,[['GEORGIA','Eccola. Da bambina mi ci perdevo, in quell\'arazzo.'],['NICK','Avviciniamoci.']])})}}});
+  parla:{donna:async s=>parla(s,'LARA',St().arazzo?'Giù al chiostro. Lì passa sempre qualcuno del Comune.':'L\'arazzo grande, quello a sinistra. Guardalo da vicino.')},
+  entra(s){fadeTo(0,1.2);const f=St();if(!f.salaVista){f.salaVista=1;s.sequenza(async()=>{await pausa(.5);await dialogo(s,[['LARA','Eccola. Da bambina mi ci perdevo, in quell\'arazzo.'],['NICK','Avviciniamoci.']])})}}});
 
 /* ================= 6. L'ARAZZO ================= */
 const AZ={g:0};
@@ -205,8 +202,8 @@ primo({id:'f-arazzo',tema:'fin-palazzo',
   async tocco(s,x,y){const f=St();
     if(dentro(x,y,[202,86,22,20])){
       if(!f.arazzo){AZ.g=1.4;A.sting('glitch');await pausa(1.6);A.sting('simbolo');
-        await dialogo(s,[['NICK','Il nodo. Quello del libro.'],['NICK','Hai visto? Si è mosso tutto.'],['GEORGIA','Tranquillo. Poi passa.'],['NICK','Non ti sei spaventata?'],['GEORGIA','...Avrei dovuto?']]);
-        f.arazzo=1;await parla(s,'GEORGIA','Scendiamo. Al chiostro qualcuno del Comune saprà chi l\'ha fatto.')}
+        await dialogo(s,[['NICK','Il nodo. Quello del libro.'],['NICK','Hai visto? Si è mosso tutto.'],['LARA','Tranquillo. Poi passa.'],['NICK','Non ti sei spaventata?'],['LARA','...Avrei dovuto?']]);
+        f.arazzo=1;await parla(s,'LARA','Scendiamo. Al chiostro qualcuno del Comune saprà chi l\'ha fatto.')}
       else await parla(s,'NICK','Lo stesso nodo. Senza inizio e senza fine.');return}
     if([[46,22,24,18],[78,36,24,18],[134,36,24,18],[148,24,24,18]].some(r=>dentro(x,y,r)))return parla(s,'NICK','Colombe. Messe in alto, una per una: si fanno contare.');
     if([[104,20,30,34],[134,62,28,40],[166,36,26,40]].some(r=>dentro(x,y,r)))return parla(s,'NICK','Una torre coi merli. Il campanile col tetto a punta è un\'altra cosa.');
@@ -230,7 +227,7 @@ primo({id:'f-segnatura',tema:'fin-palazzo',
       if(y>=78&&y<90){SEG.n[i]=(SEG.n[i]+9)%10;sfx.clic();return}}}
     if(dentro(x,y,[82,91,76,14])){
       if(SEG.n[0]===3&&SEG.n[1]===5&&SEG.n[2]===4){St().segnatura=1;A.sting('scoperta');
-        await dialogo(s,[['MARTY','Tre, cinque, quattro. Il catalogo la riconosce: le carte sono alla Nazionale.'],['MARTY','Andate. E se vedete il montacarichi fermo, non mi stupisco.'],['GEORGIA','La Nazionale è sull\'Arno. Andiamo.']]);
+        await dialogo(s,[['MARTY','Tre, cinque, quattro. Il catalogo la riconosce: le carte sono alla Nazionale.'],['MARTY','Andate. E se vedete il montacarichi fermo, non mi stupisco.'],['LARA','La Nazionale è sull\'Arno. Andiamo.']]);
         vai(s,'f-bibl-fuori',{x:16,y:116,dir:'E'})}
       else{sfx.no();await parla(s,'MARTY','Il catalogo non risponde. Ricontate bene l\'arazzo.')}
       return}
@@ -240,8 +237,8 @@ primo({id:'f-segnatura',tema:'fin-palazzo',
 luogo({id:'f-bibl-fuori',tema:'fin-biblioteca',sfondo:'img/scene/biblioteca-esterno.png',
   partenza:{x:16,y:116,dir:'E'},attori:[GEO(4,115,'E')],area:[[6,111],[234,111],[238,119],[2,119]],rif:[115,1.2],
   uscite:[{nome:'BIBLIOTECA',rect:[108,78,24,34],cammina:{x:120,y:112,dir:'N'},verso:'f-biblioteca',arrivo:{x:112,y:117,dir:'N'}}],
-  parla:{donna:async s=>parla(s,'GEORGIA','Il portone è quello sotto le tre arcate.')},
-  entra(s){fadeTo(0,1.2);if(!St().biblVista){St().biblVista=1;s.sequenza(async()=>{await pausa(.5);await parla(s,'GEORGIA','La Nazionale. Qui dentro c\'è tutto, se sai come chiederlo.')})}}});
+  parla:{donna:async s=>parla(s,'LARA','Il portone è quello sotto le tre arcate.')},
+  entra(s){fadeTo(0,1.2);if(!St().biblVista){St().biblVista=1;s.sequenza(async()=>{await pausa(.5);await parla(s,'LARA','La Nazionale. Qui dentro c\'è tutto, se sai come chiederlo.')})}}});
 async function mac(s){const f=St();
   if(f.libro){await parla(s,'MACGYVER','Visto? Un po\' di fisica e un piatto. Il motore era di troppo.');vai(s,'f-viaggio');return}
   if(!f.mac){f.mac=1;await dialogo(s,[['MACGYVER','Il volume che cercate è nel deposito. E il montacarichi è rotto.'],['NICK','Si può aggiustare?'],
@@ -254,7 +251,7 @@ luogo({id:'f-biblioteca',tema:'fin-biblioteca',alChiuso:true,sfondo:'img/scene/b
   uscite:[{nome:'USCITA',rect:[60,116,120,4],cammina:{x:112,y:119,dir:'S'},verso:'f-bibl-fuori',arrivo:{x:120,y:113,dir:'S'}}],
   punti:[{nome:'MONTACARICHI',rect:[104,64,32,30],cammina:{x:116,y:101,dir:'N'},usa:async s=>mac(s)},
     {nome:'SCAFFALI',rect:[170,30,60,50],cammina:{x:158,y:108,dir:'E'},usa:async s=>parla(s,'NICK','Milioni di pagine. E a me ne serve una.')}],
-  parla:{macgyver:async s=>mac(s),donna:async s=>parla(s,'GEORGIA','Parliamo con quello del giubbotto. Ha l\'aria di chi aggiusta le cose.')},
+  parla:{macgyver:async s=>mac(s),donna:async s=>parla(s,'LARA','Parliamo con quello del giubbotto. Ha l\'aria di chi aggiusta le cose.')},
   entra(s){fadeTo(0,1.2)}});
 
 /* ================= 9. IL CONTRAPPESO ================= */
@@ -283,8 +280,8 @@ primo({id:'f-contrappeso',tema:'fin-biblioteca',
 primo({id:'f-libro',tema:'fin-torre',
   disegna(){bg('f-libro-torre')},
   entra(s){fadeTo(0,1.4);s.sequenza(async()=>{await pausa(1.2);
-    await dialogo(s,[['NICK','È quella. La torre del mio sogno.'],['GEORGIA','C\'è una nota: «Maestro Ilario, orologiaio di Castel San Niccolò. Tessé l\'arazzo e fece l\'orologio».'],
-      ['GEORGIA','«Il mio giorno ha quattro petali, ogni petalo sei ore, e una sola lancetta li percorre.»'],['NICK','Castel San Niccolò. In Casentino.'],['GEORGIA','Ho la macchina. Andiamo.']]);
+    await dialogo(s,[['NICK','È quella. La torre del mio sogno.'],['LARA','C\'è una nota: «Maestro Ilario, orologiaio di Castel San Niccolò. Tessé l\'arazzo e fece l\'orologio».'],
+      ['LARA','«Il mio giorno ha quattro petali, ogni petalo sei ore, e una sola lancetta li percorre.»'],['NICK','Castel San Niccolò. In Casentino.'],['LARA','Ho la macchina. Andiamo.']]);
     St().libro=1;vai(s,'f-viaggio')})}});
 
 /* ================= 11. IL VIAGGIO IN PANDA ================= */
@@ -295,7 +292,7 @@ film({id:'f-viaggio',tema:'fin-torre',
   passi:[
     {disegna:(gg,t)=>{bg('strada-autunno');const [x,y,w]=lungo([[176,125,56],[182,108,36],[142,98,20],[136,90,11],[148,86,7]],t/6.5);auto(gg,'panda_retro_hd',x,y,w,true)},prima:5.5,dopo:.6},
     {disegna:(gg,t)=>{bg('strada-castel-san-niccolo');const [x,y,w]=lungo([[104,92,7],[108,100,14],[112,108,28],[108,122,54]],t/5.5);auto(gg,'panda_fronte_hd',x,y,w,true)},prima:1,
-     righe:[['NICK','Non sono mai stato da queste parti.'],['GEORGIA','Lo dici di ogni posto.']],dopo:1},
+     righe:[['NICK','Non sono mai stato da queste parti.'],['LARA','Lo dici di ogni posto.']],dopo:1},
     {disegna:(gg,t)=>zoomBg(gg,'castel-san-niccolo',1+Math.min(.5,t*.08),.18,.7),prima:1.5,righe:[['NICK','La torre. Con l\'orologio.']],dopo:1.5}],
   fine:s=>vai(s,'f-borgo',{x:184,y:117,dir:'W'})});
 
@@ -310,12 +307,12 @@ luogo({id:'f-borgo',tema:'fin-torre',sfondo:'img/scene/giorno-torre-vicolo.png',
   uscite:[{nome:'PORTA DELLA TORRE',rect:[62,78,18,28],cammina:{x:72,y:108,dir:'N'},verso:'f-meccanismo',arrivo:{x:30,y:115,dir:'E'},
     chiusa:()=>!St().indiana,testoChiusa:'È chiusa. Quello col cappello ha l\'aria di chi ha la chiave.'}],
   punti:[{nome:'OROLOGIO',rect:[44,8,46,46],cammina:{x:90,y:114,dir:'N'},usa:async s=>parla(s,'NICK','Una lancetta sola, ferma sul due. Come nel mio sogno.')}],
-  parla:{'indiana-jones':indyFuori,donna:async s=>parla(s,'GEORGIA','Quello col cappello ci sta osservando.')},
+  parla:{'indiana-jones':indyFuori,donna:async s=>parla(s,'LARA','Quello col cappello ci sta osservando.')},
   entra(s){fadeTo(0,1.2)}});
 
 /* ================= 13. IL MECCANISMO ================= */
 async function ruotaPosto(s){const f=St();
-  if(!f.sagoma){await dialogo(s,[['NICK','Qui manca una ruota. La sagoma è il nodo del libro.'],['INDIANA','La cerco da mesi. Il registro parrocchiale dice che cadde nel cimitero sotto la torre, e che qualcuno la nascose.'],['GEORGIA','Allora andiamo al cimitero.']]);
+  if(!f.sagoma){await dialogo(s,[['NICK','Qui manca una ruota. La sagoma è il nodo del libro.'],['INDIANA','La cerco da mesi. Il registro parrocchiale dice che cadde nel cimitero sotto la torre, e che qualcuno la nascose.'],['LARA','Allora andiamo al cimitero.']]);
     f.sagoma=1;vai(s,'f-cimitero',{x:24,y:116,dir:'E'});return}
   if(f.montata){if(!f.ora)vai(s,'f-ora');else await parla(s,'NICK','Gira. Dopo anni, gira.');return}
   if(!f.ruota){await parla(s,'NICK','Senza la ruota non si muove niente.');return}
@@ -329,7 +326,7 @@ luogo({id:'f-meccanismo',tema:'fin-torre',alChiuso:true,sfondo:'img/scene/fin-me
     {nome:'SCALA',rect:[0,50,12,68],cammina:{x:8,y:114,dir:'W'},usa:async s=>{const f=St();if(f.sagoma&&!f.ruota)vai(s,'f-cimitero',{x:24,y:116,dir:'E'});else vai(s,'f-borgo',{x:72,y:110,dir:'S'})}}],
   dropItem(s,id){if(id==='ruota')s.sequenza(()=>ruotaPosto(s));else sfx.no()},
   parla:{'indiana-jones':async s=>parla(s,'INDIANA',St().montata?'L\'ora. Serve quella vera, o si riferma.':St().ruota?'Quella! Mettetela al suo posto.':'Guardate il meccanismo. Poi ne parliamo.'),
-    donna:async s=>parla(s,'GEORGIA','Sa di ferro e di polvere. E di tempo fermo.')},
+    donna:async s=>parla(s,'LARA','Sa di ferro e di polvere. E di tempo fermo.')},
   entra(s){fadeTo(0,1.2)}});
 
 /* ================= 14. IL CIMITERO ================= */
@@ -339,11 +336,11 @@ luogo({id:'f-cimitero',tema:'fin-cimitero',sfondo:'img/scene/cimitero-tombe.png'
   area:[[6,108],[232,108],[238,119],[2,119]],rif:[114,1.45],
   punti:[{nome:'LAPIDI',rect:[100,56,76,48],cammina:{x:140,y:110,dir:'N'},usa:async s=>{if(St().lapidi)await parla(s,'NICK','Le quattro lapidi le ho già toccate nell\'ordine giusto.');else vai(s,'f-lapidi')}},
     {nome:'BUSTI',rect:[194,62,44,42],cammina:{x:208,y:110,dir:'N'},usa:async s=>{const f=St();
-      if(!f.lapidi)await parla(s,'GEORGIA','Ci sono due busti, là in fondo. Ma prima le lapidi: hanno qualcosa da dire.');else if(!f.ruota)vai(s,'f-busti');else await parla(s,'NICK','I due busti si guardano. Il loro segreto l\'hanno dato.')}},
+      if(!f.lapidi)await parla(s,'LARA','Ci sono due busti, là in fondo. Ma prima le lapidi: hanno qualcosa da dire.');else if(!f.ruota)vai(s,'f-busti');else await parla(s,'NICK','I due busti si guardano. Il loro segreto l\'hanno dato.')}},
     {nome:'TORRE',rect:[0,60,12,58],cammina:{x:8,y:114,dir:'W'},usa:async s=>vai(s,'f-meccanismo',{x:30,y:115,dir:'E'})}],
-  parla:{prete:async s=>parla(s,'NICK','È troppo lontano. Ma sta guardando me.'),donna:async s=>parla(s,'GEORGIA',St().ruota?'Riportiamola su.':St().lapidi?'I busti. Si è sbloccato qualcosa là dietro.':'Quattro lapidi col petalo inciso. Uno diverso per ciascuna.')},
+  parla:{prete:async s=>parla(s,'NICK','È troppo lontano. Ma sta guardando me.'),donna:async s=>parla(s,'LARA',St().ruota?'Riportiamola su.':St().lapidi?'I busti. Si è sbloccato qualcosa là dietro.':'Quattro lapidi col petalo inciso. Uno diverso per ciascuna.')},
   entra(s){fadeTo(0,1.2);const f=St();s.attori.prete.visibile=!f.ruota;
-    if(!f.cimVisto){f.cimVisto=1;s.sequenza(async()=>{await pausa(.5);await dialogo(s,[['NICK','Dietro quella tomba c\'è qualcuno.'],['GEORGIA','Guarda le lapidi, piuttosto. Quattro hanno il nodo, con un petalo diverso.']])})}}});
+    if(!f.cimVisto){f.cimVisto=1;s.sequenza(async()=>{await pausa(.5);await dialogo(s,[['NICK','Dietro quella tomba c\'è qualcuno.'],['LARA','Guarda le lapidi, piuttosto. Quattro hanno il nodo, con un petalo diverso.']])})}}});
 
 /* ================= 15. LE LAPIDI ================= */
 const LAP=[{r:[18,62,34,52],c:[34,80],t:'«Quando tutto tace e si accende la lanterna.»'},{r:[74,56,38,58],c:[93,68],t:'«Il sole è a picco e l\'ombra si nasconde sotto i piedi.»'},
@@ -357,10 +354,10 @@ primo({id:'f-lapidi',tema:'fin-cimitero',
     sfx.thud();await parla(s,'NICK',LAP[i].t);
     if(ORDL[LP.seq.length]!==i){LP.seq=[];sfx.no();LP.err++;
       await parla(s,'NICK','Le incisioni si sono spente. Ho sbagliato l\'ordine.');
-      if(LP.err>=2)await parla(s,'GEORGIA','Come passa un giorno: prima il gallo, poi il sole alto, poi le campane, poi la lanterna.');return}
+      if(LP.err>=2)await parla(s,'LARA','Come passa un giorno: prima il gallo, poi il sole alto, poi le campane, poi la lanterna.');return}
     LP.seq.push(i);
     if(LP.seq.length===4){f.lapidi=1;A.sting('scoperta');await pausa(1);
-      await parla(s,'GEORGIA','Hai sentito? Qualcosa si è sbloccato là in fondo, ai due busti.');vai(s,'f-cimitero',{x:160,y:112,dir:'E'})}}});
+      await parla(s,'LARA','Hai sentito? Qualcosa si è sbloccato là in fondo, ai due busti.');vai(s,'f-cimitero',{x:160,y:112,dir:'E'})}}});
 
 /* ================= 16. I DUE BUSTI ================= */
 const BU={l:2,r:0,fatto:false,t:0},TESTE=[[54,29],[187,26]];
@@ -373,13 +370,13 @@ primo({id:'f-busti',tema:'fin-cimitero',
   disegna(){bg('cimitero-busti');sguardo(0,BU.l);sguardo(1,BU.r);
     if(BU.fatto){R(43,68,22,22,'#0b0806');R(44,69,20,20,'#171008');const i=emb('fin_ruota');if(ok(i))g.drawImage(i,45,70,18,18)}},
   indietro:s=>vai(s,'f-cimitero',{x:196,y:112,dir:'S'}),
-  entra(s){BU.l=2;BU.r=0;BU.fatto=false;fadeTo(0,1.6);s.sequenza(async()=>{await pausa(.8);await parla(s,'GEORGIA','Girano sul piedistallo. Forse vogliono guardarsi.')})},
+  entra(s){BU.l=2;BU.r=0;BU.fatto=false;fadeTo(0,1.6);s.sequenza(async()=>{await pausa(.8);await parla(s,'LARA','Girano sul piedistallo. Forse vogliono guardarsi.')})},
   async tocco(s,x,y){if(BU.fatto)return;
     if(dentro(x,y,[36,12,38,90])){BU.l=(BU.l+1)%4;sfx.thud()}
     else if(dentro(x,y,[168,8,40,94])){BU.r=(BU.r+1)%4;BU.l=(BU.l+3)%4;sfx.thud();if(!St().bustiDetto){St().bustiDetto=1;await parla(s,'NICK','Girando quello di destra si muove anche l\'altro.')}}
     else return;
     if(BU.l===1&&BU.r===3){await pausa(.8);BU.fatto=true;suono('botola',.7);A.sting('scoperta');await pausa(1.6);
-      St().ruota=1;dai('ruota');await dialogo(s,[['NICK','La ruota!'],['GEORGIA','E quell\'uomo non c\'è più.']]);vai(s,'f-meccanismo',{x:30,y:115,dir:'E'})}}});
+      St().ruota=1;dai('ruota');await dialogo(s,[['NICK','La ruota!'],['LARA','E quell\'uomo non c\'è più.']]);vai(s,'f-meccanismo',{x:30,y:115,dir:'E'})}}});
 
 /* ================= 17. L'ORA GIUSTA ================= */
 const ROM=['VI','I','II','III','IV','V'],OR={h:2,via:false,g:0,err:0};
@@ -394,12 +391,12 @@ primo({id:'f-ora',tema:'fin-torre',
   sopra(){if(OR.g>0)glitch(OR.g)},
   aggiorna(s,dt){if(OR.g>0)OR.g=Math.max(0,OR.g-dt*.6)},
   indietro:s=>vai(s,'f-meccanismo',{x:146,y:112,dir:'S'}),
-  entra(s){OR.h=2;OR.via=false;OR.g=0;fadeTo(0,1.6);s.sequenza(async()=>{await pausa(.6);await dialogo(s,[['INDIANA','Si rimette sull\'ora vera, se no non riparte.'],['GEORGIA','Adesso sono le sedici spaccate.'],['NICK','Su un quadrante di sei ore... Tocco il numero, poi tiro la catena.']])})},
+  entra(s){OR.h=2;OR.via=false;OR.g=0;fadeTo(0,1.6);s.sequenza(async()=>{await pausa(.6);await dialogo(s,[['INDIANA','Si rimette sull\'ora vera, se no non riparte.'],['LARA','Adesso sono le sedici spaccate.'],['NICK','Su un quadrante di sei ore... Tocco il numero, poi tiro la catena.']])})},
   async tocco(s,x,y){if(OR.via)return;
     for(let h=0;h<6;h++){const [px,py]=posOra(h,32);if(Math.hypot(x-px,y-py)<10){OR.h=h;sfx.clic();return}}
     if(dentro(x,y,[178,96,56,14])){
       if(OR.h!==4){OR.err++;sfx.thud();suono('ingranaggi',.25);await pausa(.9);zittisci();sfx.no();
-        await parla(s,'NICK','Due giri e si riferma. Non è l\'ora vera.');if(OR.err>=2)await parla(s,'GEORGIA','Ogni petalo sei ore. Contale: sei, dodici... e ne avanzano quattro.');return}
+        await parla(s,'NICK','Due giri e si riferma. Non è l\'ora vera.');if(OR.err>=2)await parla(s,'LARA','Ogni petalo sei ore. Contale: sei, dodici... e ne avanzano quattro.');return}
       OR.via=true;St().ora=1;suono('ingranaggi',.5);await pausa(1.2);suono('campana',.8);await pausa(1.8);suono('campana',.8);await pausa(1.6);OR.g=1.3;A.sting('glitch');await pausa(1.8);
       await dialogo(s,[['INDIANA','Ha ripreso a camminare.'],['NICK','Sotto il quadrante si è aperto un vano.']]);vai(s,'f-manoscritto')}}});
 
@@ -407,7 +404,7 @@ primo({id:'f-ora',tema:'fin-torre',
 primo({id:'f-manoscritto',tema:'fin-torre',
   disegna(){bg('fin-manoscritto')},
   entra(s){fadeTo(0,1.4);s.sequenza(async()=>{await pausa(1.2);
-    await dialogo(s,[['NICK','Una chiesa. La chiesa nera.'],['GEORGIA','«San Pietro a Casaglia, in Mugello.»'],['NICK','E qui, in fondo, un alfabeto. Con questo si legge il libro blu.'],
+    await dialogo(s,[['NICK','Una chiesa. La chiesa nera.'],['LARA','«San Pietro a Casaglia, in Mugello.»'],['NICK','E qui, in fondo, un alfabeto. Con questo si legge il libro blu.'],
       ['INDIANA','Casaglia sta sulla ferrovia faentina. Prendete il treno: fa tre gallerie.']]);
     St().mano=1;dai('manoscritto');vai(s,'f-stazione',{x:30,y:116,dir:'E'})})}});
 
@@ -419,7 +416,7 @@ luogo({id:'f-stazione',tema:'fin-treno',pioggia:.45,sfondo:'img/scene/treno-staz
   punti:[{nome:'TRENO',rect:[128,48,102,60],cammina:{x:112,y:114,dir:'E'},usa:async s=>{await parla(s,'CONTROLLORE','In carrozza. Si parte.');vai(s,'f-treno')}},
     {nome:'OROLOGIO',rect:[84,26,26,26],cammina:{x:70,y:110,dir:'N'},usa:async s=>parla(s,'NICK','Un orologio di stazione. Con due lancette, per fortuna.')}],
   parla:{'controllore-del-treno':async s=>{await dialogo(s,[['NICK','Fino a Casaglia.'],['CONTROLLORE','Biglietti timbrati sul tram? Oggi vanno bene. Salite quando volete.']])},
-    donna:async s=>parla(s,'GEORGIA','Piove anche qui. Saliamo.')},
+    donna:async s=>parla(s,'LARA','Piove anche qui. Saliamo.')},
   entra(s){fadeTo(0,1.2);suono('treno',.25)}});
 
 /* ================= 20. IL TRENO: COSA E' CAMBIATO ================= */
@@ -454,7 +451,7 @@ primo({id:'f-treno',tema:'fin-treno',pioggia:.3,
 
 film({id:'f-arrivo-treno',tema:'fin-treno',pioggia:.4,
   passi:[{disegna:(gg,t)=>zoomBg(gg,'treno-ponte',1+t*.015,.3,.5),entra:()=>suono('treno',.5),prima:4,dopo:0},
-    {disegna:(gg,t)=>zoomBg(gg,'treno-arrivo',1+t*.01,.6,.5),prima:1.5,righe:[['GEORGIA','Casaglia. Scendiamo solo noi.']],dopo:1.2}],
+    {disegna:(gg,t)=>zoomBg(gg,'treno-arrivo',1+t*.01,.6,.5),prima:1.5,righe:[['LARA','Casaglia. Scendiamo solo noi.']],dopo:1.2}],
   fine:s=>vai(s,'f-chiesa-fuori',{x:28,y:117,dir:'E'})});
 
 /* ================= 21. LA CHIESA NERA ================= */
@@ -463,16 +460,16 @@ luogo({id:'f-chiesa-fuori',tema:'fin-chiesa',pioggia:.5,sfondo:'img/scene/chiesa
   partenza:{x:28,y:117,dir:'E'},attori:[GEO(14,115,'E')],area:[[20,108],[220,108],[238,119],[2,119]],rif:[114,1.25],
   uscite:[{nome:'PORTONE',rect:[106,62,26,46],cammina:{x:119,y:109,dir:'N'},verso:'f-chiesa',arrivo:{x:120,y:118,dir:'N'}}],
   punti:[{nome:'IL NODO',rect:[134,90,18,18],cammina:{x:146,y:110,dir:'N'},usa:async s=>parla(s,'NICK','Lo stesso nodo. Qui non si nasconde più.')}],
-  parla:{donna:async s=>parla(s,'GEORGIA','Il portone è socchiuso. Ci aspettano.')},
-  entra(s){fadeTo(0,1.2);if(!St().chiesaVista){St().chiesaVista=1;s.sequenza(async()=>{await pausa(.6);A.sting('simbolo');await dialogo(s,[['NICK','La chiesa del sogno.'],['GEORGIA','Entriamo, prima di ripensarci.']])})}}});
+  parla:{donna:async s=>parla(s,'LARA','Il portone è socchiuso. Ci aspettano.')},
+  entra(s){fadeTo(0,1.2);if(!St().chiesaVista){St().chiesaVista=1;s.sequenza(async()=>{await pausa(.6);A.sting('simbolo');await dialogo(s,[['NICK','La chiesa del sogno.'],['LARA','Entriamo, prima di ripensarci.']])})}}});
 luogo({id:'f-chiesa',tema:'fin-chiesa',alChiuso:true,sfondo:'img/scene/fin-chiesa-interno.png',
   partenza:{x:120,y:118,dir:'N'},attori:[GEO(140,117,'N')],area:[[94,103],[148,103],[196,119],[44,119]],rif:[108,1.3],
   uscite:[{nome:'PORTONE',rect:[60,117,120,3],cammina:{x:120,y:119,dir:'S'},verso:'f-chiesa-fuori',arrivo:{x:119,y:112,dir:'S'}}],
   punti:[{nome:'ROSONE',rect:[104,22,34,32],cammina:{x:118,y:105,dir:'N'},usa:async s=>{if(St().botola)vai(s,'f-cripta',{x:60,y:116,dir:'E'});else vai(s,'f-rosone')}},
     {nome:'ALTARE',rect:[102,70,36,28],cammina:{x:120,y:104,dir:'N'},usa:async s=>{if(St().botola)vai(s,'f-cripta',{x:60,y:116,dir:'E'});else vai(s,'f-rosone')}},
     {nome:'PANCHE',rect:[150,82,44,22],cammina:{x:156,y:114,dir:'E'},usa:async s=>parla(s,'NICK','Panche vuote. Non c\'è polvere: qualcuno le usa.')}],
-  parla:{donna:async s=>parla(s,'GEORGIA',St().botola?'La botola è aperta. Scendiamo.':'La luce entra dal rosone. Cominciamo da lì.')},
-  entra(s){fadeTo(0,1.2);suono('organo',.35);if(!St().navata){St().navata=1;s.sequenza(async()=>{await pausa(.6);await dialogo(s,[['NICK','Una patena, un leggio, una lampada. Tre cose che riflettono.'],['GEORGIA','E per terra un disegno a quattro petali.']])})}}});
+  parla:{donna:async s=>parla(s,'LARA',St().botola?'La botola è aperta. Scendiamo.':'La luce entra dal rosone. Cominciamo da lì.')},
+  entra(s){fadeTo(0,1.2);suono('organo',.35);if(!St().navata){St().navata=1;s.sequenza(async()=>{await pausa(.6);await dialogo(s,[['NICK','Una patena, un leggio, una lampada. Tre cose che riflettono.'],['LARA','E per terra un disegno a quattro petali.']])})}}});
 
 /* ================= 22. IL ROSONE E I TRE SPECCHI ================= */
 const RO={p:1,l:1,accesi:[],err:0,flash:0,aperta:false};
@@ -491,16 +488,16 @@ primo({id:'f-rosone',tema:'fin-chiesa',
   aggiorna(s,dt){if(RO.flash>0)RO.flash=Math.max(0,RO.flash-dt*2)},
   indietro:s=>vai(s,'f-chiesa',{x:120,y:106,dir:'S'}),
   entra(s){RO.p=1;RO.l=1;RO.accesi=[];RO.flash=0;RO.aperta=false;fadeTo(0,1.6);s.sequenza(async()=>{await pausa(.8);
-    await dialogo(s,[['NICK','Muovo gli specchi e porto la luce su un petalo. Poi soffio sulla lampada per fissarlo.'],['GEORGIA','Sul pavimento c\'è scritto: «Segui il giorno».']])})},
+    await dialogo(s,[['NICK','Muovo gli specchi e porto la luce su un petalo. Poi soffio sulla lampada per fissarlo.'],['LARA','Sul pavimento c\'è scritto: «Segui il giorno».']])})},
   async tocco(s,x,y){if(RO.aperta)return;
     if(dentro(x,y,[50,76,30,44])){RO.p=(RO.p+1)%3;sfx.clic();return}
     if(dentro(x,y,[168,76,30,42])){RO.l=(RO.l+1)%3;sfx.clic();return}
     if(dentro(x,y,[104,76,32,21])){RO.flash=1;sfx.thud();const [p,l]=ORDR[RO.accesi.length];
       if(RO.p===p&&RO.l===l){RO.accesi.push(RO.accesi.length);A.sting('scoperta',.5);
         if(RO.accesi.length===4){await pausa(1.2);suono('botola',.9);RO.aperta=true;St().botola=1;A.sting('simbolo');await pausa(2.4);
-          await parla(s,'GEORGIA','Si è aperta. C\'è una scala.');vai(s,'f-cripta',{x:60,y:116,dir:'E'})}}
+          await parla(s,'LARA','Si è aperta. C\'è una scala.');vai(s,'f-cripta',{x:60,y:116,dir:'E'})}}
       else{RO.accesi=[];RO.err++;sfx.no();await parla(s,'NICK','Si è spento tutto.');
-        if(RO.err>=2)await parla(s,'GEORGIA','Come sulle lapidi: il gallo, il sole alto, le campane, la lanterna. A sinistra, in cima, a destra, in basso.')}
+        if(RO.err>=2)await parla(s,'LARA','Come sulle lapidi: il gallo, il sole alto, le campane, la lanterna. A sinistra, in cima, a destra, in basso.')}
       return}}});
 
 /* ================= 23. LA CRIPTA ================= */
@@ -508,8 +505,8 @@ luogo({id:'f-cripta',tema:'fin-cripta',alChiuso:true,sfondo:'img/scene/hacker-cr
   partenza:{x:60,y:116,dir:'E'},attori:[GEO(46,113,'E')],area:[[44,108],[196,108],[204,119],[34,119]],rif:[114,1.4],
   punti:[{nome:'SCHERMI',rect:[100,30,84,56],cammina:{x:140,y:110,dir:'N'},usa:async s=>{if(St().schermi)vai(s,'f-trasf');else vai(s,'f-schermi')}},
     {nome:'SCALA',rect:[30,50,36,46],cammina:{x:50,y:110,dir:'W'},usa:async s=>parla(s,'NICK','Indietro non si torna. Non adesso.')}],
-  parla:{donna:async s=>parla(s,'GEORGIA','Stanno aspettando che li tocchiamo.')},
-  entra(s){fadeTo(0,1.2);if(!St().criptaVista){St().criptaVista=1;s.sequenza(async()=>{await pausa(.8);await dialogo(s,[['NICK','Schermi. Vecchi calcolatori. Qualcuno li tiene accesi.'],['GEORGIA','Guarda cosa mostrano, Nick. Quelli siamo noi.']])})}}});
+  parla:{donna:async s=>parla(s,'LARA','Stanno aspettando che li tocchiamo.')},
+  entra(s){fadeTo(0,1.2);if(!St().criptaVista){St().criptaVista=1;s.sequenza(async()=>{await pausa(.8);await dialogo(s,[['NICK','Schermi. Vecchi calcolatori. Qualcuno li tiene accesi.'],['LARA','Guarda cosa mostrano, Nick. Quelli siamo noi.']])})}}});
 
 /* ================= 24. GLI SCHERMI (l'enigma piu' difficile, 4 fasi salvate) ================= */
 const SC=[
@@ -545,21 +542,21 @@ primo({id:'f-schermi',tema:'fin-cripta',
   async tocco(s,x,y){const f=St(),F=faseSch();
     if(F===1){const k=[0,1,2,3,4,5].find(k=>{const [mx,my]=posM(k);return dentro(x,y,[mx-3,my-3,78,41])});if(k===undefined)return;const i=SHUF[k];if(SH.seq.includes(i))return;
       if(i!==SH.seq.length){SH.seq=[];SH.err++;SH.g=.5;sfx.no();await parla(s,'NICK','Gli schermi ronzano e ripartono da capo.');
-        if(SH.err>=3)await parla(s,'GEORGIA','Comincia da dove ci siamo svegliati: la baita. Poi il tram, Palazzo Vecchio, la biblioteca, la torre, il treno.');return}
+        if(SH.err>=3)await parla(s,'LARA','Comincia da dove ci siamo svegliati: la baita. Poi il tram, Palazzo Vecchio, la biblioteca, la torre, il treno.');return}
       SH.seq.push(i);sfx.clic();
       if(SH.seq.length===6){f.fase=2;f.det=0;SH.err=0;A.sting('scoperta');await pausa(1);SH.g=1;await pausa(1);
-        await dialogo(s,[['NICK','Si sono accesi tutti. Ma non sono esattamente come erano.'],['GEORGIA','In ognuno c\'è qualcosa di falso. Trovalo.']])}
+        await dialogo(s,[['NICK','Si sono accesi tutti. Ma non sono esattamente come erano.'],['LARA','In ognuno c\'è qualcosa di falso. Trovalo.']])}
       return}
     if(F===2){const d=f.det||0,sc=SC[d];
-      if(!dentro(x,y,sc.r)){sfx.no();SH.err++;if(SH.err===3)await parla(s,'GEORGIA','Aspetta. Guarda lì, dove lampeggia.');return}
-      A.sting('scoperta',.5);SH.err=0;SH.g=.6;await parla(s,'NICK',sc.detto);await parla(s,'GEORGIA','Si è accesa una lettera: '+sc.let+'.');f.det=d+1;
-      if(f.det===6){f.fase=3;SH.metti=[];await dialogo(s,[['NICK','Sei lettere. E un quadrante con sei posti.'],['GEORGIA','Si leggono come le ore: dalla prima alla sesta.']])}
+      if(!dentro(x,y,sc.r)){sfx.no();SH.err++;if(SH.err===3)await parla(s,'LARA','Aspetta. Guarda lì, dove lampeggia.');return}
+      A.sting('scoperta',.5);SH.err=0;SH.g=.6;await parla(s,'NICK',sc.detto);await parla(s,'LARA','Si è accesa una lettera: '+sc.let+'.');f.det=d+1;
+      if(f.det===6){f.fase=3;SH.metti=[];await dialogo(s,[['NICK','Sei lettere. E un quadrante con sei posti.'],['LARA','Si leggono come le ore: dalla prima alla sesta.']])}
       return}
     for(let i=0;i<6;i++)if(!SH.metti.includes(i)&&dentro(x,y,[70+i*20-8,100,17,17])){SH.metti.push(i);sfx.clic();
       if(SH.metti.length===6){const w=SH.metti.map(k=>SC[k].let).join('');
         if(w===PAROLA){f.schermi=1;A.sting('simbolo');SH.g=1.4;await pausa(2);await parla(s,'NICK','Vortex.');vai(s,'f-trasf')}
         else{SH.err++;sfx.no();await pausa(.8);SH.metti=[];
-          if(SH.err===2)await parla(s,'GEORGIA','Comincia per V.');else if(SH.err===4)await parla(s,'GEORGIA','V, O, R... È il nome di una cosa che gira e tira dentro.');else if(SH.err>=6)await parla(s,'GEORGIA','Vortex, Nick. Scrivi Vortex.');else await parla(s,'NICK','Non dice niente.')}}
+          if(SH.err===2)await parla(s,'LARA','Comincia per V.');else if(SH.err===4)await parla(s,'LARA','V, O, R... È il nome di una cosa che gira e tira dentro.');else if(SH.err>=6)await parla(s,'LARA','Vortex, Nick. Scrivi Vortex.');else await parla(s,'NICK','Non dice niente.')}}
       return}
     for(let h=0;h<SH.metti.length;h++){const [sx,sy]=SLOT((h+1)%6);if(Math.hypot(x-sx,y-sy)<10){SH.metti.length=h;sfx.thud();return}}}});
 
@@ -599,7 +596,7 @@ scena({id:'f-trasf',tema:'fin-rivelazione',alChiuso:true,
         ['NICK','E io? Il mio nome? I miei ricordi?'],['NEO','Cominciano la mattina in cui ti sei svegliato. Prova a ricordare il giorno prima.']]);
       await pausa(1.2);await parla(s,'NICK','...');await pausa(1.6);await parla(s,'NICK','Niente. Non c\'è niente.');await pausa(1.4);
       const G=s.attori.donna;await G.vaiA(80,117,false);G.dir='E';
-      await parla(s,'GEORGIA','Nick... andiamo a casa. Dove è cominciato.');await pausa(1.2);
+      await parla(s,'LARA','Nick... andiamo a casa. Dove è cominciato.');await pausa(1.2);
       if(vivo())vai(s,'f-guida')})}});
 
 /* ================= 26. LA GUIDA AL TRAMONTO ================= */
@@ -624,10 +621,10 @@ async function finale(s){const tok=s.tok,vivo=()=>s.tok===tok;
   const p=s.giocatore,G=s.attori.donna;await pausa(1);
   await Promise.all([p.vaiA(78,108,false,'E'),(async()=>{await pausa(.5);await G.vaiA(108,109,false,'W')})()]);p.dir='E';G.dir='W';await pausa(1);
   const q=St().polizia;
-  const righe=[['NICK','Se ogni passo era scritto, che cosa è stato mio?'],['GEORGIA','La paura che hai adesso. Quella non serviva a nessun enigma.'],
-    ['NICK','Il sogno, la chiesa, il simbolo... cercavo qualcosa fuori. Forse cercavo di capire chi ero.'],['GEORGIA','E se non ci fosse niente da capire? La storia è finita. Nessuno ci dice più dove andare.'],
-    ['NICK','E domani?'],['GEORGIA','Domani lo scegliamo.']];
-  if(q!==undefined)righe.push(['GEORGIA',['Alla poliziotta hai detto «a casa». Ci siamo.','Alla poliziotta hai detto «al mare». Domani, se vuoi.','Alla poliziotta hai detto «non lo so». Va benissimo così.'][q]]);
+  const righe=[['NICK','Se ogni passo era scritto, che cosa è stato mio?'],['LARA','La paura che hai adesso. Quella non serviva a nessun enigma.'],
+    ['NICK','Il sogno, la chiesa, il simbolo... cercavo qualcosa fuori. Forse cercavo di capire chi ero.'],['LARA','E se non ci fosse niente da capire? La storia è finita. Nessuno ci dice più dove andare.'],
+    ['NICK','E domani?'],['LARA','Domani lo scegliamo.']];
+  if(q!==undefined)righe.push(['LARA',['Alla poliziotta hai detto «a casa». Ci siamo.','Alla poliziotta hai detto «al mare». Domani, se vuoi.','Alla poliziotta hai detto «non lo so». Va benissimo così.'][q]]);
   await dialogo(s,righe);if(!vivo())return;await pausa(.8);
   BT.fase='bacio';p.visibile=false;G.visibile=false;await pausa(5);
   BT.fase='escono';p.visibile=true;G.visibile=true;p.x=70;p.y=108;G.x=86;G.y=108;await pausa(.6);

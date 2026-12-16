@@ -1442,8 +1442,8 @@ registraScena({
       await pausa(2.4);try{A.sting('cigolio',1)}catch(e){}A.tensione&&A.tensione(.25);   // la porta si apre lentamente: un braccio
       await pausa(4);try{A.sting('cigolio',.8)}catch(e){}A.tensione&&A.tensione(.4);   // ...si apre ancora: lei
       await pausa(1.2);try{A.sting('donna',1)}catch(e){}
-      await pausa(3.4);A.tensione&&A.tensione(.15);   // Georgia esce, la donna del sogno
-      await pausa(2.2);s.vaiScena('c2-georgia')})},   // (10 dic) poi il dialogo con Georgia
+      await pausa(3.4);A.tensione&&A.tensione(.15);   // Lara esce, la donna del sogno
+      await pausa(2.2);s.vaiScena('c2-georgia')})},   // (10 dic) poi il dialogo con Lara
   sopra(gg,s){const t=performance.now()/1000;
     if(SET.fase===0){const z=1+.05*Math.min(1,(t-SET.tn)/4);if(setOk(SET.nick)){gg.save();gg.imageSmoothingEnabled=true;const w=W/z,h=H/z,k=SET.nick.naturalWidth/W;
       gg.drawImage(SET.nick,(W-w)/2*k,(H-h)/2*k,w*k,h*k,0,0,W,H);gg.restore()}return}
@@ -1471,9 +1471,9 @@ registraScena({
     const m=1.025;gg.save();gg.translate(W/2+dx,H/2+dy);gg.scale(m,m);gg.translate(-W/2,-H/2);setFilm(gg,u,0,0);gg.restore()}   // 2,5% di margine perche' la vibrazione non scopra i bordi
 });
 
-/* (10 dic) NICK E GEORGIA davanti a Settimo (dialogo approvato da Graziano, svolta = ipotesi 1+3: Georgia sfiora il simbolo -> glitch; lei lo disegna da bambina).
+/* (10 dic) NICK E LARA davanti a Settimo (dialogo approvato da Graziano, svolta = ipotesi 1+3: Lara sfiora il simbolo -> glitch; lei lo disegna da bambina).
    Tono di nuovo cupo: sfondo della porta chiusa freddo e scuro (settimo-dialogo-r1), vignetta, tema 'mystery' piano. Inquadratura a due: Nick a sinistra
-   (profilo del foglio espressioni, poi le pose col libro nick_lib*), Georgia a destra davanti alla porta (8 espressioni geo_e*). Primi piani del libro
+   (profilo del foglio espressioni, poi le pose col libro nick_lib*), Lara a destra davanti alla porta (8 espressioni geo_e*). Primi piani del libro
    (settimo-libro-simbolo / -dito) e glitch che mescola il libro, il sogno e la strada. Ritagli: _strumenti/c2_georgia_sprite.py. Prova diretta: ?c2-georgia */
 const GEO={bg:mkImg('img/scene/settimo-dialogo-r1.png'),lib:mkImg('img/scene/settimo-libro-simbolo-r1.png'),dito:mkImg('img/scene/settimo-libro-simbolo-dito-r1.png'),
   g:[0,1,2,3,4,5,6,7].map(i=>mkImg('img/emb/geo_e'+i+'_r1.png')),n:[0,1,2,3,4,5,6,7].map(i=>mkImg('img/emb/nick_lib'+i+'_r1.png')),p:[0,1,2,3,4,5,6,7].map(i=>mkImg('img/emb/nick_par'+i+'_r1.png')),
@@ -1488,7 +1488,7 @@ function geoVignetta(gg,a){const r=gg.createRadialGradient(W/2,H*.55,H*.35,W/2,H
 function geoDue(gg,s,t){const im=GEO.bg;if(geoOk(im)){const k=im.naturalWidth/1200,sx=(125+Math.sin(t*.25)*8)*k,sy=(100+Math.sin(t*.18)*4)*k;   // la porta chiusa, camera che respira appena
     gg.save();gg.imageSmoothingEnabled=true;gg.drawImage(im,sx,sy,960*k,480*k,0,0,W,H);gg.restore()}
   const G=s.attori.donna,p=s.giocatore,gb=G&&G.talking?Math.sin(t*9)*.25:0;
-  geoFig(gg,GEO.g[GEO.ge],142+GEO.gx,118+gb,95*GEO.gk,true);   // Georgia davanti alla porta, (10 dic) specchiata: guarda Nick
+  geoFig(gg,GEO.g[GEO.ge],142+GEO.gx,118+gb,95*GEO.gk,true);   // Lara davanti alla porta, (10 dic) specchiata: guarda Nick
   if(GEO.nk<0)geoFig(gg,GEO.p[parlaF(p,t,.7)],62,127,114,true);   // Nick di profilo verso di lei, gesti mentre parla
   else geoFig(gg,GEO.n[GEO.nk],62,127,114,false);   // Nick col libro
   geoVignetta(gg,.75)}
@@ -1503,7 +1503,7 @@ function geoGlitch(gg,t){const k=Math.min(1,(t-GEO.tf)/1.7);if(!GEO.O){GEO.O=doc
 registraScena({
   id:'c2-georgia',sfondo:'img/scene/settimo-dialogo-r1.png',
   giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:62,y:117,dir:'E'},
-  attori:[{nome:'donna',etichetta:'GEORGIA',x:-50,y:-50,dir:'S',visibile:false}],   // Georgia e' disegnata in sopra(); l'attore serve per le battute
+  attori:[{nome:'donna',etichetta:'LARA',x:-50,y:-50,dir:'S',visibile:false}],   // Lara e' disegnata in sopra(); l'attore serve per le battute
   area:[[20,110],[220,110],[220,119],[20,119]],rif:[117,1.55],audioPassi:false,ambiente:{stanza:0,vento:.3,pioggia:0,fuoco:0},suggerimento:'',senzaEtichette:true,
   aggiorna(s,dt){GEO.t+=dt;const p=s.giocatore,G=s.attori.donna;if(p)p.visibile=false;if(G){G.visibile=false}},
   entra(s){Object.assign(GEO,{fase:'due',ge:0,nk:-1,gx:0,gk:1,t:0});fadeTo(0,1.6);s.occupato=true;document.getElementById('bHint').style.display='none';
@@ -1530,7 +1530,7 @@ registraScena({
       GEO.fase='dito';GEO.tf=GEO.t;A.tensione&&A.tensione(.45);await pausa(3.2);   // la sua mano si avvicina al simbolo...
       GEO.fase='glitch';GEO.tf=GEO.t;try{A.sting('glitch',1)}catch(e){}A.musicStop&&A.musicStop(.05);await pausa(1.7);   // ...lo sfiora: la strada si spezza come nel sogno
       GEO.fase='nero';await pausa(.35);GEO.fase='due';GEO.ge=7;GEO.nk=7;await pausa(2.2);   // silenzio
-      for(let i=0;i<5;i++){GEO.gx+=.6;GEO.gk-=.002;await pausa(.02)}await pausa(1.1);   // (10 dic, Graziano) Georgia ha un sussulto (scatta indietro): e' sconvolta, ma non dice perche'
+      for(let i=0;i<5;i++){GEO.gx+=.6;GEO.gk-=.002;await pausa(.02)}await pausa(1.1);   // (10 dic, Graziano) Lara ha un sussulto (scatta indietro): e' sconvolta, ma non dice perche'
       GEO.nk=6;await n('Cosa c\'è? Lo ha già visto?');
       GEO.ge=5;await pausa(1.6);   // lei non risponde
       await n('La prego, mi dica qualcosa.');
@@ -1545,14 +1545,14 @@ registraScena({
     geoDue(gg,s,t)}
 });
 /* (10 dic) IL BAR «IL BARCO» (pasticceria reale di Firenze, foto di Graziano; scenari Gemini in scenari/bar-il-barco/). Dialogo approvato da Graziano (bozza r3):
-   Nick e Georgia NON sanno nulla della chiesa nera; il PRETE e' al tavolino in fondo a sinistra, abito nero, di spalle, in ombra: non fa nulla e non interagisce.
+   Nick e Lara NON sanno nulla della chiesa nera; il PRETE e' al tavolino in fondo a sinistra, abito nero, di spalle, in ombra: non fa nulla e non interagisce.
    Unico segnale: la PRIMA volta che si nomina la chiesa nera, rintocco lontano + tintinnio della sua tazzina (sting 'tazzina'); la seconda volta solo il rintocco.
    Esterno: i due arrivano da sinistra sul marciapiede, lei entra per prima. Interno: entrano dal basso a destra, vanno al tavolino della vetrina,
    poi l'inquadratura con loro seduti (bar-interno-seduti-r3) per tutto il dialogo; alla fine escono e resta il prete. Prova diretta: ?c2-bar-esterno, ?c2-bar */
 registraScena({
   id:'c2-bar-esterno',sfondo:'img/scene/bar-esterno-r2.png',
   giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:266,y:106,dir:'W'},
-  attori:[{nome:'donna',etichetta:'GEORGIA',x:262,y:100.5,dir:'W',k:.9}],
+  attori:[{nome:'donna',etichetta:'LARA',x:262,y:100.5,dir:'W',k:.9}],
   area:[[-40,94],[280,94],[280,111],[-40,111]],rif:[100,1.2],audioPassi:true,ambiente:{stanza:0,vento:.3,pioggia:0,fuoco:0},suggerimento:'',senzaEtichette:true,
   aggiorna(s,dt){BARE.t+=dt},
   sopra(gg,s){const d=BARE.t-BARE.fl;if(d<0||d>.7)return;const a=d<.08?.55:d<.16?.1:d<.24?.4:.4*Math.max(0,1-(d-.24)/.46);   // (11 dic) lampo: doppio bagliore freddo
@@ -1596,7 +1596,7 @@ function barImg(gg,im,z,cx,cy,al){if(!(im.complete&&im.naturalWidth))return;cons
 registraScena({
   id:'c2-bar',sfondo:'img/scene/bar-interno-vuoto-r4.png',
   giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:230,y:117,dir:'W'},
-  attori:[{nome:'donna',etichetta:'GEORGIA',x:222,y:112,dir:'W',k:.9}],
+  attori:[{nome:'donna',etichetta:'LARA',x:222,y:112,dir:'W',k:.9}],
   area:[[-20,114.5],[36,114.5],[36,94],[212,94],[212,106],[236,106],[236,121],[-20,121]],ostacoli:[[[132,86],[194,86],[194,99],[132,99]],[[36,96],[112,96],[112,114],[36,114]]],rif:[100,1.4],   // (10 dic) tavoli e sedie sono ostacoli
  audioPassi:true,ambiente:{stanza:1,vento:0,pioggia:.12,fuoco:0},suggerimento:'',senzaEtichette:true,
   aggiorna(s,dt){BAR.t+=dt;if(BAR.fase!=='vuoto'){const p=s.giocatore,G=s.attori.donna;if(p)p.visibile=false;if(G)G.visibile=false}},
@@ -1614,9 +1614,9 @@ registraScena({
       {const pr=n('…una chiesa nera…');try{A.sting('chiesa',.9)}catch(e){}BAR.ts=BAR.t;await pr}   // (11 dic, Graziano) sulle parole «chiesa nera»: suono di mistero e sussulto del prete, insieme
       await pausa(1.4);
       await n('…e poi c\'era il ristorante. E tu… c\'eri tu.');
-      await pausa(2.4);   // Georgia lo guarda, scossa, in silenzio
+      await pausa(2.4);   // Lara lo guarda, scossa, in silenzio
       await n('Io non so chi sei. Non so nemmeno il tuo nome… Io mi chiamo Nick.');
-      await g('Io… io sono Georgia.');
+      await g('Io… io sono Lara.');
       await n('Perché quel simbolo ti ha scosso così tanto? L\'hai già visto?');
       await pausa(.6);A.tensione&&A.tensione(.12);
       await g('Sì… sì, l\'ho visto. L\'ho visto qui, a Firenze. A Palazzo Vecchio.');
@@ -1643,7 +1643,7 @@ function novPioggia(gg,dt){if(!NOV.O){NOV.O=document.createElement('canvas');NOV
     c.globalAlpha=.3+.1*(d.l-2);c.fillRect(Math.round(d.x),Math.round(d.y),1,d.l)}
   c.globalAlpha=.3;for(const q of NOV.spr){q.t+=dt;c.fillRect(Math.round(q.x)-(q.t>.06?1:0),Math.round(q.y),q.t>.06?3:1,1)}NOV.spr=NOV.spr.filter(q=>q.t<.14);   // schizzi sull'asfalto
   c.globalAlpha=1;gg.save();gg.imageSmoothingEnabled=false;gg.drawImage(NOV.O,0,0,W,H);gg.restore()}
-/* (11 dic, Graziano) LA FERMATA DELLA TRAMVIA: Nick e Georgia arrivano sul marciapiede, devono andare in centro (Palazzo Vecchio) ma la macchinetta dei biglietti e' rotta.
+/* (11 dic, Graziano) LA FERMATA DELLA TRAMVIA: Nick e Lara arrivano sul marciapiede, devono andare in centro (Palazzo Vecchio) ma la macchinetta dei biglietti e' rotta.
    Arriva ANNA: ha due biglietti e li cede se la aiutano. Deve andare da Action ma il TABELLONE degli orari e' rotto (enigma approvato: storia/c2-novoli-tramvia-bozza.md).
    Indizi: l'orologio (17:46) e il cartello strappato (Centro :04 :16 :28 :40 :52, Action :10 :22 :34 :46 :58). Soluzione: Centro 6', Action 12'.
    Palo della fermata (orologio, tabellone, cartello) disegnato a 480x240. Prove: ?c2-novoli, ?c2-tabellone */
@@ -1666,12 +1666,12 @@ async function novIndizio(s,p,quale){const F={frontale:false};
   await s.dici(p,'«Direzione Centro: ai minuti quattro, sedici, ventotto, quaranta, cinquantadue.»',F);
   await s.dici(p,'«Direzione Action: ai minuti dieci, ventidue, trentaquattro, quarantasei… e cinquantotto.»',F);
   await pausa(.6);NOV.cart=0}
-/* (11 dic, Graziano) con lo zoom i tre personaggi fermi sono disegnati dagli originali ad alta risoluzione (window.CUP): Nick, Georgia e Anna di profilo.
+/* (11 dic, Graziano) con lo zoom i tre personaggi fermi sono disegnati dagli originali ad alta risoluzione (window.CUP): Nick, Lara e Anna di profilo.
    Chi cammina torna allo sprite normale. Originali: _strumenti/c2_novoli_primipiani.py */
 function novPrimiPiani(s){window.CUP=[];const z=window.__ZC&&window.__ZC.k>1.02&&!NOV.nocu;NOV.z=z;
   const p=s.giocatore,G=s.attori.donna,An=s.attori.anna;
   // (11 dic, Graziano) Nick e Anna parlano e gesticolano (pose cu_nick_t0..7 e cu_anna_t0..7, disegnate girate verso sinistra: specchiate se guardano a destra)
-  const nT='cu_nick_t'+parlaF(p,NOV.t,.9),aT='cu_anna_t'+parlaF(An,NOV.t,.4),gT='cu_georgia_t'+parlaF(null,NOV.t,.2);   // Georgia (per ora) non gesticola: solo ferma e battito di ciglia
+  const nT='cu_nick_t'+parlaF(p,NOV.t,.9),aT='cu_anna_t'+parlaF(An,NOV.t,.4),gT='cu_georgia_t'+parlaF(null,NOV.t,.2);   // Lara (per ora) non gesticola: solo ferma e battito di ciglia
   for(const [a,dx,sx] of [[G,gT,null],[p,null,nT],[An,null,aT]]){if(!a)continue;
     const fermo=!a.path.length&&a.state!=='walk',ok=z&&fermo&&a._nov!==false;
     if(NOV.saliti&&a!==An){a.visibile=false;a._cu=false;continue}   // saliti sul tram
@@ -1701,7 +1701,7 @@ function novCartello(gg,schermo){const e=Math.min(1,(NOV.t-NOV.tc)/.35);if(!NOV.
 registraScena({
   id:'c2-novoli',inventario:true,sfondo:'img/scene/firenze-via-di-novoli-pioggia.png',
   giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:-14,y:104,dir:'E'},
-  attori:[{nome:'donna',etichetta:'GEORGIA',x:-26,y:107,dir:'E',k:.9},{nome:'anna',etichetta:'ANNA',x:300,y:77,dir:'W',k:1.11}],
+  attori:[{nome:'donna',etichetta:'LARA',x:-26,y:107,dir:'E',k:.9},{nome:'anna',etichetta:'ANNA',x:300,y:77,dir:'W',k:1.11}],
   area:[[-40,98],[0,95],[50,85],[112,74],[112,78],[50,93],[0,106],[-40,108]],ostacoli:[[[69,86.5],[73.5,86.5],[73.5,89],[69,89]]],
   rif:[95,.974],audioPassi:true,ambiente:{stanza:0,vento:.35,pioggia:.35,fuoco:0},suggerimento:'',senzaEtichette:true,
   oggetti:[{baseY:88,disegna(gg,s){novPalo(gg,s)}},{baseY:80,disegna(gg,s){novTram(gg)}}],
@@ -1749,7 +1749,7 @@ registraScena({
       await an('Se mi dite tra quanto passa il tram per Action, i biglietti sono vostri.');
       NOV.fase='gioco'})}
 });
-/* (11 dic, Graziano) DENTRO LA TRAMVIA: Nick e Georgia salgono; tra i passeggeri ci sono Kurt Cobain, Lillo e Greg (in piedi nel corridoio).
+/* (11 dic, Graziano) DENTRO LA TRAMVIA: Nick e Lara salgono; tra i passeggeri ci sono Kurt Cobain, Lillo e Greg (in piedi nel corridoio).
    Sfondo: _strumenti/c2_tram.py (interno con la pioggia sui finestrini). Il corridoio va dal fondo (y~70) verso chi guarda (y~120).
    Prospettiva: orizzonte all'altezza della porta in fondo (y 36); a y 100 un uomo ha scala 2,15. Prova: ?c2-tram */
 const TRM={t:0};
@@ -1768,7 +1768,7 @@ TRM.fase='arrivo';
 registraScena({
   id:'c2-tram',inventario:true,sfondo:'img/scene/tram-novoli-interno-pioggia.png',
   giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:112,y:128,dir:'N'},
-  attori:[{nome:'donna',etichetta:'GEORGIA',x:130,y:130,dir:'N',k:.9},
+  attori:[{nome:'donna',etichetta:'LARA',x:130,y:130,dir:'N',k:.9},
     {nome:'kurt-cobain',etichetta:'KURT',x:116,y:88,dir:'S'},// (11 dic, Graziano) Kurt in piedi nel corridoio, non troppo in fondo
     {nome:'lillo',etichetta:'LILLO',x:168,y:66,dir:'S',visibile:false},{nome:'greg',etichetta:'GREG',x:47,y:66,dir:'S',visibile:false},{nome:'mark-knopfler',etichetta:'MARK',x:74,y:66,dir:'S',visibile:false}],   // seduti: disegnati in oggetti[] (servono per le battute)
   oggetti:[{baseY:100,disegna(gg,s){trmSeduto(gg,s,'mark',73,106,70)}},{baseY:101,disegna(gg,s){trmSedileDavanti(gg)}},{baseY:104,disegna(gg,s){trmSeduto(gg,s,'greg',47,132,93.5)}},{baseY:106,disegna(gg,s){trmSeduto(gg,s,'lillo',168,125,76.5)}}],
