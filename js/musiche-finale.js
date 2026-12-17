@@ -21,10 +21,9 @@
     };
   }
   const T={
-    /* piazza: aperta, serena, un passo leggero */
-    piazza:{bpm:84,vol:.7,o:{acc:[[55,59,62],[57,60,64],[52,55,59],[50,54,57]],basso:[43,45,40,38],pad:{type:'triangle',vol:.035,cut:1800},
-      voce:'triangle',mel:[[[0,74,4],[6,71,2],[8,67,6]],[[0,76,4],[6,72,2],[8,69,6]],[[0,71,4],[4,67,4],[8,64,8]],[[0,66,4],[4,69,4],[8,74,8]]],
-      extra(st,s,b,t){if(s%4===2)mNoise(t,5200,1,.03,.012,'highpass')}}},
+    /* piazza (arrivo a Firenze): solo un sottofondo leggero di basso, in la minore; nessuna melodia */
+    piazza:{bpm:64,vol:.5,bassoVol:.1,o:{acc:[[45,48,52],[41,45,48],[43,47,50],[40,44,47]],basso:[33,29,31,28],bassoVol:.1,pad:{type:'sine',vol:.006,cut:500,att:1.5,rel:1.5,rev:.3},
+      extra(st,s,b,t,sd){const r=[33,29,31,28][b];if(s===8)note({t,f:mf(r+7),dur:6*sd,vol:.06,type:'sine',att:.15,rel:.6,cut:260});if(s===12)note({t,f:mf(r+3),dur:3*sd,vol:.045,type:'sine',att:.1,rel:.5,cut:240})}}},
     /* Palazzo Vecchio: solenne, da corte, clavicembalo */
     palazzo:{bpm:66,vol:.7,o:{acc:[[50,53,57],[55,58,62],[48,52,55],[45,49,52]],basso:[38,43,36,33],pad:{type:'sawtooth',vol:.018,cut:700,att:1.5},
       voce:'square',melVol:.022,melCut:3200,mel:[[[0,74,2],[2,69,2],[4,65,2],[6,69,2],[8,74,6]],[[0,74,2],[2,70,2],[4,67,2],[6,70,2],[8,79,6]],[[0,72,2],[2,67,2],[4,64,2],[6,67,2],[8,76,6]],[[0,73,4],[4,69,4],[8,76,8]]]}},

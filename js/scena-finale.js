@@ -58,7 +58,7 @@ function scena(cfg){
   const e=cfg.entra,u=cfg.aggiorna;
   cfg.suggerimento='';cfg.senzaEtichette=true;
   if(!cfg.ambiente)cfg.ambiente={stanza:.2,vento:0,foglie:0,aria:0,pioggia:cfg.pioggia||0,fuoco:0};
-  cfg.entra=function(s){window.__finale.ora=cfg.id;zittisci();libro();s.tok=(s.tok||0)+1;s.uscendo=false;s.tema=cfg.tema;s.t0=0;
+  cfg.entra=function(s){window.__finale.ora=cfg.id;zittisci();libro();s.tok=(s.tok||0)+1;s.uscendo=false;s.tema=cfg.tema;s.t0=0;if(!cfg.tema&&A.musicStop)A.musicStop(1.5);   /* (17 dic) scena senza musica: ferma quella della scena prima */
     document.getElementById('bHint').style.display='none';A.setRain&&A.setRain(cfg.pioggia||0,!!cfg.alChiuso);
     return e&&e(s)};
   cfg.aggiorna=function(s,dt){if(s.tema)A.musicStart(s.tema,3);u&&u(s,dt)};
@@ -172,7 +172,7 @@ async function marty(s,a,p){const f=St();
   await parla(s,'MARTY','Allora, questa segnatura?');
   if((await s.scegli(['La scrivo.','Torno a guardare l\'arazzo.']))===0)vai(s,'f-segnatura');
   else{await cammina(s,[44,102],[60,103]);St().su=1;vai(s,'f-scale')}}
-luogo({id:'f-chiostro',tema:'fin-palazzo',alChiuso:true,sfondo:'img/scene/firenze-chiostro.png',
+luogo({id:'f-chiostro',tema:null,alChiuso:true,sfondo:'img/scene/firenze-chiostro.png',
   partenza:{x:16,y:112,dir:'E'},attori:[GEO(30,104,'E'),{nome:'marty-mcfly-ritorno-al-futuro',etichetta:'MARTY',x:62,y:107,dir:'S'},{nome:'prete',etichetta:'UN UOMO',x:224,y:103,dir:'N',k:.95}],
   area:[[4,101],[236,101],[238,119],[2,119]],ostacoli:[[[84,106],[142,106],[142,120],[84,120]]],rif:[112,1.35],
   uscite:[{nome:'PIAZZA',rect:[0,62,11,56],cammina:{x:6,y:112,dir:'W'},verso:'f-piazza',arrivo:{x:136,y:111,dir:'S'}}],
@@ -187,7 +187,7 @@ luogo({id:'f-chiostro',tema:'fin-palazzo',alChiuso:true,sfondo:'img/scene/firenz
       await cammina(s,[44,102],[60,103]);f.su=1;vai(s,'f-scale')})}}});
 
 /* ================= 4. LE SCALE ================= */
-luogo({id:'f-scale',tema:'fin-palazzo',alChiuso:true,sfondo:'img/scene/firenze-scalinata.png',
+luogo({id:'f-scale',tema:null,alChiuso:true,sfondo:'img/scene/firenze-scalinata.png',
   partenza:{x:110,y:117,dir:'N'},attori:[GEO(134,116,'N')],area:[[60,119],[180,119],[142,89],[98,89]],orizzonte:50,rif:[115,1.4],
   entra(s){fadeTo(0,1.4);const su=!!St().su,p=s.giocatore,G=s.attori.donna;
     if(!su){p.x=112;p.y=91;p.dir='S';G.x=130;G.y=90;G.dir='S'}
@@ -201,7 +201,7 @@ function og(n,x,y,w,h,gg=g){const i=emb('fo_'+n+'_r1');if(!ok(i))return;gg.save(
 function sul(gg,n,x,y){const i=emb(n);if(!ok(i))return;gg.save();gg.imageSmoothingEnabled=false;gg.drawImage(i,x,y,i.naturalWidth/2,i.naturalHeight/2);gg.restore()}
 function cartoline(gg){sul(gg,'sala_pouf_r1',185,92.5);sul(gg,'sala_cartoline_r1',196,98.5)}   // lo sgabello sta davanti a chi gli passa dietro
 function disco(gg){sul(gg,'sala_disco_r1',131.5,80.5)}
-luogo({id:'f-salarossa',tema:'fin-palazzo',alChiuso:true,sfondo:'img/scene/firenze-sala-rossa_r2.png',superficie:'tappeto',
+luogo({id:'f-salarossa',tema:null,alChiuso:true,sfondo:'img/scene/firenze-sala-rossa_r2.png',superficie:'tappeto',
   partenza:{x:220,y:113,dir:'W'},attori:[GEO(230,111,'W')],area:[[118,103],[200,102],[236,108],[238,118],[110,118],[98,109]],rif:[102,1.4],
   oggetti:[{baseY:100,disegna(gg){disco(gg)}},{baseY:117,disegna(gg){cartoline(gg)}}],
   punti:[{nome:'ARAZZO',rect:[14,6,90,66],cammina:{x:110,y:110,dir:'W'},usa:async s=>vai(s,'f-arazzo')},
@@ -215,7 +215,7 @@ luogo({id:'f-salarossa',tema:'fin-palazzo',alChiuso:true,sfondo:'img/scene/firen
 
 /* ================= 6. L'ARAZZO ================= */
 const AZ={g:0};
-primo({id:'f-arazzo',tema:'fin-palazzo',
+primo({id:'f-arazzo',tema:null,
   disegna(gg){bg('fin-arazzo');},
   sopra(){if(AZ.g>0)glitch(AZ.g)},
   aggiorna(s,dt){if(AZ.g>0)AZ.g=Math.max(0,AZ.g-dt*.55)},
@@ -239,7 +239,7 @@ const SEGM=[[1,1,1,0,1,1,1],[0,0,1,0,0,1,0],[1,0,1,1,1,0,1],[1,0,1,1,0,1,1],[0,1
 function cifra(x,y,n,c){const m=SEGM[n],r=[[x,y,10,2],[x,y,2,9],[x+8,y,2,9],[x,y+8,10,2],[x,y+9,2,9],[x+8,y+9,2,9],[x,y+16,10,2]];m.forEach((v,i)=>{if(v)R(...r[i],c)})}
 function freccia(cx,y,su){for(let i=0;i<4;i++)R(cx-i,su?y+i:y+3-i,i*2+1,1,'#e8c870')}
 function icona(k,x,y){og(['torre','torcia','colomba'][k],x+[0,1,-1][k],y-1)}
-primo({id:'f-segnatura',tema:'fin-palazzo',
+primo({id:'f-segnatura',tema:null,
   disegna(){bg('firenze-chiostro');velo(.62);R(44,12,152,100,'#3a2414');R(47,15,146,94,'#1c130d');txt('LA SEGNATURA',96,19,'#e8dcb4');
     for(let i=0;i<3;i++){const cx=80+i*40;icona(i,cx-7,28);freccia(cx,47,true);R(cx-9,54,18,24,'#0a0705');cifra(cx-5,57,SEG.n[i],'#f0c860');freccia(cx,81,false)}
     R(82,91,76,14,'#6a4420');R(83,92,74,12,'#8a5c2c');txt('CONSEGNA',105,96,'#fff0cc')},
