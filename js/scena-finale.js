@@ -105,7 +105,7 @@ A.ITEMS.scheda={name:'Scheda di inventario',spr:()=>'SCHEDA',zoom:2,
   ico:()=>({t:tela('scheda',11,13,c=>{rr(c,0,0,11,13,'#1c130d');rr(c,1,1,9,11,'#e8dcb4');for(const y of [3,5,7,9])rr(c,2,y,7,1,'#6a5434')}),sc:2}),
   paint:()=>{R(56,18,128,82,'#1c130d');R(58,20,124,78,'#e8dcb4');txt('COMUNE DI FIRENZE',86,26,'#4a3418');txt('ARAZZO - SALA ROSSA',82,38,'#4a3418');R(70,46,100,1,'#8a6c40');
     txt('AUTORE IGNOTO.',92,53,'#2a1c0c');txt('VEDI LE CARTE ALLA',84,62,'#2a1c0c');txt('NAZIONALE.',100,70,'#2a1c0c');txt('SEGNATURA - TORRI',86,82,'#6a3418');txt('TORCE E COLOMBE',90,90,'#6a3418');return true},
-  text:()=>"La scheda dell'arazzo: autore ignoto, vedi le carte alla Biblioteca Nazionale."};
+  text:()=>"La scheda dell'arazzo: autore ignoto, vedi le carte alla Biblioteca Nazionale. I tre numeri della segnatura sono nascosti nell'arazzo (torri, torce, colombe): quando li hai contati, portali a Marty, nel chiostro."};
 A.ITEMS.ruota={name:'Ruota col simbolo',spr:()=>'RUOTA',zoom:1,
   ico:()=>{const i=emb('fin_ruota');return {t:ok(i)?tela('ruota',14,14,c=>{c.imageSmoothingEnabled=false;c.drawImage(i,0,0,14,14)}):tela('ruota0',14,14,c=>rr(c,2,2,10,10,'#b08030')),sc:2}},
   paint:()=>{const i=emb('fin_ruota');if(ok(i))g.drawImage(i,88,28,64,64);return true},
@@ -187,7 +187,8 @@ luogo({id:'f-chiostro',tema:null,alChiuso:true,sfondo:'img/scene/firenze-chiostr
   entra(s){fadeTo(0,1.2);const f=St();inOmbra(s.attori.prete);
     s.attori['marty-mcfly-ritorno-al-futuro'].visibile=!!f.arazzo;s.attori.prete.visibile=!!f.arazzo&&!f.preteVia;
     if(!f.chiostroVisto){f.chiostroVisto=1;s.sequenza(async()=>{await pausa(.5);await parla(s,'LARA','Le scale sono lì a sinistra. La Sala Rossa è al piano di sopra.');
-      await cammina(s,[44,102],[60,103]);f.su=1;vai(s,'f-scale')})}}});
+      await cammina(s,[44,102],[60,103]);f.su=1;vai(s,'f-scale')})}
+    else if(f.scheda&&!f.segnatura)s.sequenza(async()=>{await pausa(.8);await parla(s,'LARA','Marty aspetta i tre numeri: torri, torce, colombe. Quando li abbiamo contati, parlagli: li scrive lui sul modulo.')})}});   // (18 dic) promemoria: i numeri si danno a Marty
 
 /* ================= 4. LE SCALE ================= */
 luogo({id:'f-scale',tema:null,alChiuso:true,sfondo:'img/scene/firenze-scalinata.png',
