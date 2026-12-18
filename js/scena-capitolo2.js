@@ -1817,7 +1817,7 @@ registraScena({
     gg.save();gg.font='bold 4.5px monospace';gg.textAlign='center';gg.textBaseline='middle';
     const ok=OBL.stato==='ok';gg.fillStyle=ok?'#9fe0ff':'#6fa0d8';gg.fillText(ok?'CONVALIDATO':'INSERIRE',93.5,37);gg.fillText(ok?'11.12 17:52':'BIGLIETTO',93.5,44);
     // biglietto: sale nella feritoia durante l'animazione
-    const e=OBL.anim,rv=OBL.rot%2,w=22,h=34,hh=rv?w:h,cy=70+hh/2-2-e*12;
+    const e=OBL.anim,rv=OBL.rot%2,w=22,h=34,hh=rv?w:h,cy=72+hh/2-e*12;   // (18 dic) a riposo il biglietto parte da y 72 (il bordo della feritoia): prima i 4 px in alto erano tagliati dal ritaglio
     gg.save();gg.beginPath();gg.rect(0,72,W,H);gg.clip();oblBiglietto(gg,97.5,cy,w,h,OBL.retro,OBL.rot,ok);gg.restore();
     gg.fillStyle='#dfe6ee';gg.font='bold 4.5px monospace';
     for(const [k,[x,y,w2,h2]] of Object.entries(OBL_BT))gg.fillText(k.toUpperCase(),x+w2/2,y+h2/2+.5);
