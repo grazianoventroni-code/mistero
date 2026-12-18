@@ -65,7 +65,7 @@
   };
   for(const [nome,v] of Object.entries(T))THEMES['fin-'+nome]={bpm:v.bpm,vol:v.vol,fn:tema(v.o)};
 
-  const SUONI=['treno','galleria','organo','botola','ingranaggi','campana','montacarichi','fumo','gatto_beve','gatto_mangia','fusa'];
+  const SUONI=['treno','galleria','organo','botola','ingranaggi','campana','montacarichi','fumo','gatto_beve','gatto_mangia','fusa','disco'];
   const CICLI=['treno','ingranaggi','fusa'],buf={};
   window.finSuono=function(nome,vol=.8){
     if(!AU.ctx)return()=>{};

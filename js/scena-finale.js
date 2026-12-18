@@ -182,7 +182,7 @@ luogo({id:'f-chiostro',tema:null,alChiuso:true,sfondo:'img/scene/firenze-chiostr
   uscite:[{nome:'PIAZZA',rect:[0,62,11,56],cammina:{x:6,y:112,dir:'W'},verso:'f-piazza',arrivo:{x:136,y:111,dir:'S'}}],
   punti:[{nome:'SCALE',rect:[26,48,32,52],cammina:{x:44,y:102,dir:'N'},usa:async s=>{St().su=1;vai(s,'f-scale')}},
     {nome:'FONTANA',rect:[96,60,36,44],cammina:{x:78,y:112,dir:'E'},usa:async s=>parla(s,'NICK','L\'acqua gira e torna sempre nella stessa vasca.')}],
-  parla:{'marty-mcfly-ritorno-al-futuro':marty,
+  parla:{prete:async s=>parla(s,'NICK','Non si volta. Sta lì come se aspettasse.'),'marty-mcfly-ritorno-al-futuro':marty,
     donna:async s=>parla(s,'LARA',St().arazzo?'Quel ragazzo lavora in Comune. Chiediamo a lui.':'La Sala Rossa è in cima alle scale.')},
   entra(s){fadeTo(0,1.2);const f=St();inOmbra(s.attori.prete);
     s.attori['marty-mcfly-ritorno-al-futuro'].visibile=!!f.arazzo;s.attori.prete.visibile=!!f.arazzo&&!f.preteVia;
@@ -204,12 +204,23 @@ function og(n,x,y,w,h,gg=g){const i=emb('fo_'+n+'_r1');if(!ok(i))return;gg.save(
 function sul(gg,n,x,y){const i=emb(n);if(!ok(i))return;gg.save();gg.imageSmoothingEnabled=false;gg.drawImage(i,x,y,i.naturalWidth/2,i.naturalHeight/2);gg.restore()}
 function cartoline(gg){sul(gg,'sala_pouf_r1',185,92.5);sul(gg,'sala_cartoline_r1',196,98.5)}   // lo sgabello sta davanti a chi gli passa dietro
 function disco(gg){sul(gg,'sala_disco_r1',131.5,80.5)}
+/* (18 dic) disco e cartoline in primo piano; il disco suona 4 secondi (Walk of Life, 0:12-0:16, dissolvenza in entrata e in uscita), le cartoline senza musica */
+const SR_RIT={x:138,y:108,dir:'N'};
+function srSfondo(){bg('firenze-sala-rossa_r2');velo(.78,'#05030a')}
+function srImg(n,x,y,w,h){R(x+3,y+3,w,h,'rgba(0,0,0,.5)');const i=emb(n);if(ok(i)){g.save();g.imageSmoothingEnabled=false;g.drawImage(i,x,y,w,h);g.restore()}}
+primo({id:'f-sr-disco',tema:null,disegna(){srSfondo();srImg('copertina_disco_r1',72,10,96,96)},
+  indietro:s=>{zittisci();vai(s,'f-salarossa',SR_RIT)},
+  entra(s){fadeTo(0,.8);s.sequenza(async()=>{await pausa(.5);suono('disco',.9);await dialogo(s,[['NICK','Un disco, con una chitarra d\'argento in copertina.'],['NICK','È quello che cercava il tipo del tram.']]);await pausa(1.2);vai(s,'f-salarossa',SR_RIT)})}});
+primo({id:'f-sr-cartoline',tema:null,disegna(){srSfondo();srImg('cartolina_budoni_r1',28,26,96,72);srImg('cartolina_nuoro_r1',140,12,64,96)},
+  indietro:s=>vai(s,'f-salarossa',SR_RIT),
+  entra(s){fadeTo(0,.8);s.sequenza(async()=>{await pausa(.5);await dialogo(s,[['NICK','Strano, due cartoline della Sardegna. Che ci fanno qui?'],['LARA','Qualcuno le avrà dimenticate.']]);await pausa(.6);vai(s,'f-salarossa',SR_RIT)})}});
+
 luogo({id:'f-salarossa',tema:null,alChiuso:true,sfondo:'img/scene/firenze-sala-rossa_r2.png',superficie:'tappeto',
   partenza:{x:220,y:113,dir:'W'},attori:[GEO(230,111,'W')],area:[[118,103],[200,102],[236,108],[238,118],[110,118],[98,109]],rif:[102,1.4],
   oggetti:[{baseY:100,disegna(gg){disco(gg)}},{baseY:117,disegna(gg){cartoline(gg)}}],
   punti:[{nome:'ARAZZO',rect:[14,6,90,66],cammina:{x:110,y:110,dir:'W'},usa:async s=>vai(s,'f-arazzo')},
-    {nome:'CARTOLINE',rect:[192,95,26,14],cammina:{x:190,y:112,dir:'E'},usa:async s=>{await dialogo(s,[['NICK','Strano, due cartoline della Sardegna. Che ci fanno qui?'],['LARA','Qualcuno le avrà dimenticate.']])}},
-    {nome:'DISCO',rect:[128,78,22,20],cammina:{x:138,y:108,dir:'N'},usa:async s=>{await dialogo(s,[['NICK','Un disco, con una chitarra d\'argento in copertina.'],['NICK','È quello che cercava il tipo del tram.']])}},
+    {nome:'CARTOLINE',rect:[192,95,26,14],cammina:{x:190,y:112,dir:'E'},usa:async s=>vai(s,'f-sr-cartoline')},
+    {nome:'DISCO',rect:[128,78,22,20],cammina:{x:138,y:108,dir:'N'},usa:async s=>vai(s,'f-sr-disco')},
     {nome:'USCITA',rect:[226,52,14,56],cammina:{x:232,y:110,dir:'E'},usa:async s=>{St().su=0;vai(s,'f-scale')}}],
   parla:{donna:async s=>parla(s,'LARA',St().arazzo?'Giù al chiostro. Lì passa sempre qualcuno del Comune.':'L\'arazzo grande, quello a sinistra. Guardalo da vicino.')},
   entra(s){fadeTo(0,1.2);const f=St();if(!f.salaVista){f.salaVista=1;s.sequenza(async()=>{await pausa(.5);await dialogo(s,[['LARA','Eccola. Da bambina mi ci perdevo, in quell\'arazzo.'],['NICK','Avviciniamoci.']])})}
