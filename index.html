@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <script>/* (12 nov) pulizia: a ogni versione nuova si tolgono service worker e memoria vecchi e si ricarica una volta.
    Un service worker rimasto da versioni precedenti serviva script e indice delle voci superati (le voci non si sentivano). BUILD0 lo aggiorna pubblica.py. */
-(function(){var BUILD0='18 dic 17:30';try{if(!('serviceWorker' in navigator)||localStorage.getItem('mistero-build')===BUILD0)return;localStorage.setItem('mistero-build',BUILD0);window.__pulizia=1;
+(function(){var BUILD0='18 dic 17:45';try{if(!('serviceWorker' in navigator)||localStorage.getItem('mistero-build')===BUILD0)return;localStorage.setItem('mistero-build',BUILD0);window.__pulizia=1;
  var t=setTimeout(function(){location.reload()},4000);
  Promise.all([navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}),
    window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0]).then(function(){clearTimeout(t);location.reload()},function(){clearTimeout(t);location.reload()})}catch(e){}})();</script>
@@ -81,13 +81,13 @@ button:active{background:#1a2438;transform:translate(1px,1px)}
 <div id="probe" style="position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"></div>
 <div id="rot"><i></i><div>RUOTA IL TELEFONO<br>IN ORIZZONTALE</div></div>
 
-<script src="js/motore.js?v=18dic1730"></script>
-<script src="js/scena-demo.js?v=18dic1730"></script>
-<script src="js/scena-tutti.js?v=18dic1730"></script>
-<script src="js/scena-ramones.js?v=18dic1730"></script>
-<script src="js/scena-capitolo2.js?v=18dic1730"></script>
-<script src="js/musiche-finale.js?v=18dic1730"></script>
-<script src="js/scena-finale.js?v=18dic1730"></script>
+<script src="js/motore.js?v=18dic1745"></script>
+<script src="js/scena-demo.js?v=18dic1745"></script>
+<script src="js/scena-tutti.js?v=18dic1745"></script>
+<script src="js/scena-ramones.js?v=18dic1745"></script>
+<script src="js/scena-capitolo2.js?v=18dic1745"></script>
+<script src="js/musiche-finale.js?v=18dic1745"></script>
+<script src="js/scena-finale.js?v=18dic1745"></script>
 <script>
 (()=>{
 "use strict";
@@ -1217,8 +1217,11 @@ function attTex(kind){const im=ATT_G[kind],k='a'+kind;if(ATT_G.cv[k]&&ATT_G.cv[k
 /* (11 dic) BIGLIETTI DELLA TRAMVIA: i due biglietti che Anna regala a Nick e Lara (disegnati qui, pixel art) */
 ITEMS.biglietti={name:'Biglietti del tram',spr:()=>'BIGLIETTI',zoom:2,text:()=>"Due biglietti della tramvia. Me li ha dati Anna: uno per me e uno per Lara."};
 const BGT={cv:{}};
-function bigliettiTex(kind){if(BGT.cv[kind])return BGT.cv[kind];const N=kind==='ico'?32:96,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),u=N/32,r=(a,b,w,h,col)=>{x.fillStyle=col;x.fillRect(Math.round(a*u),Math.round(b*u),Math.round(w*u),Math.round(h*u))};
-  const uno=(ox,oy)=>{r(ox,oy,20,12,'#3a2a12');r(ox+1,oy+1,18,10,'#efe6c8');r(ox+1,oy+1,18,3,'#d9662a');r(ox+2,oy+5,10,1,'#7a6a4a');r(ox+2,oy+7,7,1,'#7a6a4a');r(ox+1,oy+9,18,1,'#2a2a2a');r(ox+15,oy+5,3,3,'#b04a20')};
+const BGI=mkImg('img/emb/obl_biglietto_fronte_r1.png');   // (18 dic) i due biglietti del tram ora sono l'immagine illustrata (fronte), non piu' disegnati col codice
+function bigliettiTex(kind){if(BGT.cv[kind])return BGT.cv[kind];const N=kind==='ico'?32:96,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d'),u=N/32;
+  if(!(BGI.complete&&BGI.naturalWidth))return c;   // non ancora caricata: vuota, senza memorizzarla
+  x.imageSmoothingEnabled=false;
+  const uno=(ox,oy)=>{x.save();x.translate((ox+10)*u,(oy+6)*u);x.rotate(Math.PI/2);x.drawImage(BGI,-6*u,-10*u,12*u,20*u);x.restore()};
   uno(3,7);uno(9,14);BGT.cv[kind]=c;return c}
 function itemTex(id){if(ITEMS[id].ico)return ITEMS[id].ico().t;const k=ITEMS[id].spr();if(k==='BIGLIETTI')return bigliettiTex('big');if(k==='ATTREZZO')return attTex('big');if(k==='LOG'){return logTex()}if(k==='CHIAVI')return chiaviTex('big');if(k==='FUSIBILE')return fusTex('big');if(k==='MELA')return melaTex('big');if(k==='BIGLIETTO')return bigTex('big');return sprTex(k)}
 function iconOf(id){
@@ -2261,7 +2264,7 @@ document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(SILENT_EL)SILENT_EL.pause()}else if(AU.ctx)unmuteSilentSwitch();if(AU.ctx){if(document.hidden)AU.ctx.suspend();else AU.ctx.resume()}});
 
 /* aggiornamento automatico: se sul server c'e' una versione piu' nuova di questa, ricarica una volta (cancella anche le copie salvate) */
-const BUILD='18 dic 17:30';
+const BUILD='18 dic 17:45';
 {const ve=document.getElementById('ver');if(ve)ve.textContent='v. '+BUILD;
  if(location.protocol.startsWith('http')){
   fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
