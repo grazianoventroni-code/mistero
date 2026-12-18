@@ -1813,30 +1813,24 @@ async function trmIndizio(s,p,chi){const F={frontale:false},a=s.attori[chi];   /
 /* PRIMO PIANO DELL'OBLITERATRICE: il biglietto sotto la feritoia. GIRA = fronte/retro, RUOTA = un quarto di giro, INFILA (o tocco sulla feritoia).
    Sbagliato: solo il suono d'errore e il biglietto torna fuori. Giusto (retro, freccia a destra): timbro, poi si torna nel tram. Tocco fuori = si torna. */
 const OBL={retro:false,rot:2,anim:0,stato:'',t:0,fine:false};   // rot: 0 su, 1 destra, 2 giu', 3 sinistra
-const OBL_BT={gira:[190,34,40,16],ruota:[190,56,40,16],infila:[190,78,40,16]};
-function oblBiglietto(gg,cx,cy,w,h,retro,rot,timbro){gg.save();gg.translate(cx,cy);gg.rotate(rot*Math.PI/2);const x=-w/2,y=-h/2;   // disegnato con la freccia in su, poi ruotato
-  gg.fillStyle='#e9e2cf';gg.fillRect(x,y,w,h);gg.fillStyle='#c9bfa6';gg.fillRect(x,y+h-1,w,1);gg.fillRect(x+w-1,y,1,h);
-  if(retro){gg.fillStyle='#16171a';gg.fillRect(x+w*.62,y,w*.16,h)}   // banda magnetica
-  else{gg.fillStyle='#8a1f1a';gg.fillRect(x,y,w,6);gg.fillStyle='#e9e2cf';gg.font='bold 4px monospace';gg.textBaseline='middle';gg.textAlign='center';gg.fillText('TRAMVIA',0,y+3.2);
-    gg.fillStyle='#3a3a3a';gg.font='3px monospace';gg.fillText('CORSA',0,y+12);gg.fillText('SINGOLA',0,y+16);gg.fillText('90 MIN',0,y+20)}
-  const ax=retro?x+w*.3:0,ay=y+h*.74;gg.fillStyle='#8a1f1a';gg.beginPath();gg.moveTo(ax,ay-7);gg.lineTo(ax-4,ay-2);gg.lineTo(ax+4,ay-2);gg.fill();gg.fillRect(ax-1.2,ay-2,2.4,5);   // freccia stampata
-  if(timbro){gg.fillStyle='rgba(40,50,140,.85)';gg.font='3px monospace';gg.textAlign='center';gg.textBaseline='middle';gg.fillText('11.12 17:52',retro?x+w*.3:0,y+h-5)}
+const OBL_BT={gira:[131,33,46,15],ruota:[131,53,46,14],infila:[131,72,46,15]};
+const OBLI={f:new Image(),r:new Image()};OBLI.f.src='img/emb/obl_biglietto_fronte_r1.png';OBLI.r.src='img/emb/obl_biglietto_retro_r1.png';   // (18 dic) biglietto e macchina illustrati
+function oblBiglietto(gg,cx,cy,w,h,retro,rot,timbro){const im=retro?OBLI.r:OBLI.f;if(!(im.complete&&im.naturalWidth))return;gg.save();gg.translate(cx,cy);gg.rotate(rot*Math.PI/2);
+  gg.drawImage(im,-w/2,-h/2,w,h);
+  if(timbro){gg.fillStyle='rgba(40,50,140,.85)';gg.font='3px monospace';gg.textAlign='center';gg.textBaseline='middle';gg.fillText('11.12 17:52',0,h/2-5)}
   gg.restore()}
 registraScena({
-  id:'c2-obliteratrice',inventario:true,sfondo:'img/scene/tram-novoli-interno-pioggia.png',
+  id:'c2-obliteratrice',inventario:true,sfondo:'img/scene/obliteratrice_r1.png',
   area:[[0,0],[2,0],[2,2],[0,2]],suggerimento:'',senzaEtichette:true,ambiente:{stanza:.35,vento:0,pioggia:.2,fuoco:0},
-  disegnaSfondo(gg,s){R(0,0,W,H,'#151922');
-    gg.save();gg.fillStyle='#b88a14';gg.fillRect(56,4,120,112);gg.fillStyle='#e2b123';gg.fillRect(58,6,116,108);gg.fillStyle='#f2c94a';gg.fillRect(58,6,116,3);   // cassa gialla
-    gg.fillStyle='#22262e';gg.fillRect(74,14,84,26);gg.fillStyle='#0c1a33';gg.fillRect(77,17,78,20);   // schermo
-    gg.font='bold 6px monospace';gg.textAlign='center';gg.textBaseline='middle';
-    const ok=OBL.stato==='ok';gg.fillStyle=ok?'#9fe0ff':'#5d8fd0';gg.fillText(ok?'CONVALIDATO':'INSERIRE',116,24);gg.fillText(ok?'11.12  17:52':'BIGLIETTO',116,31);
-    gg.fillStyle='#3a2c06';gg.fillRect(92,48,48,5);gg.fillStyle='#000';gg.fillRect(94,49.5,44,2);   // feritoia
-    gg.fillStyle='#4a3606';gg.font='bold 4px monospace';gg.fillText('INSERIRE QUI',116,44);
+  disegnaSfondo(gg,s){
+    if(s.sfondo&&s.sfondo.complete&&s.sfondo.naturalWidth)gg.drawImage(s.sfondo,0,0,W,H);
+    gg.save();gg.font='bold 4.5px monospace';gg.textAlign='center';gg.textBaseline='middle';
+    const ok=OBL.stato==='ok';gg.fillStyle=ok?'#9fe0ff':'#6fa0d8';gg.fillText(ok?'CONVALIDATO':'INSERIRE',93.5,37);gg.fillText(ok?'11.12 17:52':'BIGLIETTO',93.5,44);
     // biglietto: sale nella feritoia durante l'animazione
-    const e=OBL.anim,hh=OBL.rot%2?28:44,cy=55+hh/2+6-e*14;
-    gg.save();gg.beginPath();gg.rect(0,51,W,H);gg.clip();oblBiglietto(gg,116,cy,28,44,OBL.retro,OBL.rot,ok);gg.restore();
-    for(const [k,[x,y,w,h]] of Object.entries(OBL_BT)){gg.fillStyle='#2b3038';gg.fillRect(x,y,w,h);gg.fillStyle='#454b55';gg.fillRect(x,y,w,1.5);gg.fillStyle='#dfe6ee';gg.font='bold 5px monospace';gg.fillText(k.toUpperCase(),x+w/2,y+h/2+.5)}
-    gg.fillStyle='#8893a0';gg.font='4px monospace';gg.textAlign='left';gg.fillText('◄ tram',4,114);
+    const e=OBL.anim,rv=OBL.rot%2,w=22,h=34,hh=rv?w:h,cy=70+hh/2-2-e*12;
+    gg.save();gg.beginPath();gg.rect(0,72,W,H);gg.clip();oblBiglietto(gg,97.5,cy,w,h,OBL.retro,OBL.rot,ok);gg.restore();
+    gg.fillStyle='#dfe6ee';gg.font='bold 4.5px monospace';
+    for(const [k,[x,y,w2,h2]] of Object.entries(OBL_BT))gg.fillText(k.toUpperCase(),x+w2/2,y+h2/2+.5);
     gg.restore()},
   aggiorna(s,dt){OBL.t+=dt;
     if(OBL.stato==='dentro'){OBL.anim=Math.min(1,OBL.anim+dt*3);if(OBL.anim>=1){const giusto=OBL.retro&&OBL.rot===1;
@@ -1846,8 +1840,8 @@ registraScena({
   giu(s,x,y){if(OBL.stato)return;const den=(r)=>x>=r[0]&&x<=r[0]+r[2]&&y>=r[1]&&y<=r[1]+r[3];
     if(den(OBL_BT.gira)){OBL.retro=!OBL.retro;A.sfx.plic();return}
     if(den(OBL_BT.ruota)){OBL.rot=(OBL.rot+1)%4;A.sfx.plic();return}
-    if(den(OBL_BT.infila)||den([88,42,56,14])){OBL.stato='dentro';OBL.anim=0;return}
-    if(x<54||x>236){OBL.fine=true;s.vaiScena('c2-tram')}},   // fuori dalla macchinetta: si torna nel tram
+    if(den(OBL_BT.infila)||den([80,63,36,13])){OBL.stato='dentro';OBL.anim=0;return}
+    if(x<44||x>190){OBL.fine=true;s.vaiScena('c2-tram')}},   // fuori dalla macchinetta: si torna nel tram
   entra(s){OBL.retro=false;OBL.rot=2;OBL.anim=0;OBL.stato='';OBL.t=0;OBL.fine=false;A.say&&A.say('');document.getElementById('bHint').style.display='none';fadeTo(0,.8);s.occupato=false}
 });
 /* (11 dic) PRIMO PIANO DEL TABELLONE: cifre a 7 segmenti, alcune bruciate. Si tocca un segmento per accenderlo o spegnerlo, la leva per confermare.
@@ -1910,23 +1904,14 @@ const panViti=()=>[{x:58,y:24,t:3,sim:1},{x:182,y:24,t:0,sim:2},{x:58,y:88,t:2,s
 const panBitX=k=>120+(k-2.5)*20;
 PAN.img.src='img/scene/pannello-aperto.png';
 const panP=()=>PAN.prove[PAN.r];
-function panTesta(gg,k,x,y,r,metal,hole){gg.save();gg.translate(x,y);
-  if(metal){gg.beginPath();gg.arc(0,0,r,0,Math.PI*2);gg.fillStyle=metal;gg.fill();gg.strokeStyle='#15171c';gg.lineWidth=.7;gg.stroke();gg.beginPath();gg.arc(-r*.3,-r*.3,r*.35,0,Math.PI*2);gg.fillStyle='rgba(255,255,255,.18)';gg.fill()}
-  gg.fillStyle=hole;const q=r*.62;
-  if(k===0){gg.fillRect(-q,-q*.16,q*2,q*.32);gg.fillRect(-q*.16,-q,q*.32,q*2)}
-  else if(k===1){gg.fillRect(-q,-q*.16,q*2,q*.32)}
-  else if(k===4){gg.fillRect(-q*.7,-q*.7,q*1.4,q*1.4)}
-  else{gg.beginPath();
-    if(k===2){for(let i=0;i<6;i++){const a=i*Math.PI/3;gg[i?'lineTo':'moveTo'](Math.cos(a)*q,Math.sin(a)*q)}}
-    else if(k===3){for(let i=0;i<12;i++){const a=i*Math.PI/6,m=i%2?q*.55:q*1.05;gg[i?'lineTo':'moveTo'](Math.cos(a)*m,Math.sin(a)*m)}}
-    else{gg.moveTo(0,-q);gg.lineTo(q*.95,q*.7);gg.lineTo(-q*.95,q*.7)}
-    gg.closePath();gg.fill()}
-  gg.restore()}
+const PIM={};function pim(n){return PIM[n]||(PIM[n]=Object.assign(new Image(),{src:'img/emb/'+n+'_r1.png'}))}   // (18 dic) pezzi del pannello illustrati: viti, spine, simboli, numeri, cacciavite
+function pdraw(gg,n,cx,cy,h){const i=pim(n);if(!(i.complete&&i.naturalWidth))return;const w=h*i.naturalWidth/i.naturalHeight;gg.drawImage(i,cx-w/2,cy-h/2,w,h)}
+function panTesta(gg,k,x,y,r,metal,hole){pdraw(gg,'pan_vite'+k,x,y,r*2+1)}
 function panCoperchio(gg,s,dy){gg.save();gg.translate(0,dy);
   gg.fillStyle='#464a54';gg.fillRect(36,6,168,100);gg.fillStyle='#5a5f6b';gg.fillRect(36,6,168,1.5);gg.fillRect(36,6,1.5,100);gg.fillStyle='#22252d';gg.fillRect(36,104.5,168,1.5);gg.fillRect(202.5,6,1.5,100);
   for(const p of PAN_SP){gg.globalAlpha=p.a;gg.fillStyle=p.a>.2?'#14161a':'#8a8f9a';gg.beginPath();gg.arc(p.x,p.y,p.r,0,6.3);gg.fill()}gg.globalAlpha=1;
   for(const v of PAN.viti){const sx=v.x<120?v.x+11:v.x-11,sy=v.y<60?v.y+9:v.y-9;panSim(gg,v.sim,sx+.5,sy+.5,2.7,'#7e8390');panSim(gg,v.sim,sx,sy,2.7,'#262930')}   // simbolo inciso accanto a ogni vite
-  for(const g of PAN_GRAF){panSim(gg,g.sim,g.x,g.y,4.4,'rgba(215,220,230,.88)','rgba(40,44,52,.9)');gg.fillStyle='rgba(215,220,230,.9)';gg.font='bold 8px monospace';gg.textAlign='center';gg.textBaseline='middle';gg.fillText(String(g.n),g.x+10,g.y+.5)}   // graffiti: simbolo + posto nell'ordine
+  for(const g of PAN_GRAF){panSim(gg,g.sim,g.x,g.y,4.4,'rgba(215,220,230,.88)','rgba(40,44,52,.9)');pdraw(gg,'pan_num'+g.n,g.x+10,g.y+.5,8)}   // graffiti: simbolo + posto nell'ordine
   for(const v of PAN.viti){if(v.st===2){gg.beginPath();gg.arc(v.x,v.y,4.6,0,Math.PI*2);gg.fillStyle='#101216';gg.fill();continue}
     const sh=v.sh>0?Math.sin(v.sh*60)*1.2:0,a=v.st===1?v.a:0;gg.save();gg.globalAlpha=1-a*.5;gg.translate(v.x+sh,v.y-a*5);gg.scale(1+a*.5,1+a*.5);gg.rotate(a*Math.PI*5);panTesta(gg,v.t,0,0,4.8,'#9aa0ab','#16181d');gg.restore()}
   gg.restore()}
@@ -1938,23 +1923,13 @@ function panViteProva(x,y,bit){let b=null,bd=10;for(const v of PAN.viti){if(v.st
   if(b.ord!==PAN.nv){panViteFail(b.x,b.y);return}    // punta giusta ma ordine sbagliato
   b.st=1;b.a=0;PAN.nv++;A.sfx.plic()}
 function panPunta(gg,x,y,ghost,sc){sc=sc||1;gg.save();gg.globalAlpha=ghost?.3:1;gg.translate(x,y);gg.scale(sc,-sc);gg.translate(-x,-y);   // cacciavite con la punta in (x,y)
-  gg.fillStyle='#d2691e';gg.fillRect(x-2.6,y-18,5.2,9);gg.fillStyle='#8a4210';gg.fillRect(x-2.6,y-18,1.2,9);gg.fillStyle='#ff9a4a';gg.fillRect(x+1.2,y-17,.8,7);
-  gg.fillStyle='#b8bcc6';gg.fillRect(x-1,y-9,2,8);gg.fillStyle='#eef1f6';gg.fillRect(x-1,y-9,.6,8);
-  gg.fillStyle='#8f949f';gg.beginPath();gg.moveTo(x-1.4,y-1);gg.lineTo(x+1.4,y-1);gg.lineTo(x+.6,y+1);gg.lineTo(x-.6,y+1);gg.closePath();gg.fill();gg.restore()}
+  const i=pim('pan_cacciavite');if(i.complete&&i.naturalWidth){const h=21,w=h*i.naturalWidth/i.naturalHeight;gg.drawImage(i,x-w/2,y-h+1.5,w,h)}gg.restore()}
 const panBersaglio=i=>panP().presa.indexOf(panP().regola[i]);   // presa giusta del cavo i
-function panSim(gg,k,x,y,r,fill,out){gg.beginPath();
-  if(k===0){gg.moveTo(x,y-r);gg.lineTo(x+r*.95,y+r*.75);gg.lineTo(x-r*.95,y+r*.75);gg.closePath()}
-  else if(k===1){for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.45:r*1.05;gg[i?'lineTo':'moveTo'](x+Math.cos(a)*q,y+Math.sin(a)*q)}gg.closePath()}
-  else if(k===2){gg.rect(x-r*.8,y-r*.8,r*1.6,r*1.6)}
-  else gg.arc(x,y,r*.85,0,Math.PI*2);
-  gg.fillStyle=fill;gg.fill();if(out){gg.strokeStyle=out;gg.lineWidth=.7;gg.stroke()}}
+function panSim(gg,k,x,y,r,fill,out){if(fill==='#7be07b'){gg.beginPath();gg.arc(x,y,r*1.3,0,Math.PI*2);gg.fillStyle='rgba(120,230,120,.55)';gg.fill()}pdraw(gg,'pan_sim'+k,x,y,r*2.4)}
 function panCavo(gg,ax,ay,bx,by,col){const d=Math.hypot(bx-ax,by-ay);if(d>1.5){const mx=(ax+bx)/2,my=(ay+by)/2+Math.min(20,d*.26);
     gg.lineCap='round';gg.lineJoin='round';
     for(const [w,c,dx,dy] of [[3.6,'#0c0e16',0,0],[2.3,col,0,0],[.7,'rgba(255,255,255,.4)',-.5,-.6]]){gg.beginPath();gg.moveTo(ax+dx,ay+dy);gg.quadraticCurveTo(mx+dx,my+dy,bx+dx,by+dy);gg.strokeStyle=c;gg.lineWidth=w;gg.stroke()}}
-  gg.beginPath();gg.arc(bx,by,4.8,0,Math.PI*2);gg.fillStyle='#0c0e16';gg.fill();   // spina
-  gg.beginPath();gg.arc(bx,by,3.8,0,Math.PI*2);gg.fillStyle=col;gg.fill();
-  gg.beginPath();gg.arc(bx,by,1.7,0,Math.PI*2);gg.fillStyle='rgba(0,0,0,.45)';gg.fill();
-  gg.beginPath();gg.arc(bx-1.3,by-1.4,.9,0,Math.PI*2);gg.fillStyle='rgba(255,255,255,.7)';gg.fill()}
+  pdraw(gg,'pan_spina'+Math.max(0,PAN.col.indexOf(col)),bx,by,11)}   // spina illustrata
 function panReset(){PAN.cav=PAN.col.map((c,i)=>({x:PAN.lx,y:PAN.ys[i],on:-1}));PAN.sp=[];PAN.stato='gioca';PAN.tS=0;PAN.fl=0;PAN.drag=-1;PAN.next=0}
 function panPresa(x,y){let b=-1,bd=12;for(let j=0;j<4;j++){const d=Math.hypot(x-PAN.rx,y-PAN.ys[j]);if(d<bd){bd=d;b=j}}return b}
 function panInnesca(esito){PAN.esito=esito;PAN.stato='verifica';PAN.tS=0}
@@ -1969,10 +1944,9 @@ registraScena({
     if(PAN.fase!=='coperchio'){gg.save();
     // targhetta: la regola (colore -> simbolo, ed eventualmente il numero d'ordine) incisa
     for(let i=0;i<4;i++){const y=48.4+i*7.2;
-      gg.beginPath();gg.arc(101,y,2.3,0,Math.PI*2);gg.fillStyle=PAN.col[i];gg.fill();gg.strokeStyle='#2a1c0c';gg.lineWidth=.6;gg.stroke();
-      gg.strokeStyle='#3a2810';gg.lineWidth=.9;gg.lineCap='round';gg.beginPath();gg.moveTo(108,y);gg.lineTo(127,y);gg.moveTo(123.5,y-2);gg.lineTo(127,y);gg.lineTo(123.5,y+2);gg.stroke();
+      pdraw(gg,'pan_spina'+i,101,y,5.4);pdraw(gg,'pan_freccia',117,y,5);
       panSim(gg,P.regola[i],135,y,2.7,'#3a2810','#241608');
-      if(P.ord){gg.fillStyle='#3a2810';gg.font='bold 6.5px monospace';gg.textAlign='center';gg.textBaseline='middle';gg.fillText(String(P.ord[i]+1),152,y+.4)}}
+      if(P.ord)pdraw(gg,'pan_num'+(P.ord[i]+1),152,y+.4,6.5)}
     // simboli accanto alle prese di destra
     for(let j=0;j<4;j++)panSim(gg,P.presa[j],203,PAN.ys[j],3.6,ok?'#7be07b':'#e9e0bd','#14100a');
     // prova 3: buio, si vede solo dove punta la torcia (il dito)
