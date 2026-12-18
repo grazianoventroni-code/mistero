@@ -67,7 +67,7 @@ function scena(cfg){
 function primo(c){
   return scena({id:c.id,tema:c.tema,pioggia:c.pioggia,alChiuso:true,attori:c.attori,rif:c.rif,area:[[0,0],[2,0],[2,2],[0,2]],
     disegnaSfondo(gg,s){c.disegna(gg,s);},
-    sopra(gg,s){c.sopra&&c.sopra(gg,s);if(c.indietro){R(2,H-11,44,9,'rgba(5,7,12,.78)');freccetta(7,H-7);txt('INDIETRO',12,H-9,'#e8dfc0')}},
+    sopra(gg,s){c.sopra&&c.sopra(gg,s);if(c.indietro){ui9('ui_indietro_r1',2,H-13,48,12);txt('INDIETRO',14,H-9,'#f4e2b0')}},
     giu(s,x,y){if(Dialogo.cor){Dialogo.tocca();return}if(s.occupato||s.uscendo||Dialogo.scelteEl)return;
       if(c.indietro&&x<48&&y>H-14){sfx.clic();c.indietro(s);return}
       if(c.tocco)s.sequenza(async()=>{await c.tocco(s,x,y)})},
@@ -199,6 +199,10 @@ luogo({id:'f-scale',tema:null,alChiuso:true,sfondo:'img/scene/firenze-scalinata.
 
 /* ================= 5. LA SALA ROSSA ================= */
 /* (16 dic) sprite disegnati (fogli Gemini, _strumenti/finale_oggetti.py): doppia risoluzione, pixel netti */
+/* (18 dic) pannelli e pulsanti illustrati (_strumenti/ui_sprite.py): immagine tagliata in 9 parti, cosi' si adatta a ogni misura */
+function ui9(n,x,y,w,h,b=3.5,gg=g){const i=emb(n);if(!ok(i)){return}const sw=i.naturalWidth,sh=i.naturalHeight,sb=Math.min(sw,sh)*.28;
+  gg.save();gg.imageSmoothingEnabled=false;const X=[0,sb,sw-sb,sw],Y=[0,sb,sh-sb,sh],DX=[x,x+b,x+w-b,x+w],DY=[y,y+b,y+h-b,y+h];
+  for(let r=0;r<3;r++)for(let c=0;c<3;c++)gg.drawImage(i,X[c],Y[r],X[c+1]-X[c],Y[r+1]-Y[r],DX[c],DY[r],DX[c+1]-DX[c],DY[r+1]-DY[r]);gg.restore()}
 function og(n,x,y,w,h,gg=g){const i=emb('fo_'+n+'_r1');if(!ok(i))return;gg.save();gg.imageSmoothingEnabled=false;gg.drawImage(i,x,y,w||i.naturalWidth/2,h||i.naturalHeight/2);gg.restore()}
 /* (16 dic) disco appoggiato allo schienale della poltrona, cartoline stese sul pouf (_strumenti/sala_oggetti.py) */
 function sul(gg,n,x,y){const i=emb(n);if(!ok(i))return;gg.save();gg.imageSmoothingEnabled=false;gg.drawImage(i,x,y,i.naturalWidth/2,i.naturalHeight/2);gg.restore()}
@@ -248,27 +252,25 @@ primo({id:'f-arazzo',tema:null,
     return parla(s,'NICK','Un borgo murato. Mi pare di conoscerlo.')}});
 
 /* ================= 7. LA SEGNATURA ================= */
-const SEG={n:[0,0,0]};
+const SEG={n:[0,0,0]};const SGX=[103,120,137];  // centri delle tre finestrelle sullo sfondo illustrato
 const SEGM=[[1,1,1,0,1,1,1],[0,0,1,0,0,1,0],[1,0,1,1,1,0,1],[1,0,1,1,0,1,1],[0,1,1,1,0,1,0],[1,1,0,1,0,1,1],[1,1,0,1,1,1,1],[1,0,1,0,0,1,0],[1,1,1,1,1,1,1],[1,1,1,1,0,1,1]];
-function cifra(x,y,n,c){const m=SEGM[n],r=[[x,y,10,2],[x,y,2,9],[x+8,y,2,9],[x,y+8,10,2],[x,y+9,2,9],[x+8,y+9,2,9],[x,y+16,10,2]];m.forEach((v,i)=>{if(v)R(...r[i],c)})}
-function freccia(cx,y,su){for(let i=0;i<4;i++)R(cx-i,su?y+i:y+3-i,i*2+1,1,'#e8c870')}
+function cifra(cx,cy,n){const i=emb('ui_cifra'+n+'_r1');if(ok(i)){const h=10,w=Math.round(h*i.naturalWidth/i.naturalHeight);g.drawImage(i,Math.round(cx-w/2),Math.round(cy-h/2),w,h)}}
 function icona(k,x,y){og(['torre','torcia','colomba'][k],x+[0,1,-1][k],y-1)}
 primo({id:'f-segnatura',tema:null,
-  disegna(){bg('firenze-chiostro');velo(.62);R(44,12,152,100,'#3a2414');R(47,15,146,94,'#1c130d');txt('LA SEGNATURA',96,19,'#e8dcb4');
-    for(let i=0;i<3;i++){const cx=80+i*40;icona(i,cx-7,28);freccia(cx,47,true);R(cx-9,54,18,24,'#0a0705');cifra(cx-5,57,SEG.n[i],'#f0c860');freccia(cx,81,false)}
-    R(82,91,76,14,'#6a4420');R(83,92,74,12,'#8a5c2c');txt('CONSEGNA',105,96,'#fff0cc')},
+  disegna(){bg('segnatura-bancone_r1');
+    for(let i=0;i<3;i++){const cx=SGX[i];ui9('ui_placca_s_r1',cx-8,5,16,15,3);icona(i,cx-7,7);cifra(cx,54.5,SEG.n[i])}},
   indietro:s=>vai(s,'f-chiostro',{x:44,y:108,dir:'E'}),
   entra(s){fadeTo(0,1.6)},
   async tocco(s,x,y){
-    for(let i=0;i<3;i++){const cx=80+i*40;if(x>=cx-12&&x<cx+12){if(y>=43&&y<55){SEG.n[i]=(SEG.n[i]+1)%10;sfx.clic();return}
-      if(y>=78&&y<90){SEG.n[i]=(SEG.n[i]+9)%10;sfx.clic();return}}}
-    if(dentro(x,y,[82,91,76,14])){
+    for(let i=0;i<3;i++){const cx=SGX[i];if(x>=cx-8&&x<cx+8){if(y>=35&&y<48){SEG.n[i]=(SEG.n[i]+1)%10;sfx.clic();return}
+      if(y>=60&&y<70){SEG.n[i]=(SEG.n[i]+9)%10;sfx.clic();return}}}
+    if(dentro(x,y,[96,70,48,10])){
       if(SEG.n[0]===3&&SEG.n[1]===5&&SEG.n[2]===4){St().segnatura=1;A.sting('scoperta');
         await dialogo(s,[['MARTY','Tre, cinque, quattro. Il catalogo la riconosce: le carte sono alla Nazionale.'],['MARTY','Andate. E se vedete il montacarichi fermo, non mi stupisco.'],['LARA','La Nazionale è sull\'Arno. Andiamo.']]);
         vai(s,'f-bibl-fuori',{x:16,y:116,dir:'E'})}
       else{sfx.no();await parla(s,'MARTY','Il catalogo non risponde. Ricontate bene l\'arazzo.')}
       return}
-    if(y<45&&x>60&&x<180)return parla(s,'NICK','Torri, torce, colombe. Quante ce ne sono sull\'arazzo?')}});
+    if(y<30&&x>85&&x<155)return parla(s,'NICK','Torri, torce, colombe. Quante ce ne sono sull\'arazzo?')}});
 
 /* ================= 8. LA BIBLIOTECA ================= */
 luogo({id:'f-bibl-fuori',tema:'fin-biblioteca',sfondo:'img/scene/biblioteca-esterno.png',
@@ -315,10 +317,10 @@ primo({id:'f-contrappeso',tema:'fin-biblioteca',
     /* i volumi non ancora pesati, sul banco */
     bilLibri(0).forEach((i)=>bilLibro(i,4+i*26,93,22));
     /* i contatori */
-    R(6,4,64,9,'#1c130d');txt('PESATE '+Math.min(2,BIL.peso)+' DI 2',9,6,BIL.peso>=2?'#e8a060':'#f4e2b0');
-    if(BIL.ultima[0]){R(199,4,39,9+(BIL.ultima[1]?9:0),'#1c130d');txt('1 '+BIL.ultima[0],201,6,'#e8dcb4');if(BIL.ultima[1])txt('2 '+BIL.ultima[1],201,15,'#e8dcb4')}
-    if(BIL.peso<2){const pronto=bilLibri(1).length>0&&bilLibri(1).length===bilLibri(2).length;R(98,79,44,10,pronto?'#6a4420':'#2e2418');R(99,80,42,8,pronto?'#8a5c2c':'#3a2e1e');txt('PESA',112,82,pronto?'#fff0cc':'#7a6a50')}
-    else{R(62,79,116,10,'#6a4420');R(63,80,114,8,'#8a5c2c');txt('TOCCA IL VOLUME PESANTE',66,82,'#fff0cc')}},
+    ui9('ui_placca_s_r1',3,2,70,13);txt('PESATE '+Math.min(2,BIL.peso)+' DI 2',9,6,BIL.peso>=2?'#e8a060':'#f4e2b0');
+    if(BIL.ultima[0]){ui9('ui_placca_s_r1',196,2,42,13+(BIL.ultima[1]?9:0));txt('1 '+BIL.ultima[0],201,6,'#e8dcb4');if(BIL.ultima[1])txt('2 '+BIL.ultima[1],201,15,'#e8dcb4')}
+    if(BIL.peso<2){const pronto=bilLibri(1).length>0&&bilLibri(1).length===bilLibri(2).length;ui9(pronto?'ui_bottone_r1':'ui_bottone_giu_r1',96,77,48,14);txt('PESA',113,82,pronto?'#fff0cc':'#a09070')}
+    else{ui9('ui_placca_r1',58,77,124,14);txt('TOCCA IL VOLUME PESANTE',66,82,'#fff0cc')}},
   indietro:s=>vai(s,'f-biblioteca',{x:116,y:104,dir:'S'}),
   entra(s){if(St().bilH===undefined)St().bilH=Math.floor(Math.random()*9);bilReset();BIL.peso=0;BIL.tq=performance.now()/1000;fadeTo(0,1.6)},
   async tocco(s,x,y){if(BIL.fatto)return;const t=performance.now()/1000;
@@ -487,10 +489,10 @@ primo({id:'f-ora',tema:'fin-torre',
       /* quadrante piccolo con la lancetta mossa dall'ultima ruota */
       {const q=emb('ing_quadrante_r2'),l=emb('ing_lancetta_r2');if(ok(q)){g.save();g.imageSmoothingEnabled=false;g.drawImage(q,185,29,42,42);g.restore()}
        if(ok(l)){g.save();g.translate(206,50);g.rotate(ang[5]*.5);g.imageSmoothingEnabled=false;g.drawImage(l,-2,-14.4,4,18);g.restore()}}
-      txt('PESO',10,24,'#e0a090');txt('LANCETTE',186,20,'#e8dcb4');
+      ui9('ui_placca_s_r1',6,16,32,12);txt('PESO',13,20,'#f0c0a0');ui9('ui_placca_s_r1',182,8,46,12);txt('LANCETTE',188,12,'#e8dcb4');
       /* il cassetto con le ruote */
       GRUOTE.forEach((r,i)=>{if(OR.asse.includes(i))return;const [x,y]=GTR[i];ruota(x,y,r,0);if(OR.sel===i){g.save();g.strokeStyle='#fff6c0';g.lineWidth=1;g.setLineDash([2,2]);g.beginPath();g.arc(x,y,r+3.5,0,7);g.stroke();g.restore()}});
-      if(OR.sel!==null&&!OR.via){R(52,70,136,9,'rgba(20,12,6,.8)');txt('TOCCA UN ASSE VUOTO',64,72,'#f4e2b0')}}
+      if(OR.sel!==null&&!OR.via){ui9('ui_placca_r1',52,66,136,14);txt('TOCCA UN ASSE VUOTO',64,71,'#f4e2b0')}}
     if(OR.cara>0){g.save();g.globalAlpha=Math.min(1,OR.cara);bg('fin-orologio');g.restore()}
     if(OR.aperto>0){g.save();g.globalAlpha=Math.min(1,OR.aperto);bg('fin-orologio-aperto');g.restore()}
     if(OR.cara>0){g.save();g.globalAlpha=Math.min(1,OR.cara);numeri();lancetta(4*Math.PI/3,13,'#181008');ell(120,43,2,2,'#8a2a20',1);g.restore()}},
