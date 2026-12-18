@@ -1792,14 +1792,14 @@ registraScena({
       await trmConsiglio(s,p);TRM.fase='gioco'})}
 });
 const TRM_FRASI={lillo:['Lui porta gli occhiali da quando è nato.','La freccia non va né in su né in giù.'],
-  greg:['E lui è magro come un chiodo.','La freccia va verso sinistra. E devi vedere la scritta.']};
+  greg:['Lui è magro come un chiodo.','La freccia va verso sinistra. E devi vedere la scritta.']};
 async function trmConsiglio(s,p){const F={frontale:false},K=s.attori['kurt-cobain'],L=s.attori.lillo,Gr=s.attori.greg;   // (11 dic, Graziano) parte da solo
   await s.dici(p,'Qualcuno sa da che parte si infila il biglietto in quella macchinetta?',F);
   await s.dici(K,'Io no. Chiedete a quei due: si conoscono da una vita.',F);
   await s.dici(K,'Ma state attenti: uno non dice mai una bugia, l\'altro non dice mai la verità. Non chiedetemi chi è chi.',F);
   await s.dici(p,'Allora chiedo a loro, uno alla volta.',F)}   // (17 dic, Graziano) Lillo e Greg parlano solo se li tocchi: niente dialogo in automatico
 async function trmIndizio(s,p,chi){const F={frontale:false},a=s.attori[chi];   // ripete quello che ha detto
-  await s.dici(p,'Me lo ripete?',F);for(const t of TRM_FRASI[chi])await s.dici(a,t,F)}
+  await s.dici(p,'Mi puoi aiutare?',F);for(const t of TRM_FRASI[chi])await s.dici(a,t,F)}
 /* PRIMO PIANO DELL'OBLITERATRICE: il biglietto sotto la feritoia. GIRA = fronte/retro, RUOTA = un quarto di giro, INFILA (o tocco sulla feritoia).
    Sbagliato: solo il suono d'errore e il biglietto torna fuori. Giusto (retro, freccia a destra): timbro, poi si torna nel tram. Tocco fuori = si torna. */
 const OBL={retro:false,rot:2,anim:0,stato:'',t:0,fine:false};   // rot: 0 su, 1 destra, 2 giu', 3 sinistra
