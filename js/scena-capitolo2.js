@@ -1017,24 +1017,16 @@ const OF_KSB=OF_KSC,OF_LB=74;   // OF_LB: lunghezza del bastone (px logici)
    // sul balcone Khora si disegna piu' grande (in strada OF_KSC va bene)
 function ofKhora(gg,fr,x,y,flip,scl){const c=A.CHARS['khora'];if(!c||!c.ready||!c.img.naturalWidth)return;const f=c.fr[fr];if(!f)return;const sc=(scl||OF_KSC)*(OF_KFR[fr]||1);
   gg.save();gg.imageSmoothingEnabled=false;gg.translate(x,y);if(flip)gg.scale(-1,1);gg.drawImage(c.img,f.x,f.y,c.w,c.h,-c.w*sc/2,-c.h*sc,c.w*sc,c.h*sc);gg.restore()}
-function ofPezzo(gg,x,y,t){gg.save();   // (5 dic) le chiavi del ponte mobile: anello, due chiavi d'argento e la targhetta gialla
-  gg.strokeStyle='#d8dce4';gg.lineWidth=.35;gg.beginPath();gg.arc(x,y-.6,.9,0,Math.PI*2);gg.stroke();
-  gg.fillStyle='#c8ccd4';gg.fillRect(x+.6,y-.4,2.4,.55);gg.fillRect(x+2.4,y-.4,.4,.9);gg.fillRect(x-.2,y+.2,.55,2.2);gg.fillRect(x+.35,y+1.7,.5,.35);
-  gg.fillStyle='#e8b830';gg.fillRect(x-2.6,y-.6,1.6,1.1);gg.fillStyle='#7a5a10';gg.fillRect(x-2.6,y+.3,1.6,.2);
+function ofPezzo(gg,x,y,t){gg.save();   // (5 dic) le chiavi del ponte mobile; (18 dic) ora illustrate
+  pdraw(gg,'chiavi_ponte',x,y,6.5);
   if(Math.sin(t*6)>.5){gg.fillStyle='rgba(255,255,230,.95)';gg.fillRect(x+1.4,y-.8,.7,.7)}gg.restore()}
 function ofZampa(gg,x,y,a,sc){sc=sc||1;gg.save();gg.translate(x,y);gg.rotate(a||0);gg.beginPath();gg.ellipse(0,0,.75*sc,.6*sc,0,0,Math.PI*2);gg.fill();   // impronta di gatto: cuscinetto + 4 dita
   for(const [dx,dy] of [[-.9,-1],[-.3,-1.45],[.3,-1.45],[.9,-1]]){gg.beginPath();gg.arc(dx*sc,dy*sc,.3*sc,0,Math.PI*2);gg.fill()}gg.restore()}
 const OF_CIUFFO_T=mkImg('img/emb/ciuffo_targa_r2.png');   // (5 dic) ciuffo disegnato con ChatGPT (sprite oggetti/fogli generati/ciuffo-targa-r1.png)
 function ofCiuffoTarga(gg){const im=OF_CIUFFO_T;if(!(im.complete&&im.naturalWidth))return;const h=9.5,w=h*im.naturalWidth/im.naturalHeight;   // il punto attorcigliato (in alto a destra) e' impigliato nell'angolo della targhetta
   gg.save();gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(im,39.8-.78*w,50.4-.29*h,w,h);gg.restore()}
-function ofTerra(gg){const X=69.5,Y=104.6;gg.save();   // terriccio caduto dal vaso: mucchietto con zolle, briciole sparse e un filo d'erba
-  gg.fillStyle='rgba(0,0,0,.35)';gg.beginPath();gg.ellipse(X,Y+.6,8,1.8,0,0,Math.PI*2);gg.fill();
-  gg.fillStyle='#1e120a';gg.beginPath();gg.ellipse(X,Y+.3,6.8,3.4,0,Math.PI,0);gg.fill();                 // contorno scuro
-  gg.fillStyle='#4a2e1a';gg.beginPath();gg.ellipse(X,Y+.2,6.2,2.9,0,Math.PI,0);gg.fill();
-  gg.fillStyle='#6b4428';gg.beginPath();gg.ellipse(X-.8,Y-.4,4.4,2.1,0,Math.PI,0);gg.fill();
-  gg.fillStyle='#8a5c36';gg.beginPath();gg.ellipse(X-1.4,Y-1.2,2.2,1,0,Math.PI,0);gg.fill();             // luce in cima
-  for(const [dx,dy,r,c] of [[-3.6,-.3,.8,'#2a1a10'],[2.4,-.9,.75,'#2a1a10'],[.6,-1.9,.6,'#9a6a40'],[4.3,-.2,.6,'#5a3820'],[-5,-.1,.55,'#6b4428'],[3.4,-1.7,.45,'#8a5c36']]){gg.fillStyle=c;gg.beginPath();gg.arc(X+dx,Y+dy,r,0,Math.PI*2);gg.fill()}
-  for(const [dx,dy,c] of [[-8.6,.7,'#4a2e1a'],[8,.2,'#5a3820'],[9.6,-.2,'#4a2e1a'],[-10,-.1,'#5a3820'],[6.2,1.2,'#3b2414'],[-7,1.3,'#3b2414'],[11.2,.9,'#4a2e1a'],[-11.6,1,'#4a2e1a']]){gg.fillStyle=c;gg.fillRect(X+dx,Y+dy,.8,.7)}
+function ofTerra(gg){const X=69.5,Y=104.6;gg.save();   // terriccio caduto dal vaso (18 dic: illustrato)
+  gg.fillStyle='rgba(0,0,0,.35)';gg.beginPath();gg.ellipse(X,Y+.6,8,1.8,0,0,Math.PI*2);gg.fill();pdraw(gg,'terriccio',X,Y-2,9);
   gg.fillStyle='#6f9a38';gg.fillRect(X+1.2,Y-4.4,.6,1.6);gg.fillRect(X+1.7,Y-4.8,.9,.5);gg.fillRect(X+.4,Y-4.1,.6,.4);gg.restore()}
 const OF_ZAMPE=(()=>{const z=[];   // dal portone dell'officina, lungo il marciapiede, fino al muro del 42 e su per il pilastro fino al balcone
   for(let i=0;i<12;i++)z.push([146-i*9,107.6-(i%2)*1.6,-Math.PI/2,1]);
@@ -1233,8 +1225,7 @@ function lkBox(ap){const c=LK.img.chiuso,o=LK.img.aperto,ih=92,iw=c.naturalWidth
   if(!ap)return b;const h=104,w=o.naturalWidth?h*o.naturalWidth/o.naturalHeight:86;return {x:b.x,y:b.y+ih-h,w,h}}
 function lkRotelle(gg,b,F,fisse){const fx0=b.x+F[0]*b.w,fx1=b.x+F[2]*b.w,fy0=b.y+F[1]*b.h,fy1=b.y+F[3]*b.h,cw=(fx1-fx0)/3,ch=fy1-fy0;
   for(let i=0;i<3;i++){const x0=fx0+i*cw;gg.save();gg.beginPath();gg.rect(x0+.5,fy0,cw-1,ch);gg.clip();
-    const gr=gg.createLinearGradient(0,fy0,0,fy1);gr.addColorStop(0,'#14110e');gr.addColorStop(.5,'#6a6156');gr.addColorStop(1,'#14110e');gg.fillStyle=gr;gg.fillRect(x0,fy0,cw,ch);
-    gg.fillStyle='rgba(0,0,0,.25)';for(let k=0;k<ch;k+=2.2)gg.fillRect(x0,fy0+k,cw,.5);   // zigrinatura
+    {const im=pim('lk_rotella');if(im.complete&&im.naturalWidth)gg.drawImage(im,x0,fy0,cw,ch)}
     const o=fisse?0:LK.rot[i]*ch*.5,sc=Math.max(1,Math.round(ch/8)),cur=fisse?LK.giusto[i]:LK.cif[i];
     for(const d of [-1,0,1]){const v=(cur-d+10)%10,yy=(fy0+fy1)/2+d*ch*.55+o;gg.globalAlpha=LK.a*(d===0?1:.35);A.txt(String(v),x0+cw/2-sc*1.5,yy-sc*2.5,'#f4e8c8',sc)}
     gg.globalAlpha=LK.a;gg.fillStyle='rgba(0,0,0,.6)';gg.fillRect(x0,fy0,1,ch);gg.fillRect(x0+cw-1,fy0,1,ch);gg.restore()}
@@ -1285,8 +1276,8 @@ function atAggiorna(s,dt){if(AT.on)AT.a=Math.min(1,AT.a+dt/.35);else AT.a=Math.m
   if(AT.stato==='crollo'){AT.tS+=dt;if(AT.tS>1.1){atReset();A.sfx.thud()}}
   if(AT.stato==='fatto'){AT.tS+=dt;if(AT.tS>1.6&&AT.on){AT.on=false;s.sequenza(()=>atFinale(s))}}}
 function atFoto(gg,x,y,w,rot){const h=w*.5,bo=Math.max(1,w*.045),bb=bo*2;gg.save();gg.translate(x+w/2,y+(h+bo+bb)/2);gg.rotate(rot||0);gg.translate(-w/2,-(h+bo+bb)/2);   // la polaroid della parete in ordine
-  gg.fillStyle='rgba(0,0,0,.4)';gg.fillRect(bo*.6,bo*.8,w+bo*2,h+bo+bb);gg.fillStyle='#ece6d6';gg.fillRect(-bo,-bo,w+bo*2,h+bo+bb);
-  gg.save();gg.beginPath();gg.rect(0,0,w,h);gg.clip();gg.scale(w/W,h/H);if(AT_BG.naturalWidth)gg.drawImage(AT_BG,0,0,W,H);
+  const FW=w+bo*2,FH=h+bo+bb,im=pim('polaroid_vuota');gg.fillStyle='rgba(0,0,0,.4)';gg.fillRect(-bo+bo*.6,-bo+bo*.8,FW,FH);if(im.complete&&im.naturalWidth)gg.drawImage(im,-bo,-bo,FW,FH);else{gg.fillStyle='#ece6d6';gg.fillRect(-bo,-bo,FW,FH)}   // cornice illustrata (18 dic)
+  gg.save();gg.beginPath();gg.rect(-bo+FW*.09,-bo+FH*.09,FW*.82,FH*.65);gg.clip();gg.translate(-bo+FW*.09,-bo+FH*.09);gg.scale(FW*.82/W,FH*.65/H);if(AT_BG.naturalWidth)gg.drawImage(AT_BG,0,0,W,H);
   atGanci(gg,-1);for(let i=0;i<AT_ORD.length;i++){const n=AT_ORD[i];if(!n)continue;const p=atPos(i,n);atDisegna(gg,n,p.x,p.y,0)}gg.fillStyle='rgba(255,226,170,.12)';gg.fillRect(0,0,W,H);gg.restore();gg.restore()}
 function atGanci(gg,vic){for(let i=0;i<AT_HX.length;i++){const x=AT_HX[i];gg.fillStyle=i===vic?'#e8dcc0':'#14161c';gg.fillRect(x-1.2,AT_TOP-2.6,2.4,2.4);gg.fillStyle='#8d92a0';gg.fillRect(x-1.2,AT_TOP-2.6,2.4,.6)}}   // i ganci
 function atSopra(gg,s){if(AT.a<=0)return;const t=LK.t;gg.save();gg.globalAlpha=AT.a;gg.fillStyle='#05070c';gg.fillRect(0,0,W,H);
@@ -1689,9 +1680,8 @@ function novTram(gg){if(NOV.tram===undefined||NOV.tram===null||!NOV_TRAM.complet
 /* (11 dic) primo piano del cartello degli orari: foglio bagnato e strappato, disegnato a 480x240 */
 function novCartello(gg,schermo){const e=Math.min(1,(NOV.t-NOV.tc)/.35);if(!NOV.cart||e<=0)return;
   if(!NOV.CO){const O=document.createElement('canvas');O.width=240;O.height=200;const c=O.getContext('2d');
-    c.fillStyle='#e9e2c6';c.beginPath();c.moveTo(4,4);c.lineTo(236,4);c.lineTo(236,150);for(let x=236;x>=4;x-=8)c.lineTo(x,150+((x*37)%23)+(x>120?10:0));c.closePath();c.fill();   // carta, strappata in basso
-    for(let i=0;i<9;i++){c.globalAlpha=.08+.05*(i%3);c.fillStyle='#8a8a7a';c.beginPath();c.ellipse(30+((i*67)%190),40+((i*41)%110),14+(i%4)*6,9+(i%3)*5,0,0,7);c.fill()}c.globalAlpha=1;   // macchie d'acqua
-    c.fillStyle='#d9662a';c.fillRect(4,4,232,22);c.fillStyle='#fff6e0';c.font='bold 13px monospace';c.textAlign='center';c.fillText('TRAMVIA  LINEA 1',120,20);
+    const cim=pim('cartello_orari');if(cim.complete&&cim.naturalWidth)c.drawImage(cim,0,0,240,200);else{c.fillStyle='#e9e2c6';c.fillRect(4,4,232,146);c.fillStyle='#d9662a';c.fillRect(4,4,232,22)}
+    c.fillStyle='#fff6e0';c.font='bold 13px monospace';c.textAlign='center';c.fillText('TRAMVIA  LINEA 1',120,20);
     c.fillStyle='#2a2a2a';c.font='bold 11px monospace';c.textAlign='left';
     c.fillText('Fermata: VIA DI NOVOLI',14,44);
     c.font='bold 10px monospace';c.fillText('direzione CENTRO',14,68);c.font='10px monospace';c.fillText('ai minuti  :04  :16  :28  :40  :52',14,82);
@@ -1855,16 +1845,14 @@ registraScena({
   id:'c2-tabellone',inventario:true,sfondo:'img/scene/firenze-via-di-novoli-pioggia.png',
   area:[[0,0],[2,0],[2,2],[0,2]],suggerimento:'',senzaEtichette:true,ambiente:{stanza:0,vento:.35,pioggia:.35,fuoco:0},
   disegnaSfondo(gg,s){R(0,0,W,H,'#0c0e12');
-    gg.save();gg.fillStyle='#2b3038';gg.fillRect(14,8,212,104);gg.fillStyle='#454b55';gg.fillRect(14,8,212,2);gg.fillStyle='#1a1d22';gg.fillRect(14,110,212,2);   // cassa del tabellone
-    gg.fillStyle='#050607';gg.fillRect(22,16,176,88);
-    for(let i=0;i<7;i++){gg.globalAlpha=.12;gg.fillStyle='#9fb4c8';gg.fillRect(24+i*27,16,1,88)}gg.globalAlpha=1;   // gocce sul vetro
+    gg.save();{const i=pim('tab_cassa');if(i.complete&&i.naturalWidth)gg.drawImage(i,10,6,220,108);else{gg.fillStyle='#2b3038';gg.fillRect(14,8,212,104);gg.fillStyle='#050607';gg.fillRect(22,16,176,88)}}   // cassa illustrata (18 dic)
     const ok=TAB.ok,lum=ok?1:.95,amb='#ffab2e';
     gg.font='bold 10px monospace';gg.textBaseline='middle';gg.textAlign='left';
     for(const [txt,y] of [['1  CENTRO',42],['1  ACTION',82]]){gg.fillStyle='rgba(255,171,46,.12)';gg.fillText(txt,31,y+.6);gg.fillStyle=amb;gg.globalAlpha=lum;gg.fillText(txt,30,y);gg.globalAlpha=1}
     TAB.cif.forEach((on,k)=>{const [x0,y0]=TAB.pos[k];for(const [n,[x,y,w,h]] of Object.entries(TAB_SEG)){const acceso=on.includes(n);gg.fillStyle=acceso?amb:'#1d1408';gg.fillRect(x0+x,y0+y,w,h);if(acceso){gg.globalAlpha=.25;gg.fillRect(x0+x-.6,y0+y-.6,w+1.2,h+1.2);gg.globalAlpha=1}}});
     gg.fillStyle=amb;gg.fillRect(183,32,2,6);gg.fillRect(186,72,2,6);   // gli apici dei minuti
     if(TAB.fl>0){gg.globalAlpha=Math.min(.5,TAB.fl);gg.fillStyle=TAB.ok?'#ffd27a':'#ff5a40';gg.fillRect(22,16,176,88);gg.globalAlpha=1}
-    const L=tabLeva;gg.fillStyle='#1a1d22';gg.fillRect(L.x,L.y,L.w,L.h);gg.fillStyle='#8a1f1a';const ly=TAB.ok?L.y+L.h-8:L.y+3;gg.fillRect(L.x+3,ly,L.w-6,6);gg.fillStyle='#c8382c';gg.fillRect(L.x+3,ly,L.w-6,1.5);   // leva per confermare
+    const L=tabLeva;if(TAB.ok)pdraw(gg,'tab_leva_giu',L.x+L.w/2,L.y+L.h-8,16);else pdraw(gg,'tab_leva_su',L.x+L.w/2,L.y+L.h/2,L.h);   // leva per confermare
     gg.fillStyle='#9aa0aa';gg.font='5px monospace';gg.textAlign='center';gg.fillText('OK',L.x+L.w/2,L.y-4);
     gg.fillStyle='rgba(230,225,205,.75)';gg.font='6px monospace';gg.textAlign='left';gg.fillText('◄ fermata',4,116);
     gg.restore()},
@@ -1905,11 +1893,11 @@ const panBitX=k=>120+(k-2.5)*20;
 PAN.img.src='img/scene/pannello-aperto.png';
 const panP=()=>PAN.prove[PAN.r];
 const PIM={};function pim(n){return PIM[n]||(PIM[n]=Object.assign(new Image(),{src:'img/emb/'+n+'_r1.png'}))}   // (18 dic) pezzi del pannello illustrati: viti, spine, simboli, numeri, cacciavite
+['tab_cassa','tab_leva_su','tab_leva_giu','cartello_orari','lk_rotella','polaroid_vuota','chiavi_ponte','terriccio','pan_coperchio'].forEach(pim);
 function pdraw(gg,n,cx,cy,h){const i=pim(n);if(!(i.complete&&i.naturalWidth))return;const w=h*i.naturalWidth/i.naturalHeight;gg.drawImage(i,cx-w/2,cy-h/2,w,h)}
 function panTesta(gg,k,x,y,r,metal,hole){pdraw(gg,'pan_vite'+k,x,y,r*2+1)}
 function panCoperchio(gg,s,dy){gg.save();gg.translate(0,dy);
-  gg.fillStyle='#464a54';gg.fillRect(36,6,168,100);gg.fillStyle='#5a5f6b';gg.fillRect(36,6,168,1.5);gg.fillRect(36,6,1.5,100);gg.fillStyle='#22252d';gg.fillRect(36,104.5,168,1.5);gg.fillRect(202.5,6,1.5,100);
-  for(const p of PAN_SP){gg.globalAlpha=p.a;gg.fillStyle=p.a>.2?'#14161a':'#8a8f9a';gg.beginPath();gg.arc(p.x,p.y,p.r,0,6.3);gg.fill()}gg.globalAlpha=1;
+  {const i=pim('pan_coperchio');if(i.complete&&i.naturalWidth)gg.drawImage(i,36,6,168,100)}
   for(const v of PAN.viti){const sx=v.x<120?v.x+11:v.x-11,sy=v.y<60?v.y+9:v.y-9;panSim(gg,v.sim,sx+.5,sy+.5,2.7,'#7e8390');panSim(gg,v.sim,sx,sy,2.7,'#262930')}   // simbolo inciso accanto a ogni vite
   for(const g of PAN_GRAF){panSim(gg,g.sim,g.x,g.y,4.4,'rgba(215,220,230,.88)','rgba(40,44,52,.9)');pdraw(gg,'pan_num'+g.n,g.x+10,g.y+.5,8)}   // graffiti: simbolo + posto nell'ordine
   for(const v of PAN.viti){if(v.st===2){gg.beginPath();gg.arc(v.x,v.y,4.6,0,Math.PI*2);gg.fillStyle='#101216';gg.fill();continue}

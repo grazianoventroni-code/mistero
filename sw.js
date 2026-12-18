@@ -1,7 +1,7 @@
 // Service worker: il gioco funziona offline.
 // - i file del gioco (immagini, audio, icone) sono salvati alla prima apertura (sempre scaricati freschi: cache reload) e serviti dalla memoria del telefono;
 // - la pagina, gli script (.js), gli indici (.json) e questo file si chiedono prima alla rete (cosi' gli aggiornamenti arrivano subito) e, senza rete, si usa la copia salvata.
-const VERSION = "18 dic 17:00";
+const VERSION = "18 dic 17:30";
 const CACHE = "mistero-" + VERSION;
 const FILES = [
   "./",
@@ -685,10 +685,12 @@ const FILES = [
   "img/emb/capra_cariche_r2.png",
   "img/emb/capra_mangia_r1.png",
   "img/emb/capra_tesa_r1.png",
+  "img/emb/cartello_orari_r1.png",
   "img/emb/cartolina_budoni_r1.png",
   "img/emb/cartolina_nuoro_r1.png",
   "img/emb/chiavi_auto_icona_r1.png",
   "img/emb/chiavi_auto_r1.png",
+  "img/emb/chiavi_ponte_r1.png",
   "img/emb/ciotola_acqua.png",
   "img/emb/ciotola_cibo.png",
   "img/emb/ciuffo_pp_r1.png",
@@ -882,6 +884,7 @@ const FILES = [
   "img/emb/kitt_front_r1.png",
   "img/emb/lara_walk_r1.png",
   "img/emb/leonardo_basket_r1.png",
+  "img/emb/lk_rotella_r1.png",
   "img/emb/lucchetto_aperto_r1.png",
   "img/emb/lucchetto_chiuso_r1.png",
   "img/emb/macchinario_flusso_hd_r1.png",
@@ -951,6 +954,7 @@ const FILES = [
   "img/emb/pallone_r1.png",
   "img/emb/pallone_r2.png",
   "img/emb/pan_cacciavite_r1.png",
+  "img/emb/pan_coperchio_r1.png",
   "img/emb/pan_freccia_r1.png",
   "img/emb/pan_num1_r1.png",
   "img/emb/pan_num2_r1.png",
@@ -997,6 +1001,7 @@ const FILES = [
   "img/emb/panda_retro.png",
   "img/emb/panda_retro_hd.png",
   "img/emb/panda_retro_lara_r2.png",
+  "img/emb/polaroid_vuota_r1.png",
   "img/emb/ringhiera_r1.png",
   "img/emb/sala_cartoline_r1.png",
   "img/emb/sala_disco_r1.png",
@@ -1021,6 +1026,10 @@ const FILES = [
   "img/emb/spr_matchburn.png",
   "img/emb/spr_palla_carta.png",
   "img/emb/spr_symbol_r2.png",
+  "img/emb/tab_cassa_r1.png",
+  "img/emb/tab_leva_giu_r1.png",
+  "img/emb/tab_leva_su_r1.png",
+  "img/emb/terriccio_r1.png",
   "img/emb/treno_vapore_r1.png",
   "img/emb/ui_barra_r1.png",
   "img/emb/ui_bottone_giu_r1.png",
