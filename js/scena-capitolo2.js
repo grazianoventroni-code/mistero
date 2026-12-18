@@ -14,7 +14,8 @@ window.__C2=null;const C2={ritorno:false,ponteDetto:false,ponteVisto:false,svegl
 window.__C2=C2;const sm=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
 const CUI={};const cuImg=n=>CUI[n]||(CUI[n]=mkImg('img/emb/'+n+'.png'));   // (27 nov) originali ad alta risoluzione per le inquadrature con zoom (window.CUP, vedi present() in index.html)
 const cuNick=(a,t)=>'cu_nick_profsx';   // Nick di profilo (guarda a sinistra), dal foglio pose originale   // Nick originale (foglio espressioni): fermo / bocca che si muove
-for(const n of ['nick','graziano','leonardo'])for(let i=0;i<8;i++)cuImg('cu_'+n+'_t'+i);   // precarica TUTTE le pose: se un'immagine non e' ancora pronta il personaggio sparirebbe per un istante
+for(const n of ['nick','graziano','leonardo','anna','georgia'])for(let i=0;i<8;i++)cuImg('cu_'+n+'_t'+i);   // (17 dic) anche Anna e Lara: prima, alla prima posa nuova, sparivano per un istante
+//   // precarica TUTTE le pose: se un'immagine non e' ancora pronta il personaggio sparirebbe per un istante
 for(const n of ['cu_graziano','cu_leonardo_palla','cu_leonardo_pensa0','cu_leonardo_pensa1','cu_leonardo_pensa2','cu_nickc_profsx','cu_nickc_point','cu_nickc_front'])cuImg(n);
 let CUAX={};fetch('img/emb/cu_ax.json?v='+Date.now()).then(r=>r.ok?r.json():{}).then(j=>{CUAX=j}).catch(()=>{});
 const cuQ=(nome,x,y,h,flip)=>({img:cuImg(nome),x,y,h,flip:!!flip,ax:CUAX[nome]===undefined?.5:CUAX[nome],dy:0});   // un personaggio ORIGINALE hi-res per l'inquadratura con zoom
@@ -1677,8 +1678,9 @@ function novPrimiPiani(s){window.CUP=[];const z=window.__ZC&&window.__ZC.k>1.02&
     if(NOV.saliti&&a!==An){a.visibile=false;a._cu=false;continue}   // saliti sul tram
     if(!z||!fermo||(a===An&&a.x<0)){if(a._cu){a.visibile=true;a._cu=false}continue}
     if(!a.visibile&&!a._cu)continue;
-    a.visibile=false;a._cu=true;const h=a.altezza()*.97;
-    if(a.dir==='W')window.CUP.push(sx?cuQ(sx,a.x,a.y,h):cuQ(dx,a.x,a.y,h,true));else window.CUP.push(dx?cuQ(dx,a.x,a.y,h):cuQ(sx,a.x,a.y,h,true))}
+    const h=a.altezza()*.97,q=a.dir==='W'?(sx?cuQ(sx,a.x,a.y,h):cuQ(dx,a.x,a.y,h,true)):(dx?cuQ(dx,a.x,a.y,h):cuQ(sx,a.x,a.y,h,true));
+    if(!(q.img.complete&&q.img.naturalWidth)){if(a._cu){a.visibile=true;a._cu=false}continue}   // (17 dic) immagine non ancora pronta: resta lo sprite normale, niente buchi
+    a.visibile=false;a._cu=true;window.CUP.push(q)}
   if(z&&NOV.cart)window.CUP.push({fn:(c,ox)=>novCartello(c,ox)})}
 /* (11 dic, Graziano) il tram che arriva: livello ritagliato (_strumenti/c2_tram.py) che avanza lungo i binari dal punto di fuga, rallentando */
 const NOV_TRAM=mkImg('img/scene/tram-novoli-tram-pioggia.png'),NOV_LAMP=mkImg('img/scene/tram-novoli-palo-pioggia.png');   // il lampione torna davanti al tram fermo
@@ -1805,9 +1807,7 @@ async function trmConsiglio(s,p){const F={frontale:false},K=s.attori['kurt-cobai
   await s.dici(p,'Qualcuno sa da che parte si infila il biglietto in quella macchinetta?',F);
   await s.dici(K,'Io no. Chiedete a quei due: si conoscono da una vita.',F);
   await s.dici(K,'Ma state attenti: uno non dice mai una bugia, l\'altro non dice mai la verità. Non chiedetemi chi è chi.',F);
-  await s.dici(L,TRM_FRASI.lillo[0],F);await s.dici(Gr,TRM_FRASI.greg[0],F);
-  await s.dici(L,TRM_FRASI.lillo[1],F);await s.dici(Gr,TRM_FRASI.greg[1],F);
-  await s.dici(p,'Grazie… credo.',F)}
+  await s.dici(p,'Allora chiedo a loro, uno alla volta.',F)}   // (17 dic, Graziano) Lillo e Greg parlano solo se li tocchi: niente dialogo in automatico
 async function trmIndizio(s,p,chi){const F={frontale:false},a=s.attori[chi];   // ripete quello che ha detto
   await s.dici(p,'Me lo ripete?',F);for(const t of TRM_FRASI[chi])await s.dici(a,t,F)}
 /* PRIMO PIANO DELL'OBLITERATRICE: il biglietto sotto la feritoia. GIRA = fronte/retro, RUOTA = un quarto di giro, INFILA (o tocco sulla feritoia).
