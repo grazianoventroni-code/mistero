@@ -162,8 +162,6 @@ function atlanteScuro(c){if(SCURO)return SCURO;const v=document.createElement('c
   for(let y=0;y<v.height;y+=c.h){x.fillStyle='rgba(6,7,11,.66)';x.fillRect(0,y,v.width,Math.round(c.h*.3));x.fillStyle='rgba(6,7,11,.86)';x.fillRect(0,y+Math.round(c.h*.3),v.width,c.h-Math.round(c.h*.3))}
   v.naturalWidth=v.width;v.naturalHeight=v.height;v.complete=true;return SCURO=v}
 function inOmbra(a){loadChar('prete').then(c=>{if(c.ready)a.c=Object.assign({},c,{img:atlanteScuro(c)})})}
-/* (17 dic) il prete in fondo al chiostro: si tocca lui o la sua zona, Nick lo raggiunge dietro la fontana */
-async function preteChiostro(s){await dialogo(s,[['NICK','Mi scusi, posso farle una domanda?'],['NICK','Non si volta. Sta lì come se aspettasse.'],['LARA','Nick... lì non c\'è nessuno.']])}
 async function marty(s,a,p){const f=St();
   if(!f.scheda){
     await dialogo(s,[['MARTY','Ehi. Lavoro in Comune, archivio delle opere. Cercate qualcuno?'],['NICK','L\'arazzo della Sala Rossa. C\'è un nodo, nell\'angolo.'],
@@ -179,14 +177,12 @@ async function marty(s,a,p){const f=St();
   if((await s.scegli(['Sì, li scrivo.','Torno a contare sull\'arazzo.']))===0)vai(s,'f-segnatura');
   else{await cammina(s,[44,102],[60,103]);St().su=1;vai(s,'f-scale')}}
 luogo({id:'f-chiostro',tema:null,alChiuso:true,sfondo:'img/scene/firenze-chiostro.png',
-  partenza:{x:16,y:112,dir:'E'},attori:[GEO(30,104,'E'),{nome:'marty-mcfly-ritorno-al-futuro',etichetta:'MARTY',x:62,y:107,dir:'S'},{nome:'prete',etichetta:'UN UOMO',x:224,y:103,dir:'N',k:.95}],
+  partenza:{x:16,y:112,dir:'E'},attori:[GEO(30,104,'E'),{nome:'marty-mcfly-ritorno-al-futuro',etichetta:'MARTY',x:62,y:107,dir:'S'},{nome:'prete',etichetta:'UN UOMO',x:224,y:103,dir:'N',k:.95,nonToccabile:true}],
   area:[[4,101],[236,101],[238,119],[2,119]],ostacoli:[[[84,106],[142,106],[142,120],[84,120]]],rif:[112,1.35],
   uscite:[{nome:'PIAZZA',rect:[0,62,11,56],cammina:{x:6,y:112,dir:'W'},verso:'f-piazza',arrivo:{x:136,y:111,dir:'S'}}],
   punti:[{nome:'SCALE',rect:[26,48,32,52],cammina:{x:44,y:102,dir:'N'},usa:async s=>{St().su=1;vai(s,'f-scale')}},
-    {nome:'UN UOMO',rect:[210,58,26,50],cammina:{x:206,y:105,dir:'E'},visibile:()=>!!St().arazzo&&!St().preteVia,usa:async s=>preteChiostro(s)},
     {nome:'FONTANA',rect:[96,60,36,44],cammina:{x:78,y:112,dir:'E'},usa:async s=>parla(s,'NICK','L\'acqua gira e torna sempre nella stessa vasca.')}],
   parla:{'marty-mcfly-ritorno-al-futuro':marty,
-    prete:preteChiostro,
     donna:async s=>parla(s,'LARA',St().arazzo?'Quel ragazzo lavora in Comune. Chiediamo a lui.':'La Sala Rossa è in cima alle scale.')},
   entra(s){fadeTo(0,1.2);const f=St();inOmbra(s.attori.prete);
     s.attori['marty-mcfly-ritorno-al-futuro'].visibile=!!f.arazzo;s.attori.prete.visibile=!!f.arazzo&&!f.preteVia;
@@ -410,7 +406,6 @@ luogo({id:'f-cimitero',tema:'fin-cimitero',sfondo:'img/scene/cimitero-tombe.png'
   punti:[{nome:'LAPIDI',rect:[100,56,76,48],cammina:{x:140,y:110,dir:'N'},usa:async s=>{if(St().lapidi)await parla(s,'NICK','Le quattro lapidi le ho già toccate nell\'ordine giusto.');else vai(s,'f-lapidi')}},
     {nome:'BUSTI',rect:[194,62,44,42],cammina:{x:208,y:110,dir:'N'},usa:async s=>{const f=St();
       if(!f.lapidi)await parla(s,'LARA','Ci sono due busti, là in fondo. Ma prima le lapidi: hanno qualcosa da dire.');else if(!f.ruota)vai(s,'f-busti');else await parla(s,'NICK','I due busti si guardano. Il loro segreto l\'hanno dato.')}},
-    {nome:'UN UOMO',rect:[118,24,26,54],cammina:{x:134,y:110,dir:'N'},usa:async s=>parla(s,'NICK',St().ruota?'Tra le lapidi non c\'è più nessuno.':'Si intravede appena, tra le lapidi. Sta lì, fermo.')},
     {nome:'TORRE',rect:[0,60,12,58],cammina:{x:8,y:114,dir:'W'},usa:async s=>vai(s,'f-meccanismo',{x:30,y:115,dir:'E'})}],
   parla:{donna:async s=>parla(s,'LARA',St().ruota?'Riportiamola su.':St().lapidi?'I busti. Si è sbloccato qualcosa là dietro.':'Quattro lapidi col petalo inciso. Uno diverso per ciascuna.')},
   entra(s){fadeTo(0,1.2);loadChar('prete');const f=St();

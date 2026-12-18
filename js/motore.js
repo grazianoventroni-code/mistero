@@ -417,7 +417,7 @@ class Scena{
   /* ---- tocchi ---- */
   trova(x,y){
     for(const u of this.cfg.uscite||[]){const r=u.rect;if(x>=r[0]&&x<r[0]+r[2]&&y>=r[1]&&y<r[1]+r[3])return {tipo:'uscita',o:u,rect:r,nome:u.nome}}
-    for(const k in this.attori){if(k==='_io')continue;const a=this.attori[k];if(a.visibile===false)continue;const h=a.altezza(),w=a.c.w/RS*a.scala()*.28;
+    for(const k in this.attori){if(k==='_io')continue;const a=this.attori[k];if(a.visibile===false||a.nonToccabile)continue;const h=a.altezza(),w=a.c.w/RS*a.scala()*.28;
       if(Math.abs(x-a.x)<w&&y<a.y+2&&y>a.y-h)return {tipo:'attore',o:a,rect:[a.x-w,a.y-h,w*2,h],nome:a.etichetta}}
     for(const h of this.cfg.punti||[]){if(h.visibile&&!h.visibile(this))continue;const r=h.rect;if(r&&x>=r[0]&&x<r[0]+r[2]&&y>=r[1]&&y<r[1]+r[3])return {tipo:'punto',o:h,rect:r,nome:h.nome}}
     return null}
