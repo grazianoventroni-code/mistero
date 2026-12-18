@@ -210,7 +210,7 @@ function srSfondo(){bg('firenze-sala-rossa_r2');velo(.78,'#05030a')}
 function srImg(n,x,y,w,h){R(x+3,y+3,w,h,'rgba(0,0,0,.5)');const i=emb(n);if(ok(i)){g.save();g.imageSmoothingEnabled=false;g.drawImage(i,x,y,w,h);g.restore()}}
 primo({id:'f-sr-disco',tema:null,disegna(){srSfondo();srImg('copertina_disco_r1',72,10,96,96)},
   indietro:s=>{zittisci();vai(s,'f-salarossa',SR_RIT)},
-  entra(s){fadeTo(0,.8);s.sequenza(async()=>{await pausa(.5);suono('disco',.9);await dialogo(s,[['NICK','Un disco, con una chitarra d\'argento in copertina.'],['NICK','È quello che cercava il tipo del tram.']]);await pausa(1.2);vai(s,'f-salarossa',SR_RIT)})}});
+  entra(s){fadeTo(0,.8);s.sequenza(async()=>{await pausa(.5);suono('disco',.9);await dialogo(s,[['NICK','Un disco, con una chitarra d\'argento in copertina.'],['NICK','È quello che cercava il tipo del tram.']]);await pausa(3);vai(s,'f-salarossa',SR_RIT)})}});
 primo({id:'f-sr-cartoline',tema:null,disegna(){srSfondo();srImg('cartolina_budoni_r1',28,26,96,72);srImg('cartolina_nuoro_r1',140,12,64,96)},
   indietro:s=>vai(s,'f-salarossa',SR_RIT),
   entra(s){fadeTo(0,.8);s.sequenza(async()=>{await pausa(.5);await dialogo(s,[['NICK','Strano, due cartoline della Sardegna. Che ci fanno qui?'],['LARA','Qualcuno le avrà dimenticate.']]);await pausa(.6);vai(s,'f-salarossa',SR_RIT)})}});
