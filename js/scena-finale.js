@@ -171,7 +171,7 @@ async function marty(s,a,p){const f=St();
       ['MARTY','Sulla scheda non c\'è. Ma chi fece l\'arazzo la nascose dentro l\'arazzo stesso: contate le torri, poi le torce, poi le colombe. Tre numeri, in quest\'ordine.'],
       ['MARTY','Quando li avete, tornate da me: li scrivo io sul modulo di richiesta.']]);
     f.scheda=1;dai('scheda');
-    const P=s.attori.prete;if(P&&P.visibile!==false){P.visibile=false;f.preteVia=1;await dialogo(s,[['NICK','In quell\'angolo c\'era un uomo. Seduto di spalle.'],['LARA','Non c\'era nessuno, Nick.']])}
+    const P=s.attori.prete;if(P&&P.visibile!==false){P.visibile=false;f.preteVia=1;await dialogo(s,[['NICK','In quell\'angolo c\'era un uomo, di spalle.'],['LARA','Non c\'era nessuno, Nick.']])}
     await parla(s,'LARA','Torniamo su a contare: torri, torce, colombe.');await cammina(s,[44,102],[60,103]);St().su=1;vai(s,'f-scale');return}   // (17 dic) la prima volta si va dritti all'arazzo
   await parla(s,'MARTY','Allora, li avete i tre numeri? Torri, torce, colombe.');
   if((await s.scegli(['Sì, li scrivo.','Torno a contare sull\'arazzo.']))===0)vai(s,'f-segnatura');
