@@ -295,23 +295,25 @@ luogo({id:'f-biblioteca',tema:'fin-biblioteca',alChiuso:true,sfondo:'img/scene/b
 /* ================= 9. LA BILANCIA (17 dic, enigma rifatto: nove volumi, uno piu' pesante, DUE sole pesate) ================= */
 const BIL={pos:[],peso:0,ris:null,ang:0,ang0:0,tq:0,fatto:false,sbagli:0,msg:'',tm:0,ultima:['','']};
 const bilLibri=(l)=>BIL.pos.map((p,i)=>p===l?i:-1).filter(i=>i>=0);
-function ottone(x,y,w,h){R(x,y,w,h,'#8a6420');R(x,y,w,1,'#e0b858');R(x,y+h-1,w,1,'#4a3410')}
 function bilLibro(i,x,y,w){const h=Math.round(w*.42);R(x+1,y+h-1,w-2,2,'rgba(0,0,0,.35)');og('libro'+(i%6),x,y,w,h);R(x+Math.floor(w/2)-3,y+1,7,h-2,'rgba(20,12,6,.8)');txt(String(i+1),x+Math.floor(w/2)-1,y+Math.floor(h/2)-2,'#fff4d0')}
-function bilPiatto(cx,cy){ell(cx,cy+3,21,4,'#000',.35);ell(cx,cy,21,4,'#7a5818');ell(cx,cy-1,21,3,'#c89a38');ell(cx,cy-1,17,2,'#e6c060')}
+/* (18 dic) trave e piatti sono illustrati (Gemini, _strumenti/bilancia_sprite.py); il perno e' sulla colonna dipinta nello sfondo */
+const BIL_PERNO=[120,32.5],BIL_GANCIO=54.5,BIL_GY=13.2,BIL_CATENA=22;
+function bilGanci(ang){const c=Math.cos(ang),n=Math.sin(ang);return [[BIL_PERNO[0]-BIL_GANCIO*c-BIL_GY*n,BIL_PERNO[1]-BIL_GANCIO*n+BIL_GY*c],[BIL_PERNO[0]+BIL_GANCIO*c-BIL_GY*n,BIL_PERNO[1]+BIL_GANCIO*n+BIL_GY*c]]}
+function bilLibroPos(k,j,ang){const [hx,hy]=bilGanci(ang)[k-1];return [hx-9,hy+BIL_CATENA+4-(j+1)*7,18,8]}
+function bilTrave(ang){const i=emb('bil_trave_r3');if(!ok(i))return;g.save();g.translate(BIL_PERNO[0],BIL_PERNO[1]);g.rotate(ang);g.imageSmoothingEnabled=false;g.drawImage(i,-61.5,-31.7,124,50.5);g.restore()}
+function bilPiatto(k,ang){const [hx,hy]=bilGanci(ang)[k-1],i=emb('bil_piatto_r3'),py=hy+BIL_CATENA;
+  g.save();g.lineWidth=.9;g.strokeStyle='#3a2408';for(const dx of [-17,0,17]){g.beginPath();g.moveTo(hx,hy+1);g.lineTo(hx+dx,py+3);g.stroke()}
+  g.strokeStyle='#c8963a';g.lineWidth=.5;for(const dx of [-17,0,17]){g.beginPath();g.moveTo(hx,hy+1);g.lineTo(hx+dx,py+3);g.stroke()}g.restore();
+  if(ok(i)){g.save();g.imageSmoothingEnabled=false;g.drawImage(i,hx-22,py,44,18.5);g.restore()}}
 function bilReset(){BIL.pos=Array(9).fill(0);BIL.ris=null;BIL.peso=0;BIL.ang=0;BIL.ang0=0;BIL.fatto=false;BIL.ultima=['',''];BIL.msg=''}
 const BIL_X=[[6,34],[34,34]];
 primo({id:'f-contrappeso',tema:'fin-biblioteca',
-  disegna(){const t=performance.now()/1000;bg('fin-montacarichi');velo(.92,'#07050a');
-    const e=Math.min(1,(t-BIL.tq)/.9),tgt=BIL.ris===null?0:-BIL.ris*.17,ang=BIL.ang0+(tgt-BIL.ang0)*(1-Math.pow(1-e,3));BIL.ang=ang;
-    const cx=120,cy=17,L=62,sx=cx-Math.cos(ang)*L,sy=cy-Math.sin(ang)*L,dx=cx+Math.cos(ang)*L,dy=cy+Math.sin(ang)*L;   // sx/dx: estremi del giogo (il piatto piu' pesante scende)
-    R(cx-1,cy,3,60,'#6a4a18');R(cx-1,cy,1,60,'#a8802c');R(cx-14,75,29,4,'#4a3410');R(cx-10,71,21,4,'#8a6420');   // colonna e base
-    g.save();g.strokeStyle='#d8b050';g.lineWidth=3;g.beginPath();g.moveTo(sx,sy);g.lineTo(dx,dy);g.stroke();g.strokeStyle='#7a5818';g.lineWidth=1;g.beginPath();g.moveTo(sx,sy+1.5);g.lineTo(dx,dy+1.5);g.stroke();
-    const pl=[[sx,sy+40],[dx,dy+40]];for(let k=0;k<2;k++){const [px,py]=pl[k],ex=k?dx:sx,ey=k?dy:sy;g.strokeStyle='#caa24a';g.lineWidth=.7;g.beginPath();g.moveTo(ex,ey);g.lineTo(px-18,py);g.moveTo(ex,ey);g.lineTo(px+18,py);g.stroke()}g.restore();
-    ell(cx,cy,5,5,'#e0b858');ell(cx,cy,3,3,'#8a6420');
-    pl.forEach(([px,py],k)=>{bilPiatto(px,py);const L2=bilLibri(k+1);L2.forEach((i,j)=>bilLibro(i,px-9,py-5-(j+1)*7,18))});
-    /* il tavolo con i volumi non ancora pesati */
-    R(0,91,W,29,'#2a1a0e');R(0,91,W,2,'#6a4a28');R(0,93,W,1,'#1a0e06');
-    bilLibri(0).forEach((i)=>bilLibro(i,4+i*26,95,22));
+  disegna(){const t=performance.now()/1000;bg('bilancia-sfondo_r1');
+    const e=Math.min(1,(t-BIL.tq)/.9),tgt=BIL.ris===null?0:-BIL.ris*.12,ang=BIL.ang0+(tgt-BIL.ang0)*(1-Math.pow(1-e,3));BIL.ang=ang;
+    bilTrave(ang);bilPiatto(1,ang);bilPiatto(2,ang);
+    for(const k of [1,2])bilLibri(k).forEach((i,j)=>{const r=bilLibroPos(k,j,ang);bilLibro(i,r[0],r[1],18)});
+    /* i volumi non ancora pesati, sul banco */
+    bilLibri(0).forEach((i)=>bilLibro(i,4+i*26,93,22));
     /* i contatori */
     R(6,4,64,9,'#1c130d');txt('PESATE '+Math.min(2,BIL.peso)+' DI 2',9,6,BIL.peso>=2?'#e8a060':'#f4e2b0');
     if(BIL.ultima[0]){R(199,4,39,9+(BIL.ultima[1]?9:0),'#1c130d');txt('1 '+BIL.ultima[0],201,6,'#e8dcb4');if(BIL.ultima[1])txt('2 '+BIL.ultima[1],201,15,'#e8dcb4')}
@@ -333,9 +335,8 @@ primo({id:'f-contrappeso',tema:'fin-biblioteca',
       return}
     /* un volume: sulla pila, sul tavolo o sul piatto */
     for(let i=0;i<9;i++){const p=BIL.pos[i];let r=null;
-      if(p===0)r=[4+i*26,95,22,10];
-      else{const k=bilLibri(p).indexOf(i),px=(p===1?BIL_X[0]:BIL_X[1]);r=null;
-        const ang=BIL.ang,L=62,e=p===1?{x:120-Math.cos(ang)*L,y:17-Math.sin(ang)*L}:{x:120+Math.cos(ang)*L,y:17+Math.sin(ang)*L};r=[e.x-9,e.y+40-5-(k+1)*7,18,8]}
+      if(p===0)r=[4+i*26,93,22,10];
+      else{const k=bilLibri(p).indexOf(i);r=bilLibroPos(p,k,BIL.ang)}
       if(r&&dentro(x,y,r)){
         if(sceglie){await scelta(s,i);return}
         if(p===0){const a=bilLibri(1).length,b=bilLibri(2).length;if(a>=3&&b>=3){sfx.no();return}BIL.pos[i]=a<=b?1:2;if(a>=3)BIL.pos[i]=2;if(b>=3)BIL.pos[i]=1}
@@ -463,14 +464,10 @@ const GD=[26,28.6,26,20.8,26],GA=[22,-26,24,-20,22],GR0=15.6,GR5=13;
 const GP=(()=>{const p=[[26,46]];GD.forEach((d,i)=>{const a=GA[i]*Math.PI/180,q=p[i];p.push([q[0]+d*Math.cos(a),q[1]+d*Math.sin(a)])});return p})();
 const GRUOTE=[13,7.8,18.2,15.6,10.4];   // raggi delle ruote nel cassetto: quella da 15,6 non serve a nessuno (la soluzione e' 10,4 - 18,2 - 7,8 - 13)
 const GTR=(()=>{let x=58;return GRUOTE.map(r=>{x+=r;const c=[x,98];x+=r+9;return c})})();
-function ruota(x,y,r,a,col,hub){const n=Math.max(8,Math.round(2*Math.PI*r/4.6));g.save();g.translate(x,y);g.rotate(a);g.beginPath();
-  for(let i=0;i<n;i++){const t=i/n*Math.PI*2,w=Math.PI*2/n,ro=r+1.7,ri=r-1.7;
-    g.lineTo(Math.cos(t)*ri,Math.sin(t)*ri);g.lineTo(Math.cos(t+w*.14)*ro,Math.sin(t+w*.14)*ro);g.lineTo(Math.cos(t+w*.4)*ro,Math.sin(t+w*.4)*ro);g.lineTo(Math.cos(t+w*.54)*ri,Math.sin(t+w*.54)*ri)}
-  g.closePath();g.fillStyle=col||'#b88a30';g.fill();g.lineWidth=.8;g.strokeStyle='#4a3008';g.stroke();
-  g.beginPath();g.arc(0,0,r*.72,0,7);g.fillStyle='rgba(20,12,4,.55)';g.fill();   // il vuoto tra i raggi
-  g.strokeStyle=col||'#b88a30';g.lineWidth=Math.max(1.2,r*.12);for(let k=0;k<4;k++){g.beginPath();g.moveTo(0,0);g.lineTo(Math.cos(k*Math.PI/2)*r*.72,Math.sin(k*Math.PI/2)*r*.72);g.stroke()}
-  g.beginPath();g.arc(0,0,r*.22,0,7);g.fillStyle=hub||'#e6c060';g.fill();g.strokeStyle='#4a3008';g.lineWidth=.6;g.stroke();
-  g.beginPath();g.arc(-r*.3,-r*.35,r*.35,Math.PI*1.05,Math.PI*1.55);g.strokeStyle='rgba(255,236,170,.55)';g.lineWidth=1;g.stroke();g.restore()}
+/* (18 dic) ruote, quadrante e lancetta sono illustrati (Gemini, _strumenti/bilancia_sprite.py); il passo dei denti e' lo stesso per tutte */
+const GRAGGI=[7.8,10.4,13,15.6,18.2];
+function ruota(x,y,r,a){const i=emb('ing_ruota'+GRAGGI.indexOf(r)+'_r2'),d=2*(r+1.7);if(!ok(i)){ell(x,y,r,r,'#b88a30');return}
+  g.save();g.translate(x,y);g.rotate(a);g.imageSmoothingEnabled=false;g.drawImage(i,-d/2,-d/2,d,d);g.restore()}
 function raggioAsse(k){if(k===0)return GR0;if(k===5)return GR5;const t=OR.asse[k-1];return t===null?null:GRUOTE[t]}
 function connessi(){let c=0,prev=GR0;for(let k=1;k<=4;k++){const r=raggioAsse(k);if(r===null||Math.abs(r+prev-GD[k-1])>1.3)return c;c=k;prev=r}
   return Math.abs(GR5+prev-GD[4])<=1.3?5:4}
@@ -479,20 +476,20 @@ function numeri(){for(let h=0;h<6;h++){const x=120+Math.sin(h*Math.PI/3)*18,y=43
 function lancetta(a,len,col){g.save();g.strokeStyle=col;g.lineWidth=1.8;g.lineCap='round';g.beginPath();g.moveTo(120-Math.sin(a)*5,43+Math.cos(a)*5);g.lineTo(120+Math.sin(a)*len,43-Math.cos(a)*len);g.stroke();g.restore()}
 primo({id:'f-ora',tema:'fin-torre',
   disegna(){
-    if(OR.cara<1){bg('meccanismo-orologio');velo(.9,'#07050a');
-      R(0,82,W,38,'#2a1a0e');R(0,82,W,2,'#6a4a28');
+    if(OR.cara<1){bg('meccanismo-orologio');velo(.5,'#07050a');
+      R(0,82,W,38,'rgba(14,8,4,.72)');R(0,82,W,1,'#6a4a28');
       /* l'asta che porta il moto dall'ultima ruota al quadrante */
-      g.save();g.strokeStyle='#8a6420';g.lineWidth=2.4;g.beginPath();g.moveTo(GP[5][0],GP[5][1]);g.lineTo(190,50);g.stroke();g.restore();
+      g.save();g.strokeStyle='#3a2408';g.lineWidth=3.2;g.beginPath();g.moveTo(GP[5][0],GP[5][1]);g.lineTo(190,50);g.stroke();g.strokeStyle='#b88a30';g.lineWidth=1.8;g.stroke();g.restore();
       const ang=OR.ang;
       for(let k=0;k<=5;k++){const [x,y]=GP[k];let r=raggioAsse(k);
-        if(r===null){ell(x,y,2.5,2.5,'#8a6420');ell(x,y,7,7,'#fff',.1);continue}
-        ruota(x,y,r,ang[k]+(k%2?Math.PI/(2*Math.max(8,Math.round(2*Math.PI*r/4.6))):0),k===0||k===5?'#caa040':'#b88a30',k===0?'#e07050':null)}
+        if(r===null){ell(x,y,3,3,'#1a0e06');ell(x,y,2,2,'#8a6420');ell(x,y,8,8,'#fff',.12);continue}
+        ruota(x,y,r,ang[k]+(k%2?Math.PI/(2*Math.max(8,Math.round(2*Math.PI*r/4.6))):0))}
       /* quadrante piccolo con la lancetta mossa dall'ultima ruota */
-      ell(206,50,21,21,'#4a3410');ell(206,50,19,19,'#e8dcb4');ell(206,50,16,16,'#f4ecd0');for(let k=0;k<12;k++){const a=k*Math.PI/6;R(206+Math.sin(a)*14,50-Math.cos(a)*14,1,1,'#5a4020')}
-      g.save();g.strokeStyle='#181008';g.lineWidth=1.6;g.lineCap='round';g.beginPath();g.moveTo(206,50);g.lineTo(206+Math.sin(ang[5]*.5)*12,50-Math.cos(ang[5]*.5)*12);g.stroke();g.restore();ell(206,50,2,2,'#8a2a20');
+      {const q=emb('ing_quadrante_r2'),l=emb('ing_lancetta_r2');if(ok(q)){g.save();g.imageSmoothingEnabled=false;g.drawImage(q,185,29,42,42);g.restore()}
+       if(ok(l)){g.save();g.translate(206,50);g.rotate(ang[5]*.5);g.imageSmoothingEnabled=false;g.drawImage(l,-2,-14.4,4,18);g.restore()}}
       txt('PESO',10,24,'#e0a090');txt('LANCETTE',186,20,'#e8dcb4');
       /* il cassetto con le ruote */
-      GRUOTE.forEach((r,i)=>{if(OR.asse.includes(i))return;const [x,y]=GTR[i];ruota(x,y,r,0,'#b88a30');if(OR.sel===i){g.save();g.strokeStyle='#fff6c0';g.lineWidth=1;g.setLineDash([2,2]);g.beginPath();g.arc(x,y,r+3.5,0,7);g.stroke();g.restore()}});
+      GRUOTE.forEach((r,i)=>{if(OR.asse.includes(i))return;const [x,y]=GTR[i];ruota(x,y,r,0);if(OR.sel===i){g.save();g.strokeStyle='#fff6c0';g.lineWidth=1;g.setLineDash([2,2]);g.beginPath();g.arc(x,y,r+3.5,0,7);g.stroke();g.restore()}});
       if(OR.sel!==null&&!OR.via){R(52,70,136,9,'rgba(20,12,6,.8)');txt('TOCCA UN ASSE VUOTO',64,72,'#f4e2b0')}}
     if(OR.cara>0){g.save();g.globalAlpha=Math.min(1,OR.cara);bg('fin-orologio');g.restore()}
     if(OR.aperto>0){g.save();g.globalAlpha=Math.min(1,OR.aperto);bg('fin-orologio-aperto');g.restore()}
@@ -507,7 +504,7 @@ primo({id:'f-ora',tema:'fin-torre',
     if(OR.tsol>=2.4&&!OR.via){OR.via=true;s.sequenza(async()=>{St().ora=1;suono('ingranaggi',.5);await pausa(2.4);suono('campana',.8);await pausa(1.8);suono('campana',.8);await pausa(1.6);OR.g=1.3;A.sting('glitch');await pausa(1.8);
       OR.aperto=.01;suono('botola',.5);await pausa(1.4);await dialogo(s,[['INDIANA','Ha ripreso a camminare.'],['NICK','Lo sportello si è aperto. Dentro c\'è una pergamena.']]);vai(s,'f-manoscritto')})}},
   indietro:s=>vai(s,'f-meccanismo',{x:146,y:112,dir:'S'}),
-  entra(s){OR.via=false;OR.g=0;OR.aperto=0;OR.cara=0;OR.tsol=0;OR.asse=[null,null,null,null];OR.sel=null;OR.ang=[0,0,0,0,0,0];OR.conn=0;OR.aiuto=0;scn('fin-orologio-aperto');scn('fin-orologio');fadeTo(0,1.6);
+  entra(s){OR.via=false;OR.g=0;OR.aperto=0;OR.cara=0;OR.tsol=0;OR.asse=[null,null,null,null];OR.sel=null;OR.ang=[0,0,0,0,0,0];OR.conn=0;OR.aiuto=0;scn('fin-orologio-aperto');scn('fin-orologio');['ing_quadrante_r2','ing_lancetta_r2','ing_ruota0_r2','ing_ruota1_r2','ing_ruota2_r2','ing_ruota3_r2','ing_ruota4_r2'].forEach(n=>emb(n));fadeTo(0,1.6);
     s.sequenza(async()=>{await pausa(.6);await dialogo(s,[['INDIANA','Lo sportello sotto il quadrante si apre solo quando l\'orologio riparte. Il peso fa girare la prima ruota.'],
       ['NICK','E l\'ultima ruota muove le lancette. Ma in mezzo ne mancano quattro.'],['LARA','Nel cassetto ce ne sono cinque, di misure diverse. Ogni ruota deve toccare la vicina: dente dentro dente, senza spazio e senza incastrarsi.']])})},
   async tocco(s,x,y){if(OR.via)return;
