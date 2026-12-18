@@ -1840,7 +1840,7 @@ const TAB_SEG={a:[1,0,10,2.4],b:[10,1,2.4,10],c:[10,12,2.4,10],d:[1,21.6,10,2.4]
 const TAB_OK=[['a','c','d','e','f','g'],['b','c'],['a','b','d','e','g']];
 const TAB_ROTTO=()=>[['a','c','d','e','f','g'],[],['g']];   // (11 dic, Graziano) la riga del Centro funziona gia' (6'), e' rotta solo quella di Action (12')
 const TAB={cif:[],pos:[[168,30],[154,70],[170,70]],t:0,fl:0,ok:false,fine:false,errT:-9};
-const tabLeva={x:206,y:52,w:14,h:30};
+const tabLeva={x:215,y:48,w:13,h:24};   // (18 dic) montata sulla cornice di metallo a destra del tabellone (fascia x 215-228), non sospesa sul display
 registraScena({
   id:'c2-tabellone',inventario:true,sfondo:'img/scene/firenze-via-di-novoli-pioggia.png',
   area:[[0,0],[2,0],[2,2],[0,2]],suggerimento:'',senzaEtichette:true,ambiente:{stanza:0,vento:.35,pioggia:.35,fuoco:0},
@@ -1852,13 +1852,13 @@ registraScena({
     TAB.cif.forEach((on,k)=>{const [x0,y0]=TAB.pos[k];for(const [n,[x,y,w,h]] of Object.entries(TAB_SEG)){const acceso=on.includes(n);gg.fillStyle=acceso?amb:'#1d1408';gg.fillRect(x0+x,y0+y,w,h);if(acceso){gg.globalAlpha=.25;gg.fillRect(x0+x-.6,y0+y-.6,w+1.2,h+1.2);gg.globalAlpha=1}}});
     gg.fillStyle=amb;gg.fillRect(183,32,2,6);gg.fillRect(186,72,2,6);   // gli apici dei minuti
     if(TAB.fl>0){gg.globalAlpha=Math.min(.5,TAB.fl);gg.fillStyle=TAB.ok?'#ffd27a':'#ff5a40';gg.fillRect(22,16,176,88);gg.globalAlpha=1}
-    const L=tabLeva;if(TAB.ok)pdraw(gg,'tab_leva_giu',L.x+L.w/2,L.y+L.h-8,16);else pdraw(gg,'tab_leva_su',L.x+L.w/2,L.y+L.h/2,L.h);   // leva per confermare
-    gg.fillStyle='#9aa0aa';gg.font='5px monospace';gg.textAlign='center';gg.fillText('OK',L.x+L.w/2,L.y-4);
+    const L=tabLeva;if(TAB.ok)pdraw(gg,'tab_leva_giu',L.x+L.w/2+.11*L.h*.9,L.y+L.h-L.h*.25,L.h*.5);else pdraw(gg,'tab_leva_su',L.x+L.w/2,L.y+L.h/2,L.h);   // leva per confermare (la placca resta sulla cornice nei due stati)
+    gg.font='bold 5px monospace';gg.textAlign='center';gg.fillStyle='#000';gg.fillText('OK',L.x+L.w/2+.5,L.y-3.5);gg.fillStyle='#d8dce4';gg.fillText('OK',L.x+L.w/2,L.y-4);
     gg.fillStyle='rgba(230,225,205,.75)';gg.font='6px monospace';gg.textAlign='left';gg.fillText('◄ fermata',4,116);
     gg.restore()},
   aggiorna(s,dt){TAB.t+=dt;TAB.fl=Math.max(0,TAB.fl-dt*1.2);if(TAB.ok&&!TAB.fine&&TAB.t-TAB.tOk>2.2){TAB.fine=true;NOV.fase='risolto';NOV.risolto=true;s.vaiScena('c2-novoli')}},
   giu(s,x,y){if(TAB.ok||TAB.fine)return;const L=tabLeva;
-    if(x>=L.x-3&&x<=L.x+L.w+3&&y>=L.y-3&&y<=L.y+L.h+3){   // conferma
+    if(x>=L.x-5&&x<=L.x+L.w+5&&y>=L.y-6&&y<=L.y+L.h+5){   // conferma
       const giusto=TAB.cif.every((on,k)=>on.length===TAB_OK[k].length&&TAB_OK[k].every(q=>on.includes(q)));
       if(giusto){TAB.ok=true;TAB.tOk=TAB.t;TAB.fl=.8;A.sfx.take();try{A.tone(110,1.2,'sine',.06,110);A.tone(220,1.2,'sine',.025,220)}catch(e){}}   // il tabellone si riaccende con un ronzio
       else{TAB.fl=.6;A.sfx.no();TAB.cif=TAB_ROTTO()}return}
