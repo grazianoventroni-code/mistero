@@ -304,10 +304,8 @@ async function mac(s){const f=St();
   if(!f.mac){f.mac=1;await dialogo(s,[['MACGYVER','Non serve che parliate. So già tutto.'],['NICK','Davvero? Allora sai perché siamo qui.'],
     ['MACGYVER','Più o meno. Dite pure.'],
     ['NICK','L\'enigma dell\'arazzo ci ha mandati alle carte della Nazionale: dobbiamo trovare il libro indicato dalla segnatura.'],
-    ['MACGYVER','Ecco, appunto. Il libro c\'è. Ma è rimasto bloccato nel montacarichi del deposito, e il montacarichi funziona a contrappesi.'],
-    ['MACGYVER','Si sblocca col peso giusto. Sul banco ci sono quattro volumi: uno, rilegato con lastre di piombo, pesa più degli altri.'],
-    ['MACGYVER','Il piatto dei contrappesi, però, ha perso un perno.'],
-    ['NICK','Così non regge niente.'],
+    ['MACGYVER','Il libro che cercate è bloccato nel montacarichi del deposito.'],
+    ['MACGYVER','C\'è un complicato sistema di contrappesi, e qualcosa si è rotto.'],
     ['MACGYVER','Tieni questa. Ti può servire.']]);
     dai('graffetta');f.graffetta=1;await pausa(.6)}
   else await parla(s,'MACGYVER','Il montacarichi vi aspetta. Pronti?');
