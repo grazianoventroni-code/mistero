@@ -668,7 +668,7 @@ const SC=[
   {img:'tram-novoli-interno-pioggia',nome:'IL TRAM',let:'O',r:[112,8,18,24],falso(){R(120,4,1,6,'#2a1c10');ell(120,18,10,10,'#ffc850',.18);og('lanterna',115,9)},detto:'Una lanterna da baita, su un tram.'},
   {img:'firenze-palazzo-vecchio',nome:'PALAZZO VECCHIO',let:'X',r:[116,6,38,34],falso(){og4('antenna_grande',129,10)},detto:'Un\'antenna sulla torre di Arnolfo.'},
   {vero:'biblioteca-interno',img:'biblioteca-interno-tv_r1',nome:'LA BIBLIOTECA',let:'V',r:[21,70,26,22],falso(){},detto:'Un televisore in sala di lettura.'},
-  {img:'giorno-torre-vicolo',nome:'LA TORRE',let:'E',r:[30,72,36,28],falso(){og4('capra_muro',32,74)},detto:'Una capra legata al muro. Nel vicolo non c\'era.'},
+  {img:'giorno-torre-vicolo',nome:'LA TORRE',let:'E',r:[62,88,32,24],falso(){og4('capra_palo',62,89)},detto:'Una capra legata a un palo. Nel vicolo non c\'era.'},
   {vero:'treno-interno',img:'treno-interno-giorno_r1',nome:'IL TRENO',let:'T',r:[8,20,44,58],altri:[[66,34,34,38],[104,40,34,26],[176,38,30,30],[214,14,26,62]],falso(){},detto:'Fuori pioveva da quando siamo saliti.'}];
 const SHUF=[3,0,5,2,4,1],PAROLA='VORTEX';
 const SH={seq:[],err:0,metti:[],g:0};
