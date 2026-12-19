@@ -595,7 +595,10 @@ function arrivoTreno(gg,t){bg('treno-arrivo_r2');
   /* la nebbia che lo avvolge, via via piu' leggera */
   const [cx,cy]=P(240,100);alone(gg,cx,cy,10+150*s,.62*(1-vicino),'38,96,100');
   /* fumo dal camino: sbuffi che salgono e restano indietro */
-  const [fx,fy]=P(108,6);for(let k=0;k<9;k++){const a=((t*.75+k/9)%1),r=(3+a*15)*(s/s1)+1;alone(gg,fx+a*46*(s/s1)+Math.sin(k*2.3+t)*2*a,fy-a*24*(s/s1),r,.34*(1-a)*Math.min(1,t/1.2),'150,176,178')}
+  const [fx,fy]=P(108,6),vp=emb('fx_vapore_treno_r4');   // (19 dic) vapore illustrato (Gemini, 4 fotogrammi) al posto degli aloni
+  for(let k=0;k<9;k++){const a=((t*.75+k/9)%1),r=(3+a*15)*(s/s1)+1,px=fx+a*46*(s/s1)+Math.sin(k*2.3+t)*2*a,py=fy-a*24*(s/s1);
+    if(ok(vp)){gg.save();gg.imageSmoothingEnabled=false;gg.globalAlpha=Math.min(1,(1-a*.7)*.95*Math.min(1,t/1.2));const w=r*3.4,fr=Math.min(3,Math.floor(a*4));gg.drawImage(vp,fr*128,0,128,128,px-w*.65,py-w*.6,w,w);gg.restore()}
+    else alone(gg,px,py,r,.34*(1-a)*Math.min(1,t/1.2),'150,176,178')}
   /* il faro: alone nella nebbia e fascio verso chi guarda */
   gg.globalCompositeOperation='lighter';const [lx,ly]=P(75,23),tremo=1+.04*Math.sin(t*23)+.03*Math.sin(t*7.3),su=Math.min(1,t/.8);
   alone(gg,lx,ly,(9+88*s)*tremo,(.42+.2*(1-vicino))*su,'255,214,140');alone(gg,lx,ly,(2+14*s)*tremo,.9*su,'255,244,210');
@@ -735,7 +738,10 @@ scena({id:'f-trasf',tema:'fin-rivelazione',alChiuso:true,
     MONITOR.forEach(([x,y,w,h],i)=>{if(i<TF.spenti)spento(x,y,w,h,(TF.t-(TF.quando[i]||0))/.35);else if(TF.facce){const v=emb('nick_primo_piano_r1');if(ok(v)){g.save();g.beginPath();g.rect(x,y,w,h);g.clip();g.drawImage(v,x,y-1,w,w*v.naturalHeight/v.naturalWidth);g.globalAlpha=.3;R(x,y,w,h,'#20e070');g.restore()}}})},
   sotto(){if(TF.ombra>0&&!TF.flash){const k=TF.ombra;ell(150,112-34*k,13+4*Math.sin(TF.t*9),34*k+5,'#000',.9);ell(150,112-66*k,7,9*k+3,'#000',.9)}},
   sopra(){
-    if(TF.fumo>0)for(let i=0;i<26;i++){const k=((TF.t*.35+i/26)%1),x=150+Math.sin(i*5.1+TF.t)*23*k,y=112-k*80;ell(x,y,6+k*12,4+k*10,i%2?'#40484e':'#22282e',(1-k)*.5*TF.fumo)}
+    if(TF.fumo>0){const fu=emb('fx_fumo_prete_r4');   // (19 dic) fumo illustrato (Gemini, 4 fotogrammi) al posto delle ellissi
+      if(ok(fu)){g.save();g.imageSmoothingEnabled=false;for(let i=0;i<9;i++){const k=((TF.t*.3+i/9)%1),x=150+Math.sin(i*5.1+TF.t)*20*k,y=114-k*58,w=22+k*30,fr=Math.min(3,Math.floor(k*4));
+        g.globalAlpha=Math.min(1,(1-k*.65)*1.1*TF.fumo);g.drawImage(fu,fr*128,0,128,128,x-w/2,y-w*.96,w,w)}g.restore()}
+      else for(let i=0;i<26;i++){const k=((TF.t*.35+i/26)%1),x=150+Math.sin(i*5.1+TF.t)*23*k,y=112-k*80;ell(x,y,6+k*12,4+k*10,i%2?'#40484e':'#22282e',(1-k)*.5*TF.fumo)}}
     if(TF.g>0)glitch(TF.g);
     if(TF.lampi>0&&Math.random()<.12)velo(.55*TF.lampi,'#e8f4ff');
     if(TF.entra){const b=scn('hacker-cripta');if(ok(b)){g.save();g.imageSmoothingEnabled=false;g.drawImage(b,0,120,100,130,0,60,50,65);g.restore()}}   // baule e schermi a sinistra davanti al prete che entra
