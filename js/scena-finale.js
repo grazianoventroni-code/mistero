@@ -466,6 +466,11 @@ luogo({id:'f-meccanismo',tema:'fin-torre',alChiuso:true,sfondo:'img/scene/fin-me
   entra(s){fadeTo(0,1.2)}});
 
 /* ================= 14. IL CIMITERO ================= */
+/* (20 dic) freccia gialla lampeggiante che punta in basso, con la punta in (x,y) */
+function frecciaGiu(gg,x,y){if(Math.floor(performance.now()/450)%2!==0)return;const dy=Math.round(Math.sin(performance.now()/110)*1.5);
+  gg.save();gg.translate(x,y-14+dy);
+  for(const [c,o] of [['#05060a',1],['#ffd23a',0]]){gg.fillStyle=c;gg.beginPath();gg.moveTo(-3-o,0-o);gg.lineTo(3+o,0-o);gg.lineTo(3+o,6);gg.lineTo(7+o,6);gg.lineTo(0,14+o);gg.lineTo(-7-o,6);gg.lineTo(-3-o,6);gg.closePath();gg.fill()}
+  gg.restore()}
 const CIM={fr:false};
 luogo({id:'f-cimitero',tema:'fin-cimitero',sfondo:'img/scene/cimitero-tombe.png',superficie:'erba',
   ambiente:{stanza:0,vento:.35,foglie:.5,aria:.5,pioggia:0,fuoco:0},
@@ -667,6 +672,7 @@ luogo({id:'f-chiesa-fuori',tema:'fin-chiesa',pioggia:.5,sfondo:'img/scene/chiesa
   uscite:[{nome:'PORTONE',rect:[106,62,26,46],cammina:{x:119,y:109,dir:'N'},verso:'f-chiesa',arrivo:{x:112,y:118,dir:'N'}}],
   parla:{donna:async s=>parla(s,'LARA','Il portone è socchiuso. Ci aspettano.')},
   entra(s){fadeTo(0,1.2);if(!St().chiesaVista){St().chiesaVista=1;s.sequenza(async()=>{await pausa(.6);await dialogo(s,[['NICK','Il simbolo del sogno non c\'è. Ma la chiesa è proprio quella.'],['LARA','Entriamo, prima di ripensarci.']])})}}});
+const CH={fr:false};
 luogo({id:'f-chiesa',tema:'fin-chiesa',alChiuso:true,sfondo:'img/scene/fin-chiesa-interno_r2.png',
   disegnaSfondo(){bg(St().botola?'fin-chiesa-botola_r2':'fin-chiesa-interno_r2')},
   partenza:{x:112,y:118,dir:'N'},attori:[GEO(94,117,'N')],area:[[88,103],[128,103],[128,119],[78,119]],rif:[108,1.3],
@@ -675,7 +681,8 @@ luogo({id:'f-chiesa',tema:'fin-chiesa',alChiuso:true,sfondo:'img/scene/fin-chies
     {nome:'ALTARE',rect:[102,70,36,28],cammina:{x:120,y:104,dir:'N'},usa:async s=>{if(St().botola)vai(s,'f-cripta',{x:60,y:116,dir:'E'});else vai(s,'f-rosone')}},
     {nome:'PANCHE',rect:[150,82,44,22],cammina:{x:156,y:114,dir:'E'},usa:async s=>parla(s,'NICK','Panche vuote. Non c\'è polvere: qualcuno le usa.')}],
   parla:{donna:async s=>parla(s,'LARA',St().botola?'La botola è aperta. Scendiamo.':'La luce entra dal rosone. Cominciamo da lì.')},
-  entra(s){fadeTo(0,1.2);suono('organo',.35);if(!St().navata){St().navata=1;s.sequenza(async()=>{await pausa(.6);await dialogo(s,[['NICK','Un piatto d\'argento, un leggio, una lanterna. Tre cose che riflettono.'],['LARA','E per terra un disegno a quattro petali.']])})}}});
+  sopra(gg){if(CH.fr&&!St().botola&&!St().rosVisto)frecciaGiu(gg,121,22)},
+  entra(s){fadeTo(0,1.2);suono('organo',.35);CH.fr=!!St().navata;if(!St().navata){St().navata=1;s.sequenza(async()=>{await pausa(.6);await dialogo(s,[['NICK','Un piatto d\'argento, un leggio, una lanterna. Tre cose che riflettono.'],['LARA','E per terra un disegno a quattro petali.'],['LARA','La luce arriva dal rosone, lassù. Tocca il rosone e guarda da vicino.']]);CH.fr=true})}}});
 
 /* ================= 22. IL ROSONE E I TRE SPECCHI ================= */
 const RO={p:1,l:1,accesi:[],err:0,flash:0,aperta:false};
@@ -692,12 +699,15 @@ primo({id:'f-rosone',tema:'fin-chiesa',
     for(let i=0;i<4;i++)petaloR(i,RO.accesi.includes(i));
     const P=[66,92],L=[175,90],sp=spot(),al=.22+.05*Math.sin(performance.now()/200);
     fascio([120,37],P,2.4,al);fascio(P,L,1.6,al);fascio(L,sp,1.6,al+.12);ell(P[0],P[1],5,1.6,'#e8f4ff',.5);ell(L[0],L[1],4,1.8,'#e8f4ff',.45);
-    ell(sp[0],sp[1],6+RO.flash*8,2.6+RO.flash*4,'#ffffff',.4+RO.flash*.4);if(RO.flash>0)ell(136,101,3,4,'#fff6c0',.85)},
+    ell(sp[0],sp[1],6+RO.flash*8,2.6+RO.flash*4,'#ffffff',.4+RO.flash*.4);if(RO.flash>0)ell(136,101,3,4,'#fff6c0',.85);
+    /* (20 dic) numeri 1-4 accanto ai petali: l'ordine in cui accenderli; frecce sui tre comandi finche' non si tocca niente */
+    [['1',98,93],['2',119,80],['3',139,93],['4',119,106]].forEach(([n,x,y],i)=>{if(!RO.accesi.includes(i))txt(n,x,y,'#ffe9a0')});
+    if(!RO.toccato){frecciaGiu(g,67,84);frecciaGiu(g,176,82);frecciaGiu(g,136,92)}},
   aggiorna(s,dt){if(RO.flash>0)RO.flash=Math.max(0,RO.flash-dt*2)},
   indietro:s=>vai(s,'f-chiesa',{x:120,y:106,dir:'S'}),
-  entra(s){RO.p=1;RO.l=1;RO.accesi=[];RO.flash=0;RO.aperta=false;scn('fin-chiesa-botola_r2');fadeTo(0,1.6);s.sequenza(async()=>{await pausa(.8);
-    await dialogo(s,[['NICK','Giro il piatto d\'argento e il leggio e porto la luce su un petalo, attorno alla botola. Poi tocco la lanterna per fissarlo.'],['LARA','Sul pavimento c\'è scritto: «Segui il giorno».']])})},
-  async tocco(s,x,y){if(RO.aperta)return;
+  entra(s){St().rosVisto=1;RO.toccato=false;RO.p=1;RO.l=1;RO.accesi=[];RO.flash=0;RO.aperta=false;scn('fin-chiesa-botola_r2');fadeTo(0,1.6);s.sequenza(async()=>{await pausa(.8);
+    await dialogo(s,[['LARA','Sul pavimento c\'è scritto: «Segui il giorno».'],['LARA','Alba, mezzogiorno, tramonto, notte: come sulle lapidi. I petali sono numerati: sinistra, alto, destra, basso.'],['NICK','Il piatto e il leggio girano il fascio di luce. Quando è sul petalo giusto, tocco la lanterna per accenderlo.']])})},
+  async tocco(s,x,y){if(RO.aperta)return;if(dentro(x,y,[54,86,26,30])||dentro(x,y,[164,84,24,32])||dentro(x,y,[126,94,20,22]))RO.toccato=true;
     if(dentro(x,y,[54,86,26,30])){RO.p=(RO.p+1)%3;sfx.clic();return}
     if(dentro(x,y,[164,84,24,32])){RO.l=(RO.l+1)%3;sfx.clic();return}
     if(dentro(x,y,[126,94,20,22])){RO.flash=1;sfx.thud();const [p,l]=ORDR[RO.accesi.length];
@@ -705,7 +715,7 @@ primo({id:'f-rosone',tema:'fin-chiesa',
         if(RO.accesi.length===4){await pausa(1.2);suono('botola',.9);RO.aperta=true;St().botola=1;A.sting('simbolo');await pausa(2.4);
           await parla(s,'LARA','Si è aperta. C\'è una scala.');vai(s,'f-cripta',{x:60,y:116,dir:'E'})}}
       else{RO.accesi=[];RO.err++;sfx.no();await parla(s,'NICK','Si è spento tutto.');
-        if(RO.err>=2)await parla(s,'LARA','Come sulle lapidi: il gallo, il sole alto, le campane, la lanterna. A sinistra, in cima, a destra, in basso.')}
+        if(RO.err>=2)await parla(s,'LARA','Segui i numeri: 1 a sinistra, 2 in alto, 3 a destra, 4 in basso.')}
       return}}});
 
 /* ================= 23. LA CRIPTA ================= */
