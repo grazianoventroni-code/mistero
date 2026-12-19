@@ -700,6 +700,13 @@ function fascio(a,b,w,al){const im=emb('fx_fascio_r4');   // (19 dic) fascio ill
   if(!ok(im)){g.save();g.globalAlpha=al;g.strokeStyle='#cfe8ff';g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();g.restore();return}
   const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),h=w*5;g.save();g.translate(a[0],a[1]);g.rotate(Math.atan2(dy,dx));g.globalCompositeOperation='lighter';g.globalAlpha=Math.min(1,al*2.4);g.imageSmoothingEnabled=false;g.drawImage(im,0,-h/2,L,h);g.restore()}
 const roPiatto=()=>RO_PT;
+/* (21 dic) niente tempi ne' azzeramenti: la mattonella si accende quando il fascio ci arriva nel turno giusto; una sbagliata fa solo un suono */
+async function roControlla(s){const i=ORDR.findIndex(([p,l])=>p===RO.p&&l===RO.l);
+  if(i<0||RO.accesi.includes(i)||RO.aperta)return;
+  if(i!==RO.accesi.length){sfx.no();return}
+  RO.flash=1;sfx.thud();RO.accesi.push(i);A.sting('scoperta',.5);
+  if(RO.accesi.length===4){await pausa(1.2);suono('botola',.9);RO.aperta=true;St().botola=1;A.sting('simbolo');await pausa(2.4);
+    await parla(s,'LARA','Si è aperta. C\'è una scala.');vai(s,'f-cripta',{x:60,y:116,dir:'E'})}}
 primo({id:'f-rosone',tema:'fin-chiesa',
   disegna(){bg(RO.aperta?'fin-chiesa-botola_r3':'fin-chiesa-interno_r3');
     if(RO.aperta)return;
@@ -720,19 +727,7 @@ primo({id:'f-rosone',tema:'fin-chiesa',
     },
   aggiorna(s,dt){if(RO.flash>0)RO.flash=Math.max(0,RO.flash-dt*2);
     if(RO.dr===1&&performance.now()-RO.drT>1300){RO.dr=2;St().drappoGiu=1}
-    if(!RO.pos||RO.aperta||s.occupato||RO.lock)return;
-    /* la luce deve restare ferma su una mattonella per accenderla */
-    const i=ORDR.findIndex(([p,l])=>p===RO.p&&l===RO.l),n=performance.now();
-    if(i!==RO.qI){RO.qI=i;RO.qT=n;return}
-    if(i<0||RO.accesi.includes(i)||n-RO.qT<900)return;
-    RO.lock=true;RO.flash=1;sfx.thud();
-    s.sequenza(async()=>{
-      if(i===RO.accesi.length){RO.accesi.push(i);A.sting('scoperta',.5);
-        if(RO.accesi.length===4){await pausa(1.2);suono('botola',.9);RO.aperta=true;St().botola=1;A.sting('simbolo');await pausa(2.4);
-          await parla(s,'LARA','Si è aperta. C\'è una scala.');vai(s,'f-cripta',{x:60,y:116,dir:'E'});return}}
-      else{RO.accesi=[];RO.err++;sfx.no();await parla(s,'NICK','Le mattonelle si sono spente.');
-        if(RO.err>=2)await parla(s,'LARA','La pergamena dice: come il sole, dall\'alba alla notte.')}
-      RO.lock=false})},
+    },
   indietro:s=>vai(s,'f-chiesa',{x:120,y:106,dir:'S'}),
   entra(s){St().rosVisto=1;RO.toccato=false;RO.p=1;RO.l=1;RO.accesi=[];RO.flash=0;RO.aperta=false;RO.dr=0;RO.pos=false;RO.drag=null;RO.qI=-1;RO.lock=false;RO.err=0;
     scn('fin-chiesa-botola_r3');fadeTo(0,1.6);RO.dr=St().drappoGiu?2:0},
@@ -746,8 +741,8 @@ primo({id:'f-rosone',tema:'fin-chiesa',
         await pausa(1.5);await parla(s,'NICK','La luce cade in basso a sinistra.')}
       return}
     if(RO.dr!==2||!RO.pos)return;
-    if(dentro(x,y,[52,82,30,26])){RO.p=(RO.p+1)%3;sfx.clic();return}
-    if(dentro(x,y,[164,70,24,30])){RO.l=(RO.l+1)%3;sfx.clic();return}}});
+    if(dentro(x,y,[52,82,30,26])){RO.p=(RO.p+1)%3;sfx.clic();await roControlla(s);return}
+    if(dentro(x,y,[164,70,24,30])){RO.l=(RO.l+1)%3;sfx.clic();await roControlla(s);return}}});
 
 /* ================= 23. LA CRIPTA ================= */
 luogo({id:'f-cripta',tema:'fin-cripta',alChiuso:true,sfondo:'img/scene/hacker-cripta.png',
