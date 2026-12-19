@@ -1893,7 +1893,7 @@ const panBitX=k=>120+(k-2.5)*20;
 PAN.img.src='img/scene/pannello-aperto.png';
 const panP=()=>PAN.prove[PAN.r];
 const PIM={};function pim(n){return PIM[n]||(PIM[n]=Object.assign(new Image(),{src:'img/emb/'+n+'_r1.png'}))}   // (18 dic) pezzi del pannello illustrati: viti, spine, simboli, numeri, cacciavite
-['tab_cassa','tab_leva_su','tab_leva_giu','cartello_orari','lk_rotella','polaroid_vuota','chiavi_ponte','terriccio','pan_coperchio'].forEach(pim);
+['pan_cavo0','pan_cavo1','pan_cavo2','pan_cavo3','pan_presa0','pan_presa1','pan_presa2','pan_presa3','tab_cassa','tab_leva_su','tab_leva_giu','cartello_orari','lk_rotella','polaroid_vuota','chiavi_ponte','terriccio','pan_coperchio'].forEach(pim);
 function pdraw(gg,n,cx,cy,h){const i=pim(n);if(!(i.complete&&i.naturalWidth))return;const w=h*i.naturalWidth/i.naturalHeight;gg.drawImage(i,cx-w/2,cy-h/2,w,h)}
 function panTesta(gg,k,x,y,r,metal,hole){pdraw(gg,'pan_vite'+k,x,y,r*2+1)}
 function panCoperchio(gg,s,dy){gg.save();gg.translate(0,dy);
@@ -1914,9 +1914,10 @@ function panPunta(gg,x,y,ghost,sc){sc=sc||1;gg.save();gg.globalAlpha=ghost?.3:1;
   const i=pim('pan_cacciavite');if(i.complete&&i.naturalWidth){const h=21,w=h*i.naturalWidth/i.naturalHeight;gg.drawImage(i,x-w/2,y-h+1.5,w,h)}gg.restore()}
 const panBersaglio=i=>panP().presa.indexOf(panP().regola[i]);   // presa giusta del cavo i
 function panSim(gg,k,x,y,r,fill,out){if(fill==='#7be07b'){gg.beginPath();gg.arc(x,y,r*1.3,0,Math.PI*2);gg.fillStyle='rgba(120,230,120,.55)';gg.fill()}pdraw(gg,'pan_sim'+k,x,y,r*2.4)}
-function panCavo(gg,ax,ay,bx,by,col){const d=Math.hypot(bx-ax,by-ay);if(d>1.5){const mx=(ax+bx)/2,my=(ay+by)/2+Math.min(20,d*.26);
-    gg.lineCap='round';gg.lineJoin='round';
-    for(const [w,c,dx,dy] of [[3.6,'#0c0e16',0,0],[2.3,col,0,0],[.7,'rgba(255,255,255,.4)',-.5,-.6]]){gg.beginPath();gg.moveTo(ax+dx,ay+dy);gg.quadraticCurveTo(mx+dx,my+dy,bx+dx,by+dy);gg.strokeStyle=c;gg.lineWidth=w;gg.stroke()}}
+function panCavo(gg,ax,ay,bx,by,col){const d=Math.hypot(bx-ax,by-ay);const ci=Math.max(0,PAN.col.indexOf(col)),im=pim('pan_cavo'+ci);   // (19 dic) cavo illustrato, steso lungo la curva a fette
+  if(d>1.5&&im.complete&&im.naturalWidth){const mx=(ax+bx)/2,my=(ay+by)/2+Math.min(20,d*.26),N=Math.max(6,Math.ceil(d/1.2)),sw=im.naturalWidth/N,h=4.4;
+    for(let i=0;i<N;i++){const t=(i+.5)/N,u=1-t,x=u*u*ax+2*u*t*mx+t*t*bx,y=u*u*ay+2*u*t*my+t*t*by,dx=2*u*(mx-ax)+2*t*(bx-mx),dy=2*u*(my-ay)+2*t*(by-my);
+      gg.save();gg.translate(x,y);gg.rotate(Math.atan2(dy,dx));gg.drawImage(im,i*sw,0,sw+.6,im.naturalHeight,-(d/N)/2-.2,-h/2,d/N+.8,h);gg.restore()}}
   pdraw(gg,'pan_spina'+Math.max(0,PAN.col.indexOf(col)),bx,by,11)}   // spina illustrata
 function panReset(){PAN.cav=PAN.col.map((c,i)=>({x:PAN.lx,y:PAN.ys[i],on:-1}));PAN.sp=[];PAN.stato='gioca';PAN.tS=0;PAN.fl=0;PAN.drag=-1;PAN.next=0}
 function panPresa(x,y){let b=-1,bd=12;for(let j=0;j<4;j++){const d=Math.hypot(x-PAN.rx,y-PAN.ys[j]);if(d<bd){bd=d;b=j}}return b}
@@ -1940,7 +1941,7 @@ registraScena({
     // prova 3: buio, si vede solo dove punta la torcia (il dito)
     if(P.buio&&!ok){const l=PAN.luce,gr=gg.createRadialGradient(l.x,l.y,12,l.x,l.y,43);gr.addColorStop(0,'rgba(4,5,9,0)');gr.addColorStop(1,'rgba(4,5,9,.975)');gg.fillStyle=gr;gg.fillRect(0,0,W,H)}
     // anelli colorati delle prese di sinistra (da dove partono i cavi)
-    for(let i=0;i<4;i++){gg.beginPath();gg.arc(PAN.lx,PAN.ys[i],9.6,0,Math.PI*2);gg.strokeStyle=PAN.col[i];gg.lineWidth=1.7;gg.globalAlpha=.9;gg.stroke();gg.globalAlpha=1}
+    for(let i=0;i<4;i++)pdraw(gg,'pan_presa'+i,PAN.lx,PAN.ys[i],21)
     // presa di destra evidenziata quando una spina e' vicina
     if(PAN.drag>=0){const c=PAN.cav[PAN.drag],j=panPresa(c.x,c.y);if(j>=0){gg.beginPath();gg.arc(PAN.rx,PAN.ys[j],10.6,0,Math.PI*2);gg.strokeStyle='rgba(255,255,255,'+(.5+.3*Math.sin(s.t*10))+')';gg.lineWidth=1.2;gg.stroke()}}
     // cavi: prima quelli fermi, poi quello trascinato

@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <script>/* (12 nov) pulizia: a ogni versione nuova si tolgono service worker e memoria vecchi e si ricarica una volta.
    Un service worker rimasto da versioni precedenti serviva script e indice delle voci superati (le voci non si sentivano). BUILD0 lo aggiorna pubblica.py. */
-(function(){var BUILD0='18 dic 19:40';try{if(!('serviceWorker' in navigator)||localStorage.getItem('mistero-build')===BUILD0)return;localStorage.setItem('mistero-build',BUILD0);window.__pulizia=1;
+(function(){var BUILD0='19 dic 08:45';try{if(!('serviceWorker' in navigator)||localStorage.getItem('mistero-build')===BUILD0)return;localStorage.setItem('mistero-build',BUILD0);window.__pulizia=1;
  var t=setTimeout(function(){location.reload()},4000);
  Promise.all([navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}),
    window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0]).then(function(){clearTimeout(t);location.reload()},function(){clearTimeout(t);location.reload()})}catch(e){}})();</script>
@@ -81,13 +81,13 @@ button:active{background:#1a2438;transform:translate(1px,1px)}
 <div id="probe" style="position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"></div>
 <div id="rot"><i></i><div>RUOTA IL TELEFONO<br>IN ORIZZONTALE</div></div>
 
-<script src="js/motore.js?v=18dic1940"></script>
-<script src="js/scena-demo.js?v=18dic1940"></script>
-<script src="js/scena-tutti.js?v=18dic1940"></script>
-<script src="js/scena-ramones.js?v=18dic1940"></script>
-<script src="js/scena-capitolo2.js?v=18dic1940"></script>
-<script src="js/musiche-finale.js?v=18dic1940"></script>
-<script src="js/scena-finale.js?v=18dic1940"></script>
+<script src="js/motore.js?v=19dic0845"></script>
+<script src="js/scena-demo.js?v=19dic0845"></script>
+<script src="js/scena-tutti.js?v=19dic0845"></script>
+<script src="js/scena-ramones.js?v=19dic0845"></script>
+<script src="js/scena-capitolo2.js?v=19dic0845"></script>
+<script src="js/musiche-finale.js?v=19dic0845"></script>
+<script src="js/scena-finale.js?v=19dic0845"></script>
 <script>
 (()=>{
 "use strict";
@@ -636,7 +636,7 @@ const IMG_DREAM=[mkImg('img/emb/img_dream_0.png'),mkImg('img/emb/img_dream_1.png
 const IMG_WOMAN=mkImg('img/emb/img_woman.png');
 const IMG_CAB=mkImg('img/emb/img_cab.png');
 /* sprite degli oggetti (generati da riferimenti, ridotti): sostituiscono quelli a codice */
-const SPRI={'palla_carta':mkImg('img/emb/spr_palla_carta.png'),'book_open_big':mkImg('img/emb/spr_book_open_big_r2.png'),'book_locked':mkImg('img/emb/spr_book_locked_r2.png'),'book_locked_small':mkImg('img/emb/spr_book_locked_small_r2.png'),'book_open':mkImg('img/emb/spr_book_open_r2.png'),'candle_lit':mkImg('img/emb/spr_candle_lit_r2.png'),'candle_lit_big':mkImg('img/emb/spr_candle_lit_big_r2.png'),'candle_unlit_big':mkImg('img/emb/spr_candle_unlit_big_r2.png'),'candle_unlit_mid':mkImg('img/emb/spr_candle_unlit_mid_r2.png'),'comic':mkImg('img/emb/spr_comic.png'),'comic_small':mkImg('img/emb/spr_comic_small.png'),'key':mkImg('img/emb/spr_key.png'),'key_small':mkImg('img/emb/spr_key_small.png'),'matchbox':mkImg('img/emb/spr_matchbox_r2.png'),'matchbox_small':mkImg('img/emb/spr_matchbox_small_r2.png'),'matchburn':mkImg('img/emb/spr_matchburn.png'),'symbol':mkImg('img/emb/spr_symbol_r2.png')};
+const SPRI={'palla_carta':mkImg('img/emb/spr_palla_carta.png'),'book_open_big':mkImg('img/emb/spr_book_open_big_r3.png'),'book_locked':mkImg('img/emb/spr_book_locked_r2.png'),'book_locked_small':mkImg('img/emb/spr_book_locked_small_r2.png'),'book_open':mkImg('img/emb/spr_book_open_r2.png'),'candle_lit':mkImg('img/emb/spr_candle_lit_r2.png'),'candle_lit_big':mkImg('img/emb/spr_candle_lit_big_r2.png'),'candle_unlit_big':mkImg('img/emb/spr_candle_unlit_big_r2.png'),'candle_unlit_mid':mkImg('img/emb/spr_candle_unlit_mid_r2.png'),'comic':mkImg('img/emb/spr_comic.png'),'comic_small':mkImg('img/emb/spr_comic_small.png'),'key':mkImg('img/emb/spr_key.png'),'key_small':mkImg('img/emb/spr_key_small.png'),'matchbox':mkImg('img/emb/spr_matchbox_r2.png'),'matchbox_small':mkImg('img/emb/spr_matchbox_small_r2.png'),'matchburn':mkImg('img/emb/spr_matchburn.png'),'symbol':mkImg('img/emb/spr_symbol_r2.png')};
 const IMG_LOG=mkImg('img/emb/img_log_r2.png');
 const IMG_TREES=['img/emb/img_trees_0.png','img/emb/img_trees_1.png','img/emb/img_trees_2.png','img/emb/img_trees_3.png','img/emb/img_trees_4.png'].map(mkImg);
 const TREEC={};
@@ -1181,14 +1181,12 @@ function fusTex(kind){const im=FUS_IMG[kind],k='f'+kind;if(FUS_IMG.cv[k]&&FUS_IM
   const c=document.createElement('canvas'),ok=im.complete&&im.naturalWidth>0;c.width=ok?im.naturalWidth:24;c.height=ok?im.naturalHeight:8;if(ok){c.getContext('2d').drawImage(im,0,0)}FUS_IMG.cv[k]={c,ok};return c}
 const CU={id:null,t0:0},CU_BOOK={x:56,y:12,w:128,h:86};   // area del libro in primo piano (110x70 al centro, con margine)
 /* cestino: palla di carta in primo piano -> si apre e svela la chiave -> la chiave va nell'inventario */
+const CARTA=mkImg('img/emb/carta_spiegata_r1.png');
 function paintPaper(){
   if(S.paperStage===0){const cx=120,cy=58;
     ell(cx,cy+25,26,4,'#000',.45);const pi=SPRI.palla_carta;if(pi.complete&&pi.naturalWidth)g.drawImage(sprTex('palla_carta'),cx-30,cy-27)}
-  else{const x0=66,y0=14,w=108,h=84;
-    g.globalAlpha=.4;R(x0+3,y0+4,w,h,'#000');g.globalAlpha=1;
-    R(x0-1,y0-1,w+2,h+2,'#6a6250');R(x0,y0,w,h,'#e6dec4');
-    for(let i=0;i<9;i++)R(x0+8+hash(i)*6,y0+8+i*8,40+hash(i+4)*50,1,'#b5ab90');
-    for(const [x1,y1,x2,y2] of [[10,6,30,18],[70,40,100,34],[20,60,60,72],[80,14,96,40]])line(x0+x1,y0+y1,x0+x2,y0+y2,'#cfc6aa',1);
+  else{const x0=66,y0=14,w=108,h=84;   // (19 dic) foglio illustrato
+    ell(x0+w/2+2,y0+h-2,w*.5,5,'#000',.4);if(CARTA.complete&&CARTA.naturalWidth)g.drawImage(CARTA,x0-4,y0-4,w+8,h+8);
     if(S.paperStage===1){{const kt=sprTex('key');g.drawImage(kt,Math.round(x0+w/2-kt.width/2),Math.round(y0+h/2-kt.height/2))}}}}
 const PAPER_KEY={x:98,y:32,w:44,h:48},PAPER_BALL={x:90,y:31,w:60,h:54};
 function paperTap(x,y){
@@ -1304,19 +1302,12 @@ function drawIDrag(){
 
 /* libro aperto: due pagine con righe di una scrittura inventata e il simbolo al centro, tutto in inchiostro senape */
 const INK='#6a4208';   // (18 nov) inchiostro piu' scuro: testo e simbolo leggibili sulla pergamena
-function glyph(x,y,sd){const st=Math.floor(hash(sd*1.7)*5);
-  for(let j=0;j<5;j++)for(let i=0;i<3;i++){const h=hash(sd*3.1+i*7+j*13);if(h>.5||(i===1&&j===st)||(j===0&&i!==1&&h>.3))R(x+i,y+j,1,1,INK)}}
-function runeLine(x0,x1,y,sd){let x=x0,w=0;
-  while(x<x1-3){const n=2+Math.floor(hash(sd+w*5.3)*4);
-    for(let k=0;k<n&&x<x1-3;k++){glyph(x,y,sd*17+w*31+k);x+=4}
-    x+=3;w++}}
 function paintBook(){
   const im=SPRI.book_open_big;if(!(im.complete&&im.naturalWidth))return;
   const bx=41,by=3,bo=sprTex('book_open_big');g.drawImage(bo,bx,by,lw(bo),lh(bo));
-  for(let i=0;i<10;i++)runeLine(bx+24,bx+(i%4===3?58:68),by+13+i*7,i+1);           // pagina sinistra
-  runeLine(bx+96,bx+126,by+13,41);runeLine(bx+101,bx+121,by+20,43);                  // pagina destra: titolo
-  {const sy=sprTex('symbol');g.drawImage(sy,bx+98,by+28,lw(sy),lh(sy))}                // simbolo al centro (28 px logici, a risoluzione doppia)
-  for(let i=0;i<3;i++)runeLine(bx+88,bx+(i===2?118:134),by+62+i*7,60+i)}
+  // (19 dic) la scrittura runica e' ora dipinta nell'immagine del libro (r3), non piu' disegnata col codice
+  {const sy=sprTex('symbol');g.drawImage(sy,bx+95,by+31,lw(sy),lh(sy))}                // simbolo al centro (28 px logici, a risoluzione doppia)
+}
 function drawCU(){
   if(!CU.id)return;const it=ITEMS[CU.id],t=itemTex(CU.id),a=sm((NOW-CU.t0)/.22);
   g.globalAlpha=.82*a;R(0,0,W,H,'#05070c');g.globalAlpha=a;
@@ -2264,7 +2255,7 @@ document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(SILENT_EL)SILENT_EL.pause()}else if(AU.ctx)unmuteSilentSwitch();if(AU.ctx){if(document.hidden)AU.ctx.suspend();else AU.ctx.resume()}});
 
 /* aggiornamento automatico: se sul server c'e' una versione piu' nuova di questa, ricarica una volta (cancella anche le copie salvate) */
-const BUILD='18 dic 19:40';
+const BUILD='19 dic 08:45';
 {const ve=document.getElementById('ver');if(ve)ve.textContent='v. '+BUILD;
  if(location.protocol.startsWith('http')){
   fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{

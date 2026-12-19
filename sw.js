@@ -1,7 +1,7 @@
 // Service worker: il gioco funziona offline.
 // - i file del gioco (immagini, audio, icone) sono salvati alla prima apertura (sempre scaricati freschi: cache reload) e serviti dalla memoria del telefono;
 // - la pagina, gli script (.js), gli indici (.json) e questo file si chiedono prima alla rete (cosi' gli aggiornamenti arrivano subito) e, senza rete, si usa la copia salvata.
-const VERSION = "18 dic 19:40";
+const VERSION = "19 dic 08:45";
 const CACHE = "mistero-" + VERSION;
 const FILES = [
   "./",
@@ -685,6 +685,7 @@ const FILES = [
   "img/emb/capra_cariche_r2.png",
   "img/emb/capra_mangia_r1.png",
   "img/emb/capra_tesa_r1.png",
+  "img/emb/carta_spiegata_r1.png",
   "img/emb/cartello_orari_r1.png",
   "img/emb/cartolina_budoni_r1.png",
   "img/emb/cartolina_nuoro_r1.png",
@@ -954,12 +955,20 @@ const FILES = [
   "img/emb/pallone_r1.png",
   "img/emb/pallone_r2.png",
   "img/emb/pan_cacciavite_r1.png",
+  "img/emb/pan_cavo0_r1.png",
+  "img/emb/pan_cavo1_r1.png",
+  "img/emb/pan_cavo2_r1.png",
+  "img/emb/pan_cavo3_r1.png",
   "img/emb/pan_coperchio_r1.png",
   "img/emb/pan_freccia_r1.png",
   "img/emb/pan_num1_r1.png",
   "img/emb/pan_num2_r1.png",
   "img/emb/pan_num3_r1.png",
   "img/emb/pan_num4_r1.png",
+  "img/emb/pan_presa0_r1.png",
+  "img/emb/pan_presa1_r1.png",
+  "img/emb/pan_presa2_r1.png",
+  "img/emb/pan_presa3_r1.png",
   "img/emb/pan_sim0_r1.png",
   "img/emb/pan_sim1_r1.png",
   "img/emb/pan_sim2_r1.png",
@@ -1012,6 +1021,7 @@ const FILES = [
   "img/emb/spr_book_locked_r2.png",
   "img/emb/spr_book_locked_small_r2.png",
   "img/emb/spr_book_open_big_r2.png",
+  "img/emb/spr_book_open_big_r3.png",
   "img/emb/spr_book_open_r2.png",
   "img/emb/spr_candle_lit_big_r2.png",
   "img/emb/spr_candle_lit_r2.png",
