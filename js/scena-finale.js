@@ -628,7 +628,9 @@ const ORDR=[[0,1],[1,0],[2,1],[1,2]];
 const spot=()=>[120+(RO.p-1)*14,95+(RO.l-1)*7.4];
 function petaloR(i,acc){const [p,l]=ORDR[i],x=120+(p-1)*14,y=95+(l-1)*7.4,im=emb('fx_bagliore_candela_r1');   // (19 dic) alone illustrato (Gemini), schiacciato in prospettiva sul pavimento
   if(!ok(im))return;g.save();g.globalCompositeOperation='lighter';g.globalAlpha=acc?.9:.18;const w=acc?26:15,h=acc?11:6;g.drawImage(im,x-w/2,y-h/2,w,h);g.restore()}
-function fascio(a,b,w,al){g.save();g.globalAlpha=al;g.strokeStyle='#cfe8ff';g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();g.restore()}
+function fascio(a,b,w,al){const im=emb('fx_fascio_r4');   // (19 dic) fascio illustrato (Gemini), steso lungo il segmento a-b in additivo
+  if(!ok(im)){g.save();g.globalAlpha=al;g.strokeStyle='#cfe8ff';g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();g.restore();return}
+  const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),h=w*5;g.save();g.translate(a[0],a[1]);g.rotate(Math.atan2(dy,dx));g.globalCompositeOperation='lighter';g.globalAlpha=Math.min(1,al*2.4);g.imageSmoothingEnabled=false;g.drawImage(im,0,-h/2,L,h);g.restore()}
 primo({id:'f-rosone',tema:'fin-chiesa',
   disegna(){bg(RO.aperta?'fin-chiesa-botola_r2':'fin-chiesa-interno_r2');
     if(RO.aperta)return;
@@ -670,11 +672,16 @@ const SC=[
 const SHUF=[3,0,5,2,4,1],PAROLA='VORTEX';
 const SH={seq:[],err:0,metti:[],g:0};
 const posM=k=>[8+(k%3)*76,14+Math.floor(k/3)*46];
-function monitor(k,i,num){const [x,y]=posM(k);R(x-3,y-3,78,41,'#2a2e34');R(x-2,y-2,76,39,'#11151a');const im=scn(SC[i].vero||SC[i].img);if(ok(im))g.drawImage(im,x,y,72,36);
-  g.save();g.globalAlpha=.2;for(let j=y;j<y+36;j+=2)R(x,j,72,1,'#001a0c');g.restore();og('monitor',x-3,y-3,78,43);
-  if(num){R(x,y,9,9,'#000');txt(String(num),x+3,y+2,'#70f0a0')}}
+function monitor(k,i,num){const [x,y]=posM(k),hx=x+5,hy=y+2.5;   // (19 dic) cornice illustrata (Gemini) al posto dei rettangoli tracciati; lo schermo e' il buco 62x31
+  const im=scn(SC[i].vero||SC[i].img);if(ok(im))g.drawImage(im,hx,hy,62,31);
+  g.save();g.globalAlpha=.2;for(let j=hy;j<hy+31;j+=2)R(hx,j,62,1,'#001a0c');g.restore();
+  const bz=emb('fin_monitor_r4');if(ok(bz)){g.save();g.imageSmoothingEnabled=false;g.drawImage(bz,x-.12,y-3.06,bz.naturalWidth/4,bz.naturalHeight/4);g.restore()}else{R(x-3,y-3,78,41,'#2a2e34');R(hx,hy,62,31,'#11151a')}
+  og('monitor',x-3,y-3,78,43);
+  if(num){R(hx,hy,9,9,'#000');txt(String(num),hx+3,hy+2,'#70f0a0')}}
 const SLOT=h=>{const a=h*Math.PI/3;return [120+Math.sin(a)*40,52-Math.cos(a)*32]};
-function casella(x,y,l,acc){R(x-7,y-7,15,15,acc?'#70f0a0':'#3a7a58');R(x-6,y-6,13,13,'#04120a');if(l)txt(l,x-2,y-4,'#a8ffc8',2)}
+function casella(x,y,l,acc){const im=emb(acc?'fin_casella_on_r4':'fin_casella_off_r4');   // (19 dic) tasto illustrato (Gemini)
+  if(ok(im)){g.save();g.imageSmoothingEnabled=false;g.drawImage(im,x-7.5,y-7.5,15,15);g.restore()}else{R(x-7,y-7,15,15,acc?'#70f0a0':'#3a7a58');R(x-6,y-6,13,13,'#04120a')}
+  if(l)txt(l,x-2,y-4,'#a8ffc8',2)}
 const faseSch=()=>St().fase||1;
 primo({id:'f-schermi',tema:'fin-cripta',
   disegna(){const f=St(),F=faseSch();
