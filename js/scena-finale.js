@@ -115,7 +115,7 @@ A.ITEMS.manoscritto={name:'Pergamena',spr:()=>'MANO',zoom:1,
   paint:()=>{bg('fin-pergamena');return true},
   text:()=>"La pergamena di Saverio: indica San Pietro a Casaglia, ed è la chiave per leggere il libro blu."};
 /* (19 dic) graffetta di MacGyver: serve a fermare le braccia rotte della bilancia */
-emb('fin_graffetta_r2');emb('fin_graffetta_aperta_r2');   /* caricata subito: l'icona dell'inventario si disegna una volta sola */
+emb('fin_graffetta_r2');emb('fx_bagliore_candela_r1');emb('fin_graffetta_aperta_r2');   /* caricata subito: l'icona dell'inventario si disegna una volta sola */
 A.ITEMS.graffetta={name:'Graffetta',spr:()=>'GRAFFETTA',zoom:1,
   ico:()=>{const i=emb('fin_graffetta_r2');return {t:tela('graffetta'+(ok(i)?'1':'0'),14,14,c=>{c.imageSmoothingEnabled=true;if(ok(i)){c.drawImage(i,0,0,14,14)}else rr(c,5,2,4,10,'#b8bdc4')}),sc:2}},
   paint:()=>{const i=emb('fin_graffetta_r2');if(ok(i)){g.save();g.imageSmoothingEnabled=false;g.drawImage(i,84,24,72,72);g.restore()}return true},
@@ -626,7 +626,8 @@ luogo({id:'f-chiesa',tema:'fin-chiesa',alChiuso:true,sfondo:'img/scene/fin-chies
 const RO={p:1,l:1,accesi:[],err:0,flash:0,aperta:false};
 const ORDR=[[0,1],[1,0],[2,1],[1,2]];
 const spot=()=>[120+(RO.p-1)*14,95+(RO.l-1)*7.4];
-function petaloR(i,acc){const [p,l]=ORDR[i],x=120+(p-1)*14,y=95+(l-1)*7.4;if(acc){ell(x,y,8,3.4,'#ffd860',.4);ell(x,y,4,1.8,'#fff0b0',.55)}else ell(x,y,5,2,'#9ab4d0',.16)}
+function petaloR(i,acc){const [p,l]=ORDR[i],x=120+(p-1)*14,y=95+(l-1)*7.4,im=emb('fx_bagliore_candela_r1');   // (19 dic) alone illustrato (Gemini), schiacciato in prospettiva sul pavimento
+  if(!ok(im))return;g.save();g.globalCompositeOperation='lighter';g.globalAlpha=acc?.9:.18;const w=acc?26:15,h=acc?11:6;g.drawImage(im,x-w/2,y-h/2,w,h);g.restore()}
 function fascio(a,b,w,al){g.save();g.globalAlpha=al;g.strokeStyle='#cfe8ff';g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();g.restore()}
 primo({id:'f-rosone',tema:'fin-chiesa',
   disegna(){bg(RO.aperta?'fin-chiesa-botola_r2':'fin-chiesa-interno_r2');
