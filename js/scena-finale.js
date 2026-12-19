@@ -307,7 +307,6 @@ async function mac(s){const f=St();
     ['MACGYVER','Ecco, appunto. Il libro c\'è. Ma è rimasto bloccato nel montacarichi del deposito, e il montacarichi funziona a contrappesi.'],
     ['MACGYVER','Si sblocca col volume giusto: l\'unico rilegato con lastre di piombo, che pesa il doppio degli altri. Sono quattro, tutti uguali a vedersi.'],
     ['MACGYVER','Ho una bilancia a due piatti, ma è rotta: le braccia non stanno ferme.'],
-    ['MACGYVER','Il tuo libro, quello col nodo: sull\'ultima pagina dicono ci siano dei conti. Trascinalo sulla bilancia.'],
     ['NICK','Così non si pesa niente.'],
     ['MACGYVER','Tieni questa. Apri la graffetta e infilala nel perno: ferma le braccia. Poi si procede alla pesata.']]);
     dai('graffetta');f.graffetta=1;await pausa(.6)}
@@ -324,7 +323,8 @@ luogo({id:'f-biblioteca',tema:'fin-biblioteca',alChiuso:true,sfondo:'img/scene/b
   entra(s){fadeTo(0,1.2)}});
 
 /* ================= 9. LA BILANCIA (20 dic, enigma rifatto: QUATTRO volumi, uno pesa il doppio, pesate senza limite; il volume giusto va nel montacarichi) ================= */
-const BIL={pos:[],ris:null,ang:0,ang0:0,tq:0,prendi:false};
+const BIL={pos:[],ris:null,ang:0,ang0:0,tq:0,prendi:false,libroPan:0,mosse:0};
+const BIL_STORTA=1.5,BIL_LIBRO=1.5;   // (21 dic) la bilancia e' storta: il piatto destro pesa 1,5 in piu'; il libro dell'inventario pesa proprio 1,5
 const NV=4,bilPeso=i=>i===St().bilH?2:1;
 const bilLibri=(l)=>BIL.pos.map((p,i)=>p===l?i:-1).filter(i=>i>=0);
 function bilLibro(i,x,y,w){const h=Math.round(w*.42);R(x+1,y+h-1,w-2,2,'rgba(0,0,0,.35)');og('libro'+(i%6),x,y,w,h);R(x+Math.floor(w/2)-3,y+1,7,h-2,'rgba(20,12,6,.8)');txt(String(i+1),x+Math.floor(w/2)-1,y+Math.floor(h/2)-2,'#fff4d0')}
@@ -340,22 +340,23 @@ function bilPiatto(k,ang){const [hx,hy]=bilGanci(ang)[k-1],i=emb('bil_piatto_r3'
 function bilReset(){BIL.pos=Array(NV).fill(0);BIL.ris=null;BIL.ang=0;BIL.ang0=0;BIL.prendi=false}
 const bilTavX=i=>34+i*48;
 /* il piatto che pesa di piu' scende: l'angolo segue i pesi appena si appoggia o si toglie un volume */
-function bilAggiorna(t){const pa=bilLibri(1).reduce((q,i)=>q+bilPeso(i),0),pb=bilLibri(2).reduce((q,i)=>q+bilPeso(i),0);BIL.ris=pa===pb?0:pa>pb?1:-1;BIL.ang0=BIL.ang;BIL.tq=t}
+function bilAggiorna(t){const pa=bilLibri(1).reduce((q,i)=>q+bilPeso(i),0)+(BIL.libroPan===1?BIL_LIBRO:0),pb=BIL_STORTA+bilLibri(2).reduce((q,i)=>q+bilPeso(i),0)+(BIL.libroPan===2?BIL_LIBRO:0);BIL.ris=pa===pb?0:pa>pb?1:-1;BIL.ang0=BIL.ang;BIL.tq=t}
 primo({id:'f-contrappeso',tema:'fin-biblioteca',inventario:true,
   async dropItem(s,id,x,y){   // la graffetta si trascina dall'inventario sul perno, al centro tra le due braccia
-    if(id==='book'){await dialogo(s,[['NICK','Apro il libro. In fondo c\'è una pagina che non avevo mai letto: dei conti, a matita.'],
-      ['NICK','«Quattro volumi: 1, 1, 1 e 2. Due contro due: da una parte 1+1, dall\'altra 1+2. Pende sempre il piatto del doppio.»'],
-      ['NICK','«Poi i due di quel piatto, uno contro uno: il più pesante è quello giusto.»'],['LARA','Due pesate bastano. Il resto è fare i conti.']]);return}
+    if(id==='book'){   // (21 dic) il libro dell'inventario fa da contrappeso: pesa quanto lo scarto della bilancia, che e' storta
+      if(!St().bilBloccata||y<34||y>100||BIL.libroPan){sfx.no();return}
+      BIL.libroPan=x<BIL_PERNO[0]?1:2;togli('book');sfx.thud();bilAggiorna(performance.now()/1000);return}
     if(id!=='graffetta'||St().bilBloccata){sfx.no();return}
     if(Math.hypot(x-BIL_PERNO[0],y-BIL_PERNO[1])>16){sfx.no();return}
-    s.sequenza(async()=>{const t=performance.now()/1000;togli('graffetta');St().bilBloccata=1;BIL.ang0=BIL.ang;BIL.ris=null;BIL.tq=t;sfx.thud();await pausa(1.1);
+    s.sequenza(async()=>{const t=performance.now()/1000;togli('graffetta');St().bilBloccata=1;bilAggiorna(t);sfx.thud();await pausa(1.1);
       await dialogo(s,[['NICK','Ecco. Adesso stanno ferme.'],['MACGYVER','Bene. Ora si pesa: i volumi sul piatto, quanti ne volete. Uno pesa il doppio degli altri.']])})},
   disegna(){const t=performance.now()/1000;bg('bilancia-sfondo_r1');
     const e=Math.min(1,(t-BIL.tq)/.9),tgt=BIL.ris===null?0:-BIL.ris*.12,bl=!!St().bilBloccata,
       ang=bl?BIL.ang0+(tgt-BIL.ang0)*(1-Math.pow(1-e,3)):.07*Math.sin(t*2.3)+.03*Math.sin(t*5.1);BIL.ang=ang;
     bilTrave(ang);bilPiatto(1,ang);bilPiatto(2,ang);
     if(bl){const gi=emb('fin_graffetta_aperta_r2');if(ok(gi)){g.save();g.imageSmoothingEnabled=false;g.drawImage(gi,BIL_PERNO[0]-5,BIL_PERNO[1]+1,10,10);g.restore()}}
-    for(const k of [1,2])bilLibri(k).forEach((i,j)=>{const r=bilLibroPos(k,j,ang);bilLibro(i,r[0],r[1],18)});
+    for(const k of [1,2]){bilLibri(k).forEach((i,j)=>{const r=bilLibroPos(k,j,ang);bilLibro(i,r[0],r[1],18)});
+      if(BIL.libroPan===k){const r=bilLibroPos(k,bilLibri(k).length,ang);og('libro3',r[0],r[1],18,8)}}
     /* i volumi sul banco */
     bilLibri(0).forEach((i)=>bilLibro(i,bilTavX(i),93,26));
     if(!bl){ui9('ui_placca_r1',78,2,112,13);txt('LE BRACCIA BALLANO',88,6,'#e8a060');
@@ -367,12 +368,14 @@ primo({id:'f-contrappeso',tema:'fin-biblioteca',inventario:true,
   indietro:s=>vai(s,'f-biblioteca',{x:116,y:104,dir:'S'}),
   entra(s){const f=St();if(f.bilH===undefined)f.bilH=Math.floor(Math.random()*NV);
     if(f.volIdx!==undefined&&!f.libroSu){togli('volume');f.volIdx=undefined}   // il volume sbagliato torna sul banco
-    bilReset();BIL.tq=performance.now()/1000;fadeTo(0,1.6)},
+    if(BIL.libroPan&&!ha('book'))dai('book');BIL.libroPan=0;BIL.mosse=0;
+    bilReset();if(f.bilBloccata)bilAggiorna(performance.now()/1000);else BIL.tq=performance.now()/1000;fadeTo(0,1.6)},
   async tocco(s,x,y){const t=performance.now()/1000;
     if(!St().bilBloccata){
       if(Math.hypot(x-BIL_PERNO[0],y-BIL_PERNO[1])<16){sfx.no();await parla(s,'NICK',ha('graffetta')?'Il perno, al centro. Ci infilo la graffetta: la trascino qui.':'Le braccia ballano. Mi serve qualcosa per tenerle ferme.');return}
       sfx.no();return}
     if(!BIL.prendi&&dentro(x,y,[82,79,76,10])){BIL.prendi=true;sfx.clic();return}
+    for(const k of [1,2])if(BIL.libroPan===k&&dentro(x,y,bilLibroPos(k,bilLibri(k).length,BIL.ang))){BIL.libroPan=0;dai('book');sfx.thud();bilAggiorna(t);return}
     for(let i=0;i<NV;i++){const p=BIL.pos[i];let r;
       if(p===0)r=[bilTavX(i),93,26,11];else{const k=bilLibri(p).indexOf(i);r=bilLibroPos(p,k,BIL.ang)}
       if(!dentro(x,y,r))continue;
@@ -380,7 +383,9 @@ primo({id:'f-contrappeso',tema:'fin-biblioteca',inventario:true,
         BIL.prendi=false;St().volIdx=i;BIL.pos[i]=-1;dai('volume');A.sting('scoperta');bilAggiorna(t);
         await parla(s,'MACGYVER','Quello? Allora portalo al montacarichi: il piatto dei contrappesi è lì. Se è il pesante, lo sentirai.');return}
       if(p===0)BIL.pos[i]=bilLibri(1).length<=bilLibri(2).length?1:2;else BIL.pos[i]=0;
-      bilAggiorna(t);sfx.thud();return}
+      bilAggiorna(t);sfx.thud();
+      if(++BIL.mosse===5&&!BIL.libroPan&&!St().bilStorta){St().bilStorta=1;await pausa(.8);await parla(s,'NICK','Qualunque cosa metta, non si pareggia mai. Pende sempre dalla stessa parte.')}
+      return}
     if(BIL.prendi){BIL.prendi=false;sfx.clic()}}});
 
 /* ================= 9b. IL MONTACARICHI (20 dic): il volume pesante sul piatto del contrappeso riporta su il carrello; si apre lo sportello e dentro c'e' il libro dell'orologio ================= */
