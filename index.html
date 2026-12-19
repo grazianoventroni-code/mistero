@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <script>/* (12 nov) pulizia: a ogni versione nuova si tolgono service worker e memoria vecchi e si ricarica una volta.
    Un service worker rimasto da versioni precedenti serviva script e indice delle voci superati (le voci non si sentivano). BUILD0 lo aggiorna pubblica.py. */
-(function(){var BUILD0='19 dic 08:45';try{if(!('serviceWorker' in navigator)||localStorage.getItem('mistero-build')===BUILD0)return;localStorage.setItem('mistero-build',BUILD0);window.__pulizia=1;
+(function(){var BUILD0='19 dic 09:30';try{if(!('serviceWorker' in navigator)||localStorage.getItem('mistero-build')===BUILD0)return;localStorage.setItem('mistero-build',BUILD0);window.__pulizia=1;
  var t=setTimeout(function(){location.reload()},4000);
  Promise.all([navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}),
    window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0]).then(function(){clearTimeout(t);location.reload()},function(){clearTimeout(t);location.reload()})}catch(e){}})();</script>
@@ -81,13 +81,13 @@ button:active{background:#1a2438;transform:translate(1px,1px)}
 <div id="probe" style="position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"></div>
 <div id="rot"><i></i><div>RUOTA IL TELEFONO<br>IN ORIZZONTALE</div></div>
 
-<script src="js/motore.js?v=19dic0845"></script>
-<script src="js/scena-demo.js?v=19dic0845"></script>
-<script src="js/scena-tutti.js?v=19dic0845"></script>
-<script src="js/scena-ramones.js?v=19dic0845"></script>
-<script src="js/scena-capitolo2.js?v=19dic0845"></script>
-<script src="js/musiche-finale.js?v=19dic0845"></script>
-<script src="js/scena-finale.js?v=19dic0845"></script>
+<script src="js/motore.js?v=19dic0930"></script>
+<script src="js/scena-demo.js?v=19dic0930"></script>
+<script src="js/scena-tutti.js?v=19dic0930"></script>
+<script src="js/scena-ramones.js?v=19dic0930"></script>
+<script src="js/scena-capitolo2.js?v=19dic0930"></script>
+<script src="js/musiche-finale.js?v=19dic0930"></script>
+<script src="js/scena-finale.js?v=19dic0930"></script>
 <script>
 (()=>{
 "use strict";
@@ -1182,6 +1182,7 @@ function fusTex(kind){const im=FUS_IMG[kind],k='f'+kind;if(FUS_IMG.cv[k]&&FUS_IM
 const CU={id:null,t0:0},CU_BOOK={x:56,y:12,w:128,h:86};   // area del libro in primo piano (110x70 al centro, con margine)
 /* cestino: palla di carta in primo piano -> si apre e svela la chiave -> la chiave va nell'inventario */
 const CARTA=mkImg('img/emb/carta_spiegata_r1.png');
+const FXI={};for(const n of ['fx_fiamma0','fx_fiamma1','fx_fiamma2','fx_fiamma3','fx_fiamma4','fx_fiamma5','fx_fumo0','fx_fumo1','fx_fumo2','fx_fumo3','fx_scint0','fx_scint1','fx_scint2','fx_scint3'])FXI[n]=mkImg('img/emb/'+n+'_r1.png');
 function paintPaper(){
   if(S.paperStage===0){const cx=120,cy=58;
     ell(cx,cy+25,26,4,'#000',.45);const pi=SPRI.palla_carta;if(pi.complete&&pi.naturalWidth)g.drawImage(sprTex('palla_carta'),cx-30,cy-27)}
@@ -1652,16 +1653,12 @@ const inside={idle:0,matchT:-1,timers:[],hintUntil:0,ph:0,doorOpen:0,
       g.save();g.beginPath();g.rect(136.5,73.5,14,9.5);g.clip();g.translate(3,-5);   // (18 nov) fuoco dentro la fornace (non sborda), sul fondo dove di giorno c'e' la cenere
       R(134,77,14,11,'#2a0c06');
       /* (18 nov) fuoco ad alta risoluzione: lingue di fiamma a quarti di pixel (come gli sfondi 480x240), con sfumatura rosso-arancio-giallo e punta chiara */
-      {const q4=v=>Math.round(v*4)/4;
-       g.fillStyle='#7a1a10';g.fillRect(134.5,83,13,4);
-       for(let i=0;i<9;i++){const cx=135.2+i*1.5,ph=i*1.9,h=Math.min(9.8,(3.4+(Math.sin(T*11+ph)+1)*2.1+(Math.sin(T*17+ph*2.3)+1)*.9)*gr+.8),sw=Math.sin(T*7+ph)*.6;
-         for(let yy=0;yy<h;yy+=.5){const f=yy/h,hw=Math.max(.3,(1-f**1.6)*1.05),xx=cx+sw*f*f;
-           const col=f<.16?'#8a1c10':f<.34?'#c8421a':f<.58?'#e8841c':f<.82?'#f4c850':'#fff0b0';
-           g.fillStyle=col;g.fillRect(q4(xx-hw),q4(87-yy),Math.max(.5,q4(hw*2)),.5)}}
-       g.globalAlpha=.7*gr;for(let i=0;i<14;i++){const ex=134.5+i,fl=(Math.sin(T*9+i*2.1)+1)/2;g.fillStyle=fl>.5?'#f0701c':'#a02818';g.fillRect(q4(ex),86.5,.75,.5)}g.globalAlpha=1;
-       if(gr>.5)for(let i=0;i<3;i++){const t3=(T*1.6+i*.37)%1;g.globalAlpha=(1-t3)*.8*gr;g.fillStyle='#ffd070';g.fillRect(q4(136+i*3+Math.sin(t3*9+i)*1.2),q4(84-t3*9),.5,.5)}g.globalAlpha=1}
+      {const FX=(n)=>{const im=FXI[n];return im&&im.complete&&im.naturalWidth?im:null};   // (19 dic) fiamme e scintille illustrate (Gemini), non piu' disegnate col codice
+       const lingue=[[139.5,13,0],[144.5,15,2],[149,12,4]];
+       g.globalAlpha=gr;for(const[fx0,fh,ph]of lingue){const im=FX('fx_fiamma'+((Math.floor(T*9)+ph)%6));if(!im)continue;const hh=fh*(.55+.45*gr),ww=hh*im.naturalWidth/im.naturalHeight;g.drawImage(im,fx0-ww/2,87.5-hh,ww,hh)}g.globalAlpha=1;
+       if(gr>.5)for(let i=0;i<3;i++){const t3=(T*1.6+i*.37)%1,im=FX('fx_scint'+((i+Math.floor(T*6))%4));if(!im)continue;g.globalAlpha=(1-t3)*.9*gr;const sz=2.6;g.drawImage(im,136+i*3+Math.sin(t3*9+i)*1.2-sz/2,84-t3*9-sz/2,sz,sz)}g.globalAlpha=1}
       R(134,86,14,1,'#a02818');R(135,83,12,3,'#5a2a14');g.restore();g.globalAlpha=.6*gr;R(137,88,14,1,'#d99a45');g.globalAlpha=1;
-      if(NOW-S.stove.litAt>14){g.globalAlpha=.45;for(let i=0;i<5;i++){const t2=((T*.7+i*.22)%1);R(139+Math.sin(t2*6+i)*2,20-t2*14,2,2,'#c8d0d8')}g.globalAlpha=1}
+      if(NOW-S.stove.litAt>14){for(let i=0;i<5;i++){const t2=((T*.7+i*.22)%1),im=FXI['fx_fumo'+(i%4)];if(!(im&&im.complete&&im.naturalWidth))continue;g.globalAlpha=.55*(1-t2);const ww=3+t2*4;g.drawImage(im,139+Math.sin(t2*6+i)*2-ww/2,20-t2*14-ww/2,ww,ww*im.naturalHeight/im.naturalWidth)}g.globalAlpha=1}
     }
     if(NOW<this.hintUntil){for(const k2 of ['stove','wood','match','candle','comic','books','tome','win','lantern','door','rwin','rpic','sofa','table','chair']){
       if(k2==='match'&&!matchOnShelf)continue;if(k2==='candle'&&!this.candleOnTable())continue;if(k2==='tome'&&S.inv.includes('book'))continue;if((k2==='comic'||k2==='tome')&&!S.stove.lit)continue;if(k2==='wood'&&S.logsLeft<=0)continue;outline(HS[k2],'#d8cfb0')}}
@@ -2255,7 +2252,7 @@ document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(SILENT_EL)SILENT_EL.pause()}else if(AU.ctx)unmuteSilentSwitch();if(AU.ctx){if(document.hidden)AU.ctx.suspend();else AU.ctx.resume()}});
 
 /* aggiornamento automatico: se sul server c'e' una versione piu' nuova di questa, ricarica una volta (cancella anche le copie salvate) */
-const BUILD='19 dic 08:45';
+const BUILD='19 dic 09:30';
 {const ve=document.getElementById('ver');if(ve)ve.textContent='v. '+BUILD;
  if(location.protocol.startsWith('http')){
   fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
