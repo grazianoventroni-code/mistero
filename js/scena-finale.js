@@ -310,8 +310,7 @@ async function mac(s){const f=St();
     ['MACGYVER','C\'è un complicato sistema di contrappesi, e qualcosa si è rotto.'],
     ['MACGYVER','Tieni questa. Ti può servire.']]);
     dai('graffetta');f.graffetta=1;await pausa(.6)}
-  else await parla(s,'MACGYVER','Il montacarichi vi aspetta. Pronti?');
-  if((await s.scegli(['Proviamo.','Un momento.']))===0)vai(s,'f-montacarichi')}
+  vai(s,'f-montacarichi')}   // (21 dic) dopo il dialogo si va dritti al montacarichi, senza scelta
 luogo({id:'f-biblioteca',tema:'fin-biblioteca',alChiuso:true,sfondo:'img/scene/biblioteca-interno.png',superficie:'legno',
   partenza:{x:112,y:117,dir:'N'},attori:[GEO(132,118,'N'),{nome:'macgyver',etichetta:'MACGYVER',x:146,y:105,dir:'S'}],
   area:[[80,100],[162,100],[176,119],[64,119]],rif:[105,1.35],
