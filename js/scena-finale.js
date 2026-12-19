@@ -616,18 +616,19 @@ async function galleria(s){TR.fase='buio';const stop=suono('galleria',.8);for(le
 primo({id:'f-treno',tema:'fin-treno',pioggia:.3,
   disegna(){bg('treno-interno_t'+Math.min(3,TR.giro+(TR.fase==='cerca'||TR.fase==='fatto'?1:0)))},
   attori:[{nome:'controllore-del-treno',etichetta:'CONTROLLORE',x:128,y:100,dir:'S'}],rif:[100,1.5],
-  sopra(){velo(TR.buio);if(TR.fase==='guarda'&&TR.buio===0){R(92,104,56,13,'#1c130d');R(93,105,54,11,'#8a5c2c');txt('GALLERIA',104,108,'#fff0cc')}},
+  sopra(){velo(TR.buio)},   // (20 dic) niente tasto «galleria»: le gallerie partono da sole
   entra(s){const f=St();TR.giro=f.giro||0;if(TR.giro>2)TR.giro=0;TR.fase='guarda';TR.buio=0;TR.err=0;for(let i=0;i<4;i++)scn('treno-interno_t'+i);scn('treno-arrivo_r2');emb('treno_vapore_r1');fadeTo(0,1.4);suono('treno',.3);
-    s.sequenza(async()=>{await pausa(.7);if(TR.giro===0)await dialogo(s,[['CONTROLLORE','Tre gallerie, signori. Guardate bene lo scompartimento.'],['CONTROLLORE','All\'uscita di ognuna, toccate quello che è cambiato. Quando siete pronti, toccate «galleria».']])})},
+    s.sequenza(async()=>{await pausa(.7);if(TR.giro===0)await dialogo(s,[['CONTROLLORE','Questo non è un treno come gli altri. Non vi chiedo i biglietti.'],['CONTROLLORE','Vi chiedo però se siete capaci di trovare i cambiamenti dopo il buio.']]);   // (20 dic) parole di Graziano
+      await pausa(1.2);await galleria(s)})},
   async tocco(s,x,y){
-    if(TR.fase==='guarda'){if(dentro(x,y,[92,104,56,13])){await galleria(s)}else await parla(s,'NICK','Le valigie, l\'ombrello, il cappello, la mela, i finestrini. Me li devo ricordare.');return}
+    if(TR.fase==='guarda'){await parla(s,'NICK','Le valigie, l\'ombrello, il cappello, la mela, i finestrini. Me li devo ricordare.');return}
     if(TR.fase!=='cerca')return;
     if(BERSAGLI[TR.giro].some(r=>dentro(x,y,r))){TR.fase='fatto';A.sting('scoperta',.6);TR.err=0;
       await parla(s,'NICK',COMMENTI[TR.giro]);
-      if(TR.giro<2){await parla(s,'CONTROLLORE',TR.giro===0?'Bene. Seconda galleria.':'Occhio di chi guarda. Terza, e ultima.');TR.giro++;St().giro=TR.giro;TR.fase='guarda'}
+      if(TR.giro<2){await parla(s,'CONTROLLORE',TR.giro===0?'Bene. Seconda galleria.':'Occhio di chi guarda. Terza, e ultima.');TR.giro++;St().giro=TR.giro;TR.fase='guarda';await pausa(1.2);await galleria(s)}
       else{await dialogo(s,[['CONTROLLORE','Quello non può succedere.'],['CONTROLLORE','Eppure siete arrivati.']]);St().giro=0;St().treno=1;vai(s,'f-arrivo-treno')}
       return}
-    sfx.no();if(++TR.err>=3){TR.err=0;await parla(s,'CONTROLLORE','Vi rimando indietro di una galleria. Guardate meglio.');TR.fase='guarda'}}});
+    sfx.no()}});   // (20 dic) sbaglio: solo il suono, si resta in cerca finche' non si trova la differenza
 
 /* (16 dic) il treno arriva dalla nebbia e rallenta: ingrandito attorno al punto di fuga dei binari */
 function alone(gg,x,y,r,a,col){const q=gg.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'rgba('+col+','+a+')');q.addColorStop(.35,'rgba('+col+','+a*.4+')');q.addColorStop(1,'rgba('+col+',0)');gg.fillStyle=q;gg.fillRect(x-r,y-r,r*2,r*2)}
