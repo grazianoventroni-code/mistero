@@ -350,10 +350,12 @@ primo({id:'f-montacarichi',tema:'fin-biblioteca',inventario:true,
       for(let k=0;k<3;k++)g.drawImage(im,102,107,18,68,60+k*9,53.5,9,34);
       const ox=f.mtBloccato?0:Math.sin(t*2.6)*2.2,rot=f.mtBloccato?0:Math.sin(t*2.6)*.1;
       g.save();g.beginPath();g.rect(0,0,W,H);g.clip();
-      g.fillStyle='#5a4a3a';const ex=Math.max(0,MT.dy);if(ex>0)g.drawImage(im,141,92,8,15,MT_APICE[0]-2,MT_APICE[1]-1,4,7.5+ex);   // la catena si allunga
-      g.translate(MT_APICE[0]+ox*.2,MT_APICE[1]+ex);g.rotate(rot);g.imageSmoothingEnabled=false;g.drawImage(im,120,107,50,68,-12.5,0,25,34);g.restore();
+      const ex=Math.max(0,MT.dy),pb=emb('fo_piatto_bilancia_r4'),cb=emb('fo_catena_r4');   // (21 dic) piatto e catena isolati, disegnati da Gemini (niente muro attorno)
+      g.imageSmoothingEnabled=false;
+      if(ok(cb)&&ex>0){g.save();g.beginPath();g.rect(MT_APICE[0]-3,50,6,MT_APICE[1]+ex-50);g.clip();g.drawImage(cb,MT_APICE[0]-cb.naturalWidth/8,50,cb.naturalWidth/4,cb.naturalHeight/4);g.restore()}
+      if(ok(pb)){g.save();g.translate(MT_APICE[0]+ox*.2,MT_APICE[1]+ex);g.rotate(rot);g.drawImage(pb,-pb.naturalWidth/8,0,pb.naturalWidth/4,pb.naturalHeight/4);g.restore()}g.restore();
       /* volumi caricati sul piatto: pila che segue il piatto */
-      const bx=MT_APICE[0]+ox-9,by=MT_APICE[1]+ex+27;
+      const bx=MT_APICE[0]+ox-9,by=MT_APICE[1]+ex+30;
       MT.sul.forEach((i,j)=>mtLibro(i,Math.round(bx),Math.round(by-(j+1)*6),18));
       if(MT.libro)og('libro3',Math.round(bx+1),Math.round(by-(MT.sul.length+1)*6),16,7);
       /* il perno mancante sulla mensola di ferro */
