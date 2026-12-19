@@ -121,7 +121,7 @@ A.ITEMS.ruota={name:'Ruota col simbolo',spr:()=>'RUOTA',zoom:1,
 A.ITEMS.manoscritto={name:'Pergamena',spr:()=>'MANO',zoom:1,
   ico:()=>({t:tela('pergamena',13,12,c=>{rr(c,2,1,9,10,'#efe0b8');rr(c,0,0,3,12,'#b08a58');rr(c,10,0,3,12,'#b08a58');rr(c,1,1,1,10,'#dcc090');rr(c,11,1,1,10,'#dcc090');for(const y of [3,5,7])rr(c,4,y,5,1,'#7a6038');rr(c,10,5,3,2,'#8a2a20')}),sc:2}),
   paint:()=>{bg('fin-pergamena');return true},
-  text:()=>"La pergamena di Saverio: indica San Pietro a Casaglia, ed è la chiave per leggere il libro blu. In fondo: «Il rosone è velato: tira la fune, entra il giorno. Il piatto sulla colonna prende la luce, lo specchio la manda a terra. Accendi le mattonelle come il sole: nasce a sinistra, sale in alto, tramonta a destra, poi è notte.»"};
+  text:()=>"La pergamena di Saverio: indica San Pietro a Casaglia, ed è la chiave per leggere il libro blu. In fondo: «Il rosone è velato: tira la fune, e il giorno entrerà. La luce della grande rosa infiamma l'ottone. Là dove nasce il giorno, per primo. Poi nel cielo alto, dove il sole non ha ombra. Poi dove il giorno muore. E infine il buio, ai piedi di tutto.»"};
 /* (19 dic) graffetta di MacGyver: serve a fermare le braccia rotte della bilancia */
 emb('fin_graffetta_r2');emb('fx_bagliore_candela_r1');emb('fin_graffetta_aperta_r2');   /* caricata subito: l'icona dell'inventario si disegna una volta sola */
 A.ITEMS.graffetta={name:'Graffetta',spr:()=>'GRAFFETTA',zoom:1,
@@ -481,17 +481,18 @@ luogo({id:'f-cimitero',tema:'fin-cimitero',sfondo:'img/scene/cimitero-tombe.png'
   sopra(gg,s){   // (20 dic) freccia gialla lampeggiante: prima verso le lapidi, risolte quelle verso i due busti
     const f=St();if(!CIM.fr||f.ruota)return;
     if(Math.floor(performance.now()/450)%2!==0)return;
-    const [ax,ay]=f.lapidi?[216,52]:[138,38],dy=Math.round(Math.sin(performance.now()/110)*1.5);
-    gg.save();gg.translate(ax,ay+dy);
+    const dx=Math.round(Math.sin(performance.now()/110)*1.5);   // (21 dic) freccia a destra dello schermo: prima verso le lapidi, poi verso i due busti
+    gg.save();gg.translate(218+dx,60);gg.rotate(-Math.PI/2);
     for(const [c,o] of [['#05060a',1],['#ffd23a',0]]){gg.fillStyle=c;gg.beginPath();gg.moveTo(-3-o,0-o);gg.lineTo(3+o,0-o);gg.lineTo(3+o,6);gg.lineTo(7+o,6);gg.lineTo(0,14+o);gg.lineTo(-7-o,6);gg.lineTo(-3-o,6);gg.closePath();gg.fill()}
     gg.restore()},
-  punti:[{nome:'LAPIDI',rect:[100,56,76,48],cammina:{x:140,y:110,dir:'N'},usa:async s=>{if(St().lapidi)await parla(s,'NICK','Le quattro lapidi le ho già toccate nell\'ordine giusto.');else vai(s,'f-lapidi')}},
-    {nome:'BUSTI',rect:[194,62,44,42],cammina:{x:208,y:110,dir:'N'},usa:async s=>{const f=St();
+  punti:[{nome:'AVANTI',rect:[208,36,30,50],cammina:{x:226,y:112,dir:'E'},usa:async s=>{const f=St();if(!CIM.fr||f.ruota)return;vai(s,f.lapidi?'f-busti':'f-lapidi')}},
+    {nome:'LAPIDI',rect:[100,56,76,48],cammina:{x:140,y:110,dir:'N'},usa:async s=>{if(St().lapidi)await parla(s,'NICK','Le quattro lapidi le ho già toccate nell\'ordine giusto.');else vai(s,'f-lapidi')}},
+    {nome:'BUSTI',rect:[170,62,36,42],cammina:{x:208,y:110,dir:'N'},usa:async s=>{const f=St();
       if(!f.lapidi)await parla(s,'LARA','Ci sono due busti, là in fondo. Ma prima le lapidi: hanno qualcosa da dire.');else if(!f.ruota)vai(s,'f-busti');else await parla(s,'NICK','I due busti si guardano. Il loro segreto l\'hanno dato.')}},
     {nome:'TORRE',rect:[0,60,12,58],cammina:{x:8,y:114,dir:'W'},usa:async s=>vai(s,'f-meccanismo',{x:30,y:115,dir:'E'})}],
   parla:{donna:async s=>parla(s,'LARA',St().ruota?'Riportiamola su.':St().lapidi?'I busti. Si è sbloccato qualcosa là dietro.':'Quattro lapidi col petalo inciso. Uno diverso per ciascuna.')},
   entra(s){fadeTo(0,1.2);loadChar('prete');const f=St();CIM.fr=!!f.cimVisto;
-    if(!f.cimVisto){f.cimVisto=1;s.sequenza(async()=>{await pausa(.5);await dialogo(s,[['NICK','Là in fondo, tra le lapidi, c\'è qualcuno.'],['LARA','Guarda le lapidi, piuttosto. Quattro hanno il nodo, con un petalo diverso.']]);CIM.fr=true})}}});
+    if(!f.cimVisto){f.cimVisto=1;s.sequenza(async()=>{await pausa(.5);await dialogo(s,[['NICK','Là in fondo, tra le lapidi, c\'è qualcuno.'],['LARA','Andiamo a osservare quelle lapidi piuttosto.']]);CIM.fr=true})}}});
 
 /* ================= 15. LE LAPIDI ================= */
 const LAP=[{r:[18,62,34,52],c:[34,80],t:'«Quando tutto tace e si accende la lanterna.»'},{r:[74,56,38,58],c:[93,68],t:'«Il sole è a picco e l\'ombra si nasconde sotto i piedi.»'},
@@ -597,7 +598,8 @@ primo({id:'f-manoscritto',tema:'fin-torre',
   disegna(){bg('fin-pergamena')},
   entra(s){fadeTo(0,1.4);s.sequenza(async()=>{await pausa(1.2);
     await dialogo(s,[['NICK','Una chiesa. La chiesa nera.'],['LARA','«San Pietro a Casaglia, in Mugello. Lungo la ferrovia faentina, dopo tre gallerie.»'],['NICK','E qui, in fondo, un alfabeto. Con questo si legge il libro blu.'],
-      ['LARA','«Nella chiesa il rosone è velato. Tira la fune, e il giorno entrerà.»'],['NICK','«Il piatto sulla colonna prende la luce, lo specchio la manda a terra. Accendi le mattonelle d\'ottone come fa il sole.»'],['LARA','«Nasce a sinistra, sale in alto, tramonta a destra. Poi è notte.»'],
+      ['LARA','«Nella chiesa il rosone è velato. Tira la fune, e il giorno entrerà.»'],['NICK','«La luce della grande rosa infiamma l\'ottone.»'],
+      ['LARA','«Là dove nasce il giorno, per primo. Poi nel cielo alto, dove il sole non ha ombra.»'],['NICK','«Poi dove il giorno muore. E infine il buio, ai piedi di tutto.»'],
       ['LARA','Si sta facendo buio.'],['INDIANA','Tra poco parte l\'ultimo treno. Se vi sbrigate, fate in tempo a prenderlo.']]);
     St().mano=1;dai('manoscritto');vai(s,'f-stazione',{x:30,y:116,dir:'E'})})}});
 
@@ -854,8 +856,7 @@ scena({id:'f-trasf',tema:'fin-rivelazione',alChiuso:true,
       // (19 dic) il prete compare da dietro il baule e gli schermi a sinistra, cammina fino al centro, poi parla
       P.x=36;P.y=114;P.visibile=true;TF.entra=true;await P.vaiA(150,112,false,'E');TF.entra=false;P.dir='N';await pausa(.7);
       await parla(s,'PRETE','Ci avete messo più del previsto.');await pausa(.6);P.dir='S';await pausa(.8);
-      TF.primo=true;await pausa(2.6);TF.primo=false;
-      TF.spenti=0;TF.facce=true;A.sting('simbolo');await pausa(1.4);
+            TF.spenti=0;TF.facce=true;A.sting('simbolo');await pausa(1.4);
       if(!vivo())return;A.sting('glitch');TF.g=1;TF.lampi=1;
       for(const n of ['bar-interno-vuoto-r4',null,'tram-novoli-interno',null,'giorno-torre-vicolo',null]){TF.flash=n;await pausa(n?.35:.5)}
       TF.fumo=1;suono('fumo',.8);for(let i=1;i<=16;i++){TF.ombra=i/16;await pausa(.09)}
