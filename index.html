@@ -1334,7 +1334,7 @@ function drawCU(){
 function mkTex(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;const k=c.getContext('2d');k.imageSmoothingEnabled=false;fn(k,w,h);return c}
 const HS={
   stove:{x:129,y:62,w:29,h:34},wood:{x:84,y:88,w:36,h:26},match:{x:68,y:59,w:12,h:15},candle:{x:81,y:58,w:11,h:16},
-  comic:{x:63,y:65,w:18,h:10},books:{x:178,y:36,w:14,h:12},tome:{x:174,y:57,w:9,h:14},shelf:{x:161,y:35,w:31,h:56},
+  comic:{x:67,y:66,w:14,h:9},books:{x:178,y:36,w:14,h:12},tome:{x:174,y:57,w:9,h:14},shelf:{x:161,y:35,w:31,h:56},
   win:{x:65,y:30,w:44,h:42},lantern:{x:116,y:12,w:10,h:20},rwin:{x:200,y:27,w:25,h:42},rpic:{x:226,y:36,w:10,h:18},
   sofa:{x:177,y:70,w:55,h:42},table:{x:60,y:70,w:46,h:30},chair:{x:44,y:64,w:72,h:36},door:{x:14,y:24,w:24,h:86}
 };
@@ -1489,8 +1489,8 @@ const inside={idle:0,matchT:-1,timers:[],hintUntil:0,ph:0,doorOpen:0,
     if(S.bathSeen){for(const [im,x,y] of [[IMG_COAT_CH,COAT_CH.x,COAT_CH.y],[IMG_HAT_CH,COAT_CH.hx,COAT_CH.hy]])if(im.complete&&im.naturalWidth)g.drawImage(im,x,y,im.naturalWidth/RS,im.naturalHeight/RS)}
     if(matchOnShelf)matchbox(MBX,MBY,(Math.floor(T*1.3+1.5)%5===0&&!lit)?.5:0);
     if(!S.inv.includes('book')){   // il libro antico: una costola blu piu' luminosa tra gli altri libri
-      const gl=.5+.5*Math.sin(NOW*3);if(IMG_DORSO.complete&&IMG_DORSO.naturalWidth)g.drawImage(IMG_DORSO,176,59.3,IMG_DORSO.naturalWidth/RS,IMG_DORSO.naturalHeight/RS);if(IMG_DORSOG.complete&&IMG_DORSOG.naturalWidth){g.globalAlpha=.25+.75*gl;g.drawImage(IMG_DORSOG,176,59.3,IMG_DORSOG.naturalWidth/RS,IMG_DORSOG.naturalHeight/RS);g.globalAlpha=1}}   // (19 dic) dorso illustrato (Gemini), con pulsazione
-    if(IMG_FUMETTO.complete&&IMG_FUMETTO.naturalWidth){g.globalAlpha=.35;R(64,74,24,1,'#0a0604');g.globalAlpha=1;g.drawImage(IMG_FUMETTO,63,66.2,IMG_FUMETTO.naturalWidth/RS,IMG_FUMETTO.naturalHeight/RS)}   // (19 dic) libretto illustrato (Gemini), appoggiato sul tavolo
+      const gl=.5+.5*Math.sin(NOW*3);if(IMG_DORSO.complete&&IMG_DORSO.naturalWidth)g.drawImage(IMG_DORSO,176.25,60.3,IMG_DORSO.naturalWidth/RS*.9,IMG_DORSO.naturalHeight/RS*.9);if(IMG_DORSOG.complete&&IMG_DORSOG.naturalWidth){g.globalAlpha=.25+.75*gl;g.drawImage(IMG_DORSOG,176.25,60.3,IMG_DORSOG.naturalWidth/RS*.9,IMG_DORSOG.naturalHeight/RS*.9);g.globalAlpha=1}}   // (19 dic) dorso illustrato (Gemini), con pulsazione
+    if(IMG_FUMETTO.complete&&IMG_FUMETTO.naturalWidth){g.globalAlpha=.35;R(68,74,17,1,'#0a0604');g.globalAlpha=1;g.drawImage(IMG_FUMETTO,68.6,68.2,IMG_FUMETTO.naturalWidth/RS*.6,IMG_FUMETTO.naturalHeight/RS*.6)}   // (19 dic) libretto illustrato (Gemini), appoggiato sul tavolo
     if(S.stove.wood&&!lit){g.save();g.translate(3,-5);R(134,83,12,3,'#834343');R(134,83,12,1,'#b55a48');R(136,80,9,3,'#5b333e');R(136,80,9,1,'#834343');g.restore()}   // (18 nov) la legna sta sul fondo della fornace, dove di giorno c'e' la cenere
 
     // ---- luce ----
