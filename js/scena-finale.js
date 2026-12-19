@@ -123,7 +123,7 @@ A.ITEMS.manoscritto={name:'Pergamena',spr:()=>'MANO',zoom:1,
   paint:()=>{bg('fin-pergamena');return true},
   text:()=>"La pergamena di Saverio: indica San Pietro a Casaglia, ed è la chiave per leggere il libro blu. In fondo: «Il rosone è velato: tira la fune, e il giorno entrerà. La luce della grande rosa infiamma l'ottone. Là dove nasce il giorno, per primo. Poi nel cielo alto, dove il sole non ha ombra. Poi dove il giorno muore. E infine il buio, ai piedi di tutto.»"};
 /* (19 dic) graffetta di MacGyver: serve a fermare le braccia rotte della bilancia */
-emb('fin_graffetta_r2');emb('fx_bagliore_candela_r1');emb('fin_graffetta_aperta_r2');   /* caricata subito: l'icona dell'inventario si disegna una volta sola */
+emb('fo_drappo_rosone_r4');emb('fin_graffetta_r2');emb('fx_bagliore_candela_r1');emb('fin_graffetta_aperta_r2');   /* caricata subito: l'icona dell'inventario si disegna una volta sola */
 A.ITEMS.graffetta={name:'Graffetta',spr:()=>'GRAFFETTA',zoom:1,
   ico:()=>{const i=emb('fin_graffetta_r2');return {t:tela('graffetta'+(ok(i)?'1':'0'),14,14,c=>{c.imageSmoothingEnabled=true;if(ok(i)){c.drawImage(i,0,0,14,14)}else rr(c,5,2,4,10,'#b8bdc4')}),sc:2}},
   paint:()=>{const i=emb('fin_graffetta_r2');if(ok(i)){g.save();g.imageSmoothingEnabled=false;g.drawImage(i,84,24,72,72);g.restore()}return true},
@@ -676,15 +676,15 @@ luogo({id:'f-chiesa-fuori',tema:'fin-chiesa',pioggia:.5,sfondo:'img/scene/chiesa
   entra(s){fadeTo(0,1.2);if(!St().chiesaVista){St().chiesaVista=1;s.sequenza(async()=>{await pausa(.6);await dialogo(s,[['NICK','Il simbolo del sogno non c\'è. Ma la chiesa è proprio quella.'],['LARA','Entriamo, prima di ripensarci.']])})}}});
 const CH={fr:false};
 luogo({id:'f-chiesa',tema:'fin-chiesa',alChiuso:true,sfondo:'img/scene/fin-chiesa-interno_r3.png',
-  disegnaSfondo(){bg(St().botola?'fin-chiesa-botola_r3':'fin-chiesa-interno_r3')},
+  disegnaSfondo(){bg(St().botola?'fin-chiesa-botola_r3':'fin-chiesa-interno_r3');   // (21 dic) il rosone e' coperto dal drappo fin dall'ingresso, finche' non si tira la fune
+    if(!St().botola&&!St().drappoGiu){const dm=emb('fo_drappo_rosone_r4');if(ok(dm)){g.save();g.imageSmoothingEnabled=false;g.drawImage(dm,120-dm.naturalWidth/8,15,dm.naturalWidth/4,dm.naturalHeight/4);g.restore()}}},
   partenza:{x:112,y:118,dir:'N'},attori:[GEO(94,117,'N')],area:[[88,103],[128,103],[128,119],[78,119]],rif:[108,1.3],
   uscite:[{nome:'PORTONE',rect:[60,117,120,3],cammina:{x:120,y:119,dir:'S'},verso:'f-chiesa-fuori',arrivo:{x:119,y:112,dir:'S'}}],
   punti:[{nome:'ROSONE',rect:[104,22,34,32],cammina:{x:118,y:105,dir:'N'},usa:async s=>{if(St().botola)vai(s,'f-cripta',{x:60,y:116,dir:'E'});else vai(s,'f-rosone')}},
     {nome:'ALTARE',rect:[102,70,36,28],cammina:{x:120,y:104,dir:'N'},usa:async s=>{if(St().botola)vai(s,'f-cripta',{x:60,y:116,dir:'E'});else vai(s,'f-rosone')}},
     {nome:'PANCHE',rect:[150,82,44,22],cammina:{x:156,y:114,dir:'E'},usa:async s=>parla(s,'NICK','Panche vuote. Non c\'è polvere: qualcuno le usa.')}],
-  parla:{donna:async s=>parla(s,'LARA',St().botola?'La botola è aperta. Scendiamo.':'La luce entra dal rosone. Cominciamo da lì.')},
-  sopra(gg){if(CH.fr&&!St().botola&&!St().rosVisto)frecciaGiu(gg,121,22)},
-  entra(s){fadeTo(0,1.2);suono('organo',.35);CH.fr=!!St().navata;if(!St().navata){St().navata=1;s.sequenza(async()=>{await pausa(.6);await dialogo(s,[['NICK','Un piatto d\'argento, un leggio, una lanterna. Tre cose che riflettono.'],['LARA','E per terra un disegno a quattro petali.'],['LARA','La luce arriva dal rosone, lassù. Tocca il rosone e guarda da vicino.']]);CH.fr=true})}}});
+  parla:{donna:async s=>parla(s,'LARA',St().botola?'La botola è aperta. Scendiamo.':'Rileggiamo la pergamena, se serve.')},
+  entra(s){fadeTo(0,1.2);suono('organo',.35);St().navata=1}});   // (21 dic) nessuna battuta all'ingresso: gli indizi sono nella pergamena
 
 /* ================= 22. IL ROSONE E I TRE SPECCHI ================= */
 /* (21 dic) NUOVO ENIGMA DEL ROSONE: drappo con fune -> la luce entra -> si trascina il piatto sulla colonna -> il piatto la manda sullo specchio girevole
@@ -717,10 +717,9 @@ primo({id:'f-rosone',tema:'fin-chiesa',
     /* il drappo che copre il rosone (cade quando si tira la fune) */
     if(dd<1){const dm=emb('fo_drappo_rosone_r4');if(ok(dm)){g.save();g.imageSmoothingEnabled=false;g.globalAlpha=1-dd*.85;
       g.drawImage(dm,120-dm.naturalWidth/8,15+dd*dd*46,dm.naturalWidth/4,dm.naturalHeight/4);g.restore()}}
-    if(RO.dr===0&&!RO.toccato)frecciaGiu(g,120,66);
-    else if(dd>=1&&!RO.pos&&!RO.drag)frecciaGiu(g,RO_PT[0],RO_PT[1]-6)},
+    },
   aggiorna(s,dt){if(RO.flash>0)RO.flash=Math.max(0,RO.flash-dt*2);
-    if(RO.dr===1&&performance.now()-RO.drT>1300){RO.dr=2;RO.cade=true}
+    if(RO.dr===1&&performance.now()-RO.drT>1300){RO.dr=2;St().drappoGiu=1}
     if(!RO.pos||RO.aperta||s.occupato||RO.lock)return;
     /* la luce deve restare ferma su una mattonella per accenderla */
     const i=ORDR.findIndex(([p,l])=>p===RO.p&&l===RO.l),n=performance.now();
@@ -736,8 +735,7 @@ primo({id:'f-rosone',tema:'fin-chiesa',
       RO.lock=false})},
   indietro:s=>vai(s,'f-chiesa',{x:120,y:106,dir:'S'}),
   entra(s){St().rosVisto=1;RO.toccato=false;RO.p=1;RO.l=1;RO.accesi=[];RO.flash=0;RO.aperta=false;RO.dr=0;RO.pos=false;RO.drag=null;RO.qI=-1;RO.lock=false;RO.err=0;
-    scn('fin-chiesa-botola_r3');fadeTo(0,1.6);s.sequenza(async()=>{await pausa(.8);
-    await dialogo(s,[['LARA','Il rosone è coperto da un drappo. Pende una fune.']])})},
+    scn('fin-chiesa-botola_r3');fadeTo(0,1.6);RO.dr=St().drappoGiu?2:0},
   premi(s,x,y){   /* la vaschetta sulla colonna si trascina verso sinistra tenendo premuto */
     if(RO.aperta||RO.dr!==2||RO.pos)return false;
     if(dentro(x,y,[52,82,30,26])){RO.drag=[x,y];RO.toccato=true;return true}return false},
