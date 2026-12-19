@@ -155,6 +155,7 @@ async function poliziotta(s,a,p){const f=St();
 async function cammina(s,n,l,dir='N'){const p=s.giocatore,G=s.attori.donna,tok=s.tok;await pausa(.3);
   await Promise.all([p.vaiA(n[0],n[1],false,dir),G&&G.visibile!==false?G.vaiA(l[0],l[1],false,dir):0]);p.dir=dir;await pausa(.25);
   if(s.tok!==tok)await new Promise(()=>{})}
+function soloLibro(){if(!A.S||St().invPulito)return;St().invPulito=1;A.S.inv=['book'];A.refreshInv&&A.refreshInv()}   // (20 dic) dopo il tram in inventario resta solo il libro
 luogo({id:'f-piazza',tema:'fin-piazza',sfondo:'img/scene/firenze-palazzo-vecchio.png',
   partenza:{x:26,y:116,dir:'E'},attori:[GEO(14,113,'E'),{nome:'poliziotta',etichetta:'POLIZIOTTA',x:170,y:111,dir:'S'}],
   area:[[22,108],[222,108],[238,119],[2,119]],rif:[114,1.25],
@@ -163,7 +164,7 @@ luogo({id:'f-piazza',tema:'fin-piazza',sfondo:'img/scene/firenze-palazzo-vecchio
   punti:[{nome:'LOGGIA',rect:[158,70,48,34],cammina:{x:188,y:109,dir:'N'},usa:async s=>parla(s,'NICK','Statue ferme da secoli. Loro non hanno nessuno da raggiungere.')},
     {nome:'TORRE',rect:[108,6,28,48],cammina:{x:120,y:112,dir:'N'},usa:async s=>parla(s,'NICK','Un orologio con due lancette. Il mio, quello del sogno, ne aveva una sola.')}],
   parla:{poliziotta:poliziotta,donna:async s=>parla(s,'LARA',St().polizia===undefined?'Non l\'ho mai vista, quella. E qui conosco tutti.':'Entriamo. È di qua.')},
-  entra(s){fadeTo(0,1.2);const f=St();if(!f.arrivoPiazza){f.arrivoPiazza=1;s.sequenza(async()=>{await pausa(.6);await dialogo(s,[['NICK','Il nodo del libro... qui qualcuno deve sapere che cos\'è.'],['LARA','Palazzo Vecchio. È di qua, seguimi.']]);
+  entra(s){fadeTo(0,1.2);const f=St();soloLibro();if(!f.arrivoPiazza){f.arrivoPiazza=1;s.sequenza(async()=>{await pausa(.6);await dialogo(s,[['NICK','Il nodo del libro... qui qualcuno deve sapere che cos\'è.'],['LARA','Palazzo Vecchio. È di qua, seguimi.']]);
     if(f.polizia===undefined){const p=s.giocatore,a=s.attori.poliziotta;await cammina(s,[146,112],[128,113],'E');p.guardaVerso(a.x,a.y);a.guardaVerso(p.x,p.y);await poliziotta(s,a,p)}})}}});
 
 /* ================= 3. IL CHIOSTRO E MARTY ================= */
@@ -251,18 +252,17 @@ luogo({id:'f-salarossa',tema:null,alChiuso:true,sfondo:'img/scene/firenze-sala-r
 const AZ={g:0};
 primo({id:'f-arazzo',tema:null,
   disegna(gg){bg('fin-arazzo');},
-  sopra(){if(AZ.g>0)glitch(AZ.g);
-    if(St().scheda){ui9('ui_indietro_r1',176,H-13,62,12);txt('TORNA GIU',181,H-8,'#f4e2b0');R(213,H-11,1,1,'#f4e2b0');R(214,H-10,1,1,'#f4e2b0');const ax=229,ay=H-11;R(ax,ay,1,3,'#f4e2b0');R(ax-2,ay+3,5,1,'#f4e2b0');R(ax-1,ay+4,3,1,'#f4e2b0');R(ax,ay+5,1,1,'#f4e2b0')}},   // (20 dic) da quando Marty ha dato la scheda: tasto «torna giù» (freccia) a destra, per scendere al chiostro
+  sopra(){if(AZ.g>0)glitch(AZ.g)},   // (20 dic) il tasto «torna giu» e' tolto: toccato il simbolo si scende da soli
   aggiorna(s,dt){if(AZ.g>0)AZ.g=Math.max(0,AZ.g-dt*.55)},
   indietro:s=>vai(s,'f-salarossa',{x:120,y:110,dir:'W'}),
   entra(s){AZ.g=0;fadeTo(0,1.6)},
   async tocco(s,x,y){const f=St();
-    if(f.scheda&&dentro(x,y,[176,H-13,62,12])){sfx.clic();zittisci();vai(s,'f-chiostro',{x:44,y:108,dir:'E'});return}
     if(dentro(x,y,[202,86,22,20])){
       if(!f.arazzo){AZ.g=1.4;A.sting('glitch');await pausa(1.6);A.sting('simbolo');
         await dialogo(s,[['NICK','Il nodo. Quello del libro.'],['NICK','Hai visto? Si è mosso tutto.'],['LARA','Tranquillo. Poi passa.'],['NICK','Non ti sei spaventata?'],['LARA','...Avrei dovuto?']]);
         f.arazzo=1;await parla(s,'LARA','Scendiamo. Al chiostro qualcuno del Comune saprà chi l\'ha fatto.');
         f.esci=1;vai(s,'f-salarossa',{x:120,y:110,dir:'E'})}
+      else if(f.scheda){await parla(s,'LARA','Contate, poi scendiamo da Marty.');f.esci=1;vai(s,'f-salarossa',{x:120,y:110,dir:'E'})}
       else await parla(s,'NICK','Lo stesso nodo. Senza inizio e senza fine.');return}
     if([[46,22,24,18],[78,36,24,18],[134,36,24,18],[148,24,24,18]].some(r=>dentro(x,y,r)))return parla(s,'NICK','Colombe. Messe in alto, una per una: si fanno contare.');
     if([[104,20,30,34],[134,62,28,40],[166,36,26,40]].some(r=>dentro(x,y,r)))return parla(s,'NICK','Una torre coi merli. Il campanile col tetto a punta è un\'altra cosa.');
@@ -303,6 +303,7 @@ async function mac(s){const f=St();
     ['MACGYVER','Ecco, appunto. Il libro c\'è. Ma è rimasto bloccato nel montacarichi del deposito, e il montacarichi funziona a contrappesi.'],
     ['MACGYVER','Si sblocca col volume giusto: l\'unico rilegato con lastre di piombo, che pesa il doppio degli altri. Sono quattro, tutti uguali a vedersi.'],
     ['MACGYVER','Ho una bilancia a due piatti, ma è rotta: le braccia non stanno ferme.'],
+    ['MACGYVER','Il tuo libro, quello col nodo: sull\'ultima pagina dicono ci siano dei conti. Trascinalo sulla bilancia.'],
     ['NICK','Così non si pesa niente.'],
     ['MACGYVER','Tieni questa. Apri la graffetta e infilala nel perno: ferma le braccia. Poi si procede alla pesata.']]);
     dai('graffetta');f.graffetta=1;await pausa(.6)}
@@ -338,6 +339,9 @@ const bilTavX=i=>34+i*48;
 function bilAggiorna(t){const pa=bilLibri(1).reduce((q,i)=>q+bilPeso(i),0),pb=bilLibri(2).reduce((q,i)=>q+bilPeso(i),0);BIL.ris=pa===pb?0:pa>pb?1:-1;BIL.ang0=BIL.ang;BIL.tq=t}
 primo({id:'f-contrappeso',tema:'fin-biblioteca',inventario:true,
   async dropItem(s,id,x,y){   // la graffetta si trascina dall'inventario sul perno, al centro tra le due braccia
+    if(id==='book'){await dialogo(s,[['NICK','Apro il libro. In fondo c\'è una pagina che non avevo mai letto: dei conti, a matita.'],
+      ['NICK','«Quattro volumi: 1, 1, 1 e 2. Due contro due: da una parte 1+1, dall\'altra 1+2. Pende sempre il piatto del doppio.»'],
+      ['NICK','«Poi i due di quel piatto, uno contro uno: il più pesante è quello giusto.»'],['LARA','Due pesate bastano. Il resto è fare i conti.']]);return}
     if(id!=='graffetta'||St().bilBloccata){sfx.no();return}
     if(Math.hypot(x-BIL_PERNO[0],y-BIL_PERNO[1])>16){sfx.no();return}
     s.sequenza(async()=>{const t=performance.now()/1000;togli('graffetta');St().bilBloccata=1;BIL.ang0=BIL.ang;BIL.ris=null;BIL.tq=t;sfx.thud();await pausa(1.1);
