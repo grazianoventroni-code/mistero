@@ -1641,15 +1641,13 @@ function novPioggia(gg,dt){if(!NOV.O){NOV.O=document.createElement('canvas');NOV
    Palo della fermata (orologio, tabellone, cartello) disegnato a 480x240. Prove: ?c2-novoli, ?c2-tabellone */
 NOV.fase='arrivo';NOV.risolto=false;
 const NOV_PALO={x:71,y:88};
-function novPalo(gg,s){const O=document.createElement('canvas');O.width=480;O.height=240;const c=O.getContext('2d'),X=NOV_PALO.x*2,Y=NOV_PALO.y*2,r=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
-  r(X-1,Y-92,3,92,'#3c4148');r(X-1,Y-92,1,92,'#5d636c');r(X-3,Y-2,7,2,'#2a2e33');   // palo
-  const cx=X,cy=Y-88;c.fillStyle='#22262b';c.beginPath();c.arc(cx+.5,cy+.5,6,0,7);c.fill();c.fillStyle='#d9d6c8';c.beginPath();c.arc(cx+.5,cy+.5,4.6,0,7);c.fill();   // orologio
-  c.strokeStyle='#1a1c20';c.lineWidth=1;c.beginPath();c.moveTo(cx+.5,cy+.5);c.lineTo(cx+.5+Math.sin(5.77/12*6.283)*2.6,cy+.5-Math.cos(5.77/12*6.283)*2.6);c.moveTo(cx+.5,cy+.5);c.lineTo(cx+.5+Math.sin(46/60*6.283)*4,cy+.5-Math.cos(46/60*6.283)*4);c.stroke();
-  r(X-18,Y-80,38,17,'#16181c');r(X-18,Y-80,38,1,'#4a4f57');r(X-17,Y-79,36,15,'#07080a');   // tabellone
-  const on=NOV.risolto,fl=on?1:(Math.sin(NOV.t*13)>.6?.4:1);c.globalAlpha=fl;c.fillStyle='#ffab2e';
-  for(const [k,yy] of [[0,Y-77],[1,Y-70]]){for(let q=0;q<(k?13:9);q++)if(on||(q*7+k*3)%5)c.fillRect(X-15+q*2,yy+2,1,2);   // scritta a puntini (illeggibile da qui)
-    c.fillRect(X+12,yy+1,1,4);if(k||on)c.fillRect(X+14,yy+1,1,4)}c.globalAlpha=1;
-  r(X+2,Y-42,8,10,'#e8e2cc');r(X+2,Y-42,8,1,'#f6f1de');r(X+3,Y-39,5,1,'#8a8576');r(X+3,Y-37,6,1,'#8a8576');r(X+3,Y-35,4,1,'#8a8576');r(X+8,Y-34,2,2,'#5a5a5a');   // cartello degli orari, strappato in basso
+function novPalo(gg,s){const O=document.createElement('canvas');O.width=480;O.height=240;const c=O.getContext('2d'),X=NOV_PALO.x*2,Y=NOV_PALO.y*2;c.imageSmoothingEnabled=false;
+  /* (19 dic) palo con orologio fermo alle 17:46, tabellone (spento / guasto / acceso) e cartello strappato: tutti disegnati da Gemini (originali v10-palo-tram, v10-tabellone-tram) */
+  const d=(n,x,y)=>{const i=pim(n);if(i.complete&&i.naturalWidth)c.drawImage(i,Math.round(x),Math.round(y))};
+  const P=pim('nov_palo');if(P.complete&&P.naturalWidth)c.drawImage(P,Math.round(X-P.naturalWidth/2),Y-P.naturalHeight);
+  const on=NOV.risolto,spento=!on&&Math.sin(NOV.t*13)>.6,tn=on?'nov_tab_acceso':spento?'nov_tab_spento':'nov_tab_guasto',T=pim(tn);
+  if(T.complete&&T.naturalWidth)c.drawImage(T,Math.round(X+1-T.naturalWidth/2),Y-77);
+  d('nov_cartello_palo',X+3,Y-46);
   gg.save();gg.imageSmoothingEnabled=false;gg.drawImage(O,0,0,W,H);gg.restore()}
 async function novIndizio(s,p,quale){const F={frontale:false};
   if(quale==='orologio'){await s.dici(p,'L\'orologio della fermata segna le diciassette e quarantasei.',F);return}
