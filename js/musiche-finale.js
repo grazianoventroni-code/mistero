@@ -67,12 +67,12 @@
 
   const SUONI=['treno','galleria','organo','botola','ingranaggi','campana','montacarichi','fumo','gatto_beve','gatto_mangia','fusa','disco'];
   const CICLI=['treno','ingranaggi','fusa'],buf={};
-  window.finSuono=function(nome,vol=.8){
+  window.finSuono=function(nome,vol=.8,opz){   // opz={taglio:Hz passa-basso, durata:s, da:s inizio} (20 dic: per il gatto che beve, piano e delicato)
     if(!AU.ctx)return()=>{};
     let src=null,fermato=false;
     (buf[nome]||(buf[nome]=fetch('audio/effetti/fin_'+(nome==='fusa'?'fusa_r3':nome==='disco'?'disco_r2':nome)+'.mp3').then(r=>r.arrayBuffer()).then(a=>new Promise((ok,ko)=>AU.ctx.decodeAudioData(a,ok,ko))))).then(b=>{
-      if(fermato)return;const c=AU.ctx,g=c.createGain();g.gain.value=vol;src=c.createBufferSource();src.buffer=b;src.loop=CICLI.includes(nome);if(nome==='fusa'){src.loopStart=8.77;src.loopEnd=17.54}   // (16 dic) anello senza stacchi (_strumenti/fusa_anello.py)
-      src.connect(g);g.connect(AU.master);src.start();
+      if(fermato)return;const c=AU.ctx,g=c.createGain();g.gain.value=vol;src=c.createBufferSource();src.buffer=b;src.loop=CICLI.includes(nome);const da=opz&&opz.da||0;if(opz&&opz.durata){const t0=c.currentTime;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+.25);g.gain.setValueAtTime(vol,t0+opz.durata-.5);g.gain.linearRampToValueAtTime(0,t0+opz.durata)}if(nome==='fusa'){src.loopStart=8.77;src.loopEnd=17.54}   // (16 dic) anello senza stacchi (_strumenti/fusa_anello.py)
+      if(opz&&opz.taglio){const lp=c.createBiquadFilter();lp.type='lowpass';lp.frequency.value=opz.taglio;src.connect(lp);lp.connect(g)}else src.connect(g);g.connect(AU.master);src.start(0,da);if(opz&&opz.durata)src.stop(c.currentTime+opz.durata);
     }).catch(()=>{delete buf[nome]});
     return()=>{fermato=true;try{src&&src.stop()}catch(e){}};
   };

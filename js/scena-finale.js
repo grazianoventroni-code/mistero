@@ -873,7 +873,7 @@ async function finale(s){const tok=s.tok,vivo=()=>s.tok===tok;
   await Promise.all([esce(G,0),esce(p,.9)]);await pausa(2);
   if(!vivo())return;BT.fase='mia';MIA.su=true;MIA.x=198;MIA.y=97;MIA.posa='walk1';MIA.dietro=true;
   await miaVa(160,98,1.6);MIA.dietro=false;await miaVa(101,97,2.4);suono('gatto_mangia',.8);await miaPose(['eat_1','eat_2','eat_3','eat_4'],4,.2);await pausa(.6);
-  await miaVa(88,97,.9);suono('gatto_beve',.8);await miaPose(['drink_1','drink_2','drink_3','drink_4'],4,.17);await pausa(.6);
+  await miaVa(88,97,.9);window.finSuono&&window.finSuono('gatto_beve',.16,{taglio:1500,durata:2.6,da:.6});await miaPose(['drink_1','drink_2','drink_3','drink_4'],4,.17);await pausa(.6);   // (20 dic) lappate piccole e delicate, non uno scroscio
   MIA.posa='stretch';await pausa(2);
   await miaVa(178,101,3);MIA.posa='jump';{const x0=MIA.x,y0=MIA.y;for(let i=1;i<=12;i++){const k=i/12;MIA.x=x0+(196-x0)*k;MIA.y=y0+(89-y0)*k-Math.sin(k*Math.PI)*16;await pausa(.045)}}
   MIA.posa='loaf';await pausa(1.6);MIA.posa='sleep_curled';window.finSuono&&window.finSuono('fusa',.7);   /* non va fra i suoni di scena: le fusa restano finche' il gioco e' aperto */
