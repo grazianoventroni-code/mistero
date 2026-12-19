@@ -123,7 +123,7 @@ A.ITEMS.graffetta={name:'Graffetta',spr:()=>'GRAFFETTA',zoom:1,
   text:()=>"Una graffetta di metallo. Aperta, può bloccare un meccanismo che balla."};
 
 /* ================= 1. LA TRAMVIA ================= */
-film({id:'f-tramvia',tema:'fin-piazza',pioggia:.12,
+film({id:'f-tramvia',tema:'fin-piazza',pioggia:0,
   passi:[
     {disegna:(gg,t)=>zoomBg(gg,'fin-duomo',1.02+Math.min(.2,t*.025),.55,.35),prima:4,dopo:0},   // (16 dic) dal tram si passa al centro: solo la cupola, senza battute
     {disegna:(gg,t)=>zoomBg(gg,'firenze-palazzo-vecchio',1.28-Math.min(.28,t*.03),.55,.2),prima:2,
