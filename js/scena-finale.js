@@ -317,7 +317,7 @@ luogo({id:'f-biblioteca',tema:'fin-biblioteca',alChiuso:true,sfondo:'img/scene/b
   partenza:{x:112,y:117,dir:'N'},attori:[GEO(132,118,'N'),{nome:'macgyver',etichetta:'MACGYVER',x:146,y:105,dir:'S'}],
   area:[[80,100],[162,100],[176,119],[64,119]],rif:[105,1.35],
   uscite:[{nome:'USCITA',rect:[60,116,120,4],cammina:{x:112,y:119,dir:'S'},verso:'f-bibl-fuori',arrivo:{x:120,y:113,dir:'S'}}],
-  punti:[{nome:'MONTACARICHI',rect:[104,64,32,30],cammina:{x:116,y:101,dir:'N'},usa:async s=>{if(St().mac&&St().bilBloccata!==undefined&&(St().volIdx!==undefined||St().libroSu))vai(s,'f-montacarichi');else if(St().mac)await parla(s,'NICK','Il montacarichi è fermo, il carrello è giù. Prima la bilancia: serve il volume pesante.');else mac(s)}},
+  punti:[{nome:'MONTACARICHI',rect:[104,64,32,30],cammina:{x:116,y:101,dir:'N'},usa:async s=>{if(St().mac&&St().bilBloccata!==undefined&&(St().volIdx!==undefined||St().libroSu||St().mtV||St().mtL))vai(s,'f-montacarichi');else if(St().mac)await parla(s,'NICK','Il montacarichi è fermo, il carrello è giù. Prima la bilancia: serve il volume pesante, e qualcosa che lo completi.');else mac(s)}},
     {nome:'SCAFFALI',rect:[170,30,60,50],cammina:{x:158,y:108,dir:'E'},usa:async s=>parla(s,'NICK','Milioni di pagine. E a me ne serve una.')}],
   parla:{macgyver:async s=>mac(s),donna:async s=>parla(s,'LARA','Parliamo con quello del giubbotto. Ha l\'aria di chi aggiusta le cose.')},
   entra(s){fadeTo(0,1.2)}});
@@ -373,7 +373,7 @@ primo({id:'f-contrappeso',tema:'fin-biblioteca',inventario:true,
   indietro:s=>vai(s,'f-biblioteca',{x:116,y:104,dir:'S'}),
   entra(s){const f=St();f.bilH=2;
     if(!f.bilBloccata&&!ha('graffetta')){dai('graffetta');f.graffetta=1;f.mac=1}   // (21 dic) anche da link diretto: graffetta e libro in inventario
-    if(!ha('book')&&!BIL.libroPan)dai('book');
+    if(!ha('book')&&!BIL.libroPan&&!f.mtL&&!f.libroSu)dai('book');
     if(f.volIdx!==undefined&&!f.libroSu){togli('volume');f.volIdx=undefined}   // il volume sbagliato torna sul banco
     if(BIL.libroPan&&!ha('book'))dai('book');BIL.libroPan=0;BIL.sel=-1;
     bilReset();if(f.bilBloccata)bilAggiorna(performance.now()/1000);else BIL.tq=performance.now()/1000;fadeTo(0,1.6)},
@@ -401,11 +401,11 @@ primo({id:'f-contrappeso',tema:'fin-biblioteca',inventario:true,
 const MT={fase:0,t0:0};
 primo({id:'f-montacarichi',tema:'fin-biblioteca',inventario:true,
   disegna(){const t=performance.now()/1000,im=scn('fin-montacarichi');bg('fin-montacarichi');
-    const d=MT.fase>=1?Math.min(1,(t-MT.t0)/2.6):0,up=MT.fase>=2?Math.min(1,(t-MT.t1)/2):0,sh=MT.fase===1?Math.sin(t*40)*.4*(1-d):0;
-    if(ok(im)&&MT.fase>=1){   // piatto che scende col volume: si ricopre il vecchio con un pezzo di parete e lo si ridisegna piu' in basso
+    const f0=St(),parz=MT.fase===0?(f0.mtV?.35:0)+(f0.mtL?.12:0):0,d=MT.fase>=1?Math.min(1,(t-MT.t0)/2.6):parz,up=MT.fase>=2?Math.min(1,(t-MT.t1)/2):0,sh=MT.fase===1?Math.sin(t*40)*.4*(1-d):0;
+    if(ok(im)&&(MT.fase>=1||parz>0)){   // piatto che scende col volume: si ricopre il vecchio con un pezzo di parete e lo si ridisegna piu' in basso
       g.drawImage(im,100,150,40,18,62,75,40,18);
       g.drawImage(im,125,148,48,26,62,75+d*14,48,26);
-      if(ok(scn('fin-montacarichi'))){og('libro'+((St().volIdx||0)%6),66,70+d*14,18,8)}}
+      if(MT.fase>=1||f0.mtV)og('libro'+((St().volIdx||0)%6),66,70+d*14,18,8);if(MT.fase===0&&f0.mtL)og('libro3',70,66+d*14,16,7)}
     if(ok(im)&&MT.fase>=2){   // lo sportello (il pannello di legno) scorre in su e dietro c'e' il vano scuro con il libro
       R(96,74,49,28,'#140b06');
       g.save();g.beginPath();g.rect(96,52,49,50);g.clip();g.drawImage(im,192,148,98,56,96,74-up*30,49,28);g.restore();
@@ -413,13 +413,19 @@ primo({id:'f-montacarichi',tema:'fin-biblioteca',inventario:true,
     if(MT.fase===0){ui9('ui_placca_r1',44,2,152,13);txt('TRASCINA IL VOLUME SUL PIATTO',50,6,'#fff0cc')}},
   indietro:s=>vai(s,'f-biblioteca',{x:116,y:104,dir:'S'}),
   entra(s){fadeTo(0,1.2);if(St().libroSu){MT.fase=2;MT.t1=-99}else MT.fase=0;MT.t0=0},
-  async dropItem(s,id,x,y){
-    if(MT.fase!==0||id!=='volume'||!dentro(x,y,[50,62,50,38])){sfx.no();return}
+  async dropItem(s,id,x,y){   // (21 dic) serve il volume 3 E il libro dell'inventario: 1,5 + 0,5 = il peso del carrello
+    if(MT.fase!==0||(id!=='volume'&&id!=='book')||!dentro(x,y,[50,62,50,38])){sfx.no();return}
     const f=St();
-    if(f.volIdx!==f.bilH){sfx.no();s.sequenza(async()=>{await pausa(.6);await parla(s,'NICK','Il piatto non si muove. Questo non pesa abbastanza.')});return}
-    s.sequenza(async()=>{togli('volume');MT.fase=1;MT.t0=performance.now()/1000;suono('montacarichi',.8);await pausa(2.8);
-      MT.fase=2;MT.t1=performance.now()/1000;sfx.thud();await pausa(2.2);f.libroSu=1;A.sting('scoperta');
-      await dialogo(s,[['NICK','Il contrappeso ha riportato su il carrello. Lo sportello si è aperto.'],['LARA','C\'è un libro dentro. Prendilo.']])})},
+    if(id==='volume'){
+      if(f.mtV){sfx.no();return}
+      if(f.volIdx!==f.bilH){sfx.no();s.sequenza(async()=>{await pausa(.6);await parla(s,'NICK','Il piatto non si muove. Questo non pesa abbastanza.')});return}
+      f.mtV=1;togli('volume');sfx.thud()}
+    else{if(f.mtL){sfx.no();return}f.mtL=1;togli('book');sfx.thud()}
+    if(f.mtV&&f.mtL){
+      s.sequenza(async()=>{MT.fase=1;MT.t0=performance.now()/1000;suono('montacarichi',.8);await pausa(2.8);
+        MT.fase=2;MT.t1=performance.now()/1000;sfx.thud();await pausa(2.2);f.libroSu=1;A.sting('scoperta');
+        await dialogo(s,[['NICK','Il contrappeso ha riportato su il carrello. Lo sportello si è aperto.'],['LARA','C\'è un libro dentro. Prendilo.']])});return}
+    s.sequenza(async()=>{await pausa(.5);await parla(s,'NICK',f.mtV?'Il piatto scende, ma non abbastanza. Manca ancora un po\' di peso.':'Troppo poco, da solo.')})},
   async tocco(s,x,y){if(MT.fase===2&&dentro(x,y,[96,74,49,28])){sfx.clic();vai(s,'f-libro');return}
     if(MT.fase===0&&dentro(x,y,[96,60,49,42])){sfx.no();await parla(s,'NICK','Lo sportello è chiuso. Il carrello è giù: serve un contrappeso.')}}});
 
