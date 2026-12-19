@@ -221,9 +221,11 @@ function disco(gg){sul(gg,'sala_disco_r1',131.5,80.5)}
 const SR_RIT={x:138,y:108,dir:'N'};
 function srSfondo(){bg('firenze-sala-rossa_r2');velo(.78,'#05030a')}
 function srImg(n,x,y,w,h){R(x+3,y+3,w,h,'rgba(0,0,0,.5)');const i=emb(n);if(ok(i)){g.save();g.imageSmoothingEnabled=false;g.drawImage(i,x,y,w,h);g.restore()}}
+const DSC={pronto:false};
 primo({id:'f-sr-disco',tema:null,disegna(){srSfondo();srImg('copertina_disco_r1',72,10,96,96)},
   indietro:s=>{zittisci();vai(s,'f-salarossa',SR_RIT)},
-  entra(s){fadeTo(0,.8);s.sequenza(async()=>{await pausa(.5);suono('disco',.9);await dialogo(s,[['NICK','Un disco, con una chitarra d\'argento in copertina.'],['NICK','È quello che cercava il tipo del tram.']]);await pausa(3);vai(s,'f-salarossa',SR_RIT)})}});
+  entra(s){DSC.pronto=false;fadeTo(0,.8);s.sequenza(async()=>{await pausa(.5);suono('disco',.9);await dialogo(s,[['NICK','Un disco, con una chitarra d\'argento in copertina.'],['NICK','È quello che cercava il tipo del tram.']]);DSC.pronto=true;await pausa(3);if(DSC.pronto){DSC.pronto=false;vai(s,'f-salarossa',SR_RIT)}})},   // (20 dic) finita la musica e le frasi, un tocco sul disco chiude la finestra e si torna alla sala rossa
+  async tocco(s,x,y){if(DSC.pronto){DSC.pronto=false;zittisci();sfx.clic();vai(s,'f-salarossa',SR_RIT)}}});
 primo({id:'f-sr-cartoline',tema:null,disegna(){srSfondo();srImg('cartolina_budoni_r1',28,26,96,72);srImg('cartolina_nuoro_r1',140,12,64,96)},
   indietro:s=>vai(s,'f-salarossa',SR_RIT),
   entra(s){fadeTo(0,.8);s.sequenza(async()=>{await pausa(.5);await dialogo(s,[['NICK','Strano, due cartoline della Sardegna. Che ci fanno qui?'],['LARA','Qualcuno le avrà dimenticate.']]);await pausa(.6);vai(s,'f-salarossa',SR_RIT)})}});
@@ -244,11 +246,13 @@ luogo({id:'f-salarossa',tema:null,alChiuso:true,sfondo:'img/scene/firenze-sala-r
 const AZ={g:0};
 primo({id:'f-arazzo',tema:null,
   disegna(gg){bg('fin-arazzo');},
-  sopra(){if(AZ.g>0)glitch(AZ.g)},
+  sopra(){if(AZ.g>0)glitch(AZ.g);
+    if(St().scheda){ui9('ui_indietro_r1',176,H-13,62,12);txt('TORNA GIU',181,H-8,'#f4e2b0');R(213,H-11,1,1,'#f4e2b0');R(214,H-10,1,1,'#f4e2b0');const ax=229,ay=H-11;R(ax,ay,1,3,'#f4e2b0');R(ax-2,ay+3,5,1,'#f4e2b0');R(ax-1,ay+4,3,1,'#f4e2b0');R(ax,ay+5,1,1,'#f4e2b0')}},   // (20 dic) da quando Marty ha dato la scheda: tasto «torna giù» (freccia) a destra, per scendere al chiostro
   aggiorna(s,dt){if(AZ.g>0)AZ.g=Math.max(0,AZ.g-dt*.55)},
   indietro:s=>vai(s,'f-salarossa',{x:120,y:110,dir:'W'}),
   entra(s){AZ.g=0;fadeTo(0,1.6)},
   async tocco(s,x,y){const f=St();
+    if(f.scheda&&dentro(x,y,[176,H-13,62,12])){sfx.clic();zittisci();vai(s,'f-chiostro',{x:44,y:108,dir:'E'});return}
     if(dentro(x,y,[202,86,22,20])){
       if(!f.arazzo){AZ.g=1.4;A.sting('glitch');await pausa(1.6);A.sting('simbolo');
         await dialogo(s,[['NICK','Il nodo. Quello del libro.'],['NICK','Hai visto? Si è mosso tutto.'],['LARA','Tranquillo. Poi passa.'],['NICK','Non ti sei spaventata?'],['LARA','...Avrei dovuto?']]);
