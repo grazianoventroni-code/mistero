@@ -466,6 +466,7 @@ luogo({id:'f-meccanismo',tema:'fin-torre',alChiuso:true,sfondo:'img/scene/fin-me
   entra(s){fadeTo(0,1.2)}});
 
 /* ================= 14. IL CIMITERO ================= */
+const CIM={fr:false};
 luogo({id:'f-cimitero',tema:'fin-cimitero',sfondo:'img/scene/cimitero-tombe.png',superficie:'erba',
   ambiente:{stanza:0,vento:.35,foglie:.5,aria:.5,pioggia:0,fuoco:0},
   partenza:{x:24,y:116,dir:'E'},attori:[GEO(12,113,'E')],
@@ -473,26 +474,37 @@ luogo({id:'f-cimitero',tema:'fin-cimitero',sfondo:'img/scene/cimitero-tombe.png'
   disegnaSfondo(gg){bg('cimitero-tombe');if(St().ruota)return;const c=CHARS.prete;if(!c||!c.ready)return;const fr=c.fr.back,im=atlanteScuro(c),k=1.3/4;
     gg.save();gg.imageSmoothingEnabled=true;gg.drawImage(im,fr.x,fr.y,c.w,c.h,130-c.ax*k,75-c.h*k,c.w*k,c.h*k);gg.restore();
     const b=scn('cimitero-tombe');if(ok(b))gg.drawImage(b,224,88,39,72,112,44,19.5,36)},   // la lapide davanti lo copre per meta'
+  sopra(gg,s){   // (20 dic) freccia gialla lampeggiante: prima verso le lapidi, risolte quelle verso i due busti
+    const f=St();if(!CIM.fr||f.ruota)return;
+    if(Math.floor(performance.now()/450)%2!==0)return;
+    const [ax,ay]=f.lapidi?[216,52]:[138,38],dy=Math.round(Math.sin(performance.now()/110)*1.5);
+    gg.save();gg.translate(ax,ay+dy);
+    for(const [c,o] of [['#05060a',1],['#ffd23a',0]]){gg.fillStyle=c;gg.beginPath();gg.moveTo(-3-o,0-o);gg.lineTo(3+o,0-o);gg.lineTo(3+o,6);gg.lineTo(7+o,6);gg.lineTo(0,14+o);gg.lineTo(-7-o,6);gg.lineTo(-3-o,6);gg.closePath();gg.fill()}
+    gg.restore()},
   punti:[{nome:'LAPIDI',rect:[100,56,76,48],cammina:{x:140,y:110,dir:'N'},usa:async s=>{if(St().lapidi)await parla(s,'NICK','Le quattro lapidi le ho già toccate nell\'ordine giusto.');else vai(s,'f-lapidi')}},
     {nome:'BUSTI',rect:[194,62,44,42],cammina:{x:208,y:110,dir:'N'},usa:async s=>{const f=St();
       if(!f.lapidi)await parla(s,'LARA','Ci sono due busti, là in fondo. Ma prima le lapidi: hanno qualcosa da dire.');else if(!f.ruota)vai(s,'f-busti');else await parla(s,'NICK','I due busti si guardano. Il loro segreto l\'hanno dato.')}},
     {nome:'TORRE',rect:[0,60,12,58],cammina:{x:8,y:114,dir:'W'},usa:async s=>vai(s,'f-meccanismo',{x:30,y:115,dir:'E'})}],
   parla:{donna:async s=>parla(s,'LARA',St().ruota?'Riportiamola su.':St().lapidi?'I busti. Si è sbloccato qualcosa là dietro.':'Quattro lapidi col petalo inciso. Uno diverso per ciascuna.')},
-  entra(s){fadeTo(0,1.2);loadChar('prete');const f=St();
-    if(!f.cimVisto){f.cimVisto=1;s.sequenza(async()=>{await pausa(.5);await dialogo(s,[['NICK','Là in fondo, tra le lapidi, c\'è qualcuno.'],['LARA','Guarda le lapidi, piuttosto. Quattro hanno il nodo, con un petalo diverso.']])})}}});
+  entra(s){fadeTo(0,1.2);loadChar('prete');const f=St();CIM.fr=!!f.cimVisto;
+    if(!f.cimVisto){f.cimVisto=1;s.sequenza(async()=>{await pausa(.5);await dialogo(s,[['NICK','Là in fondo, tra le lapidi, c\'è qualcuno.'],['LARA','Guarda le lapidi, piuttosto. Quattro hanno il nodo, con un petalo diverso.']]);CIM.fr=true})}}});
 
 /* ================= 15. LE LAPIDI ================= */
 const LAP=[{r:[18,62,34,52],c:[34,80],t:'«Quando tutto tace e si accende la lanterna.»'},{r:[74,56,38,58],c:[93,68],t:'«Il sole è a picco e l\'ombra si nasconde sotto i piedi.»'},
-  {r:[132,56,38,58],c:[150,68],t:'«Il gallo ha appena cantato.»'},{r:[188,58,40,56],c:[207,68],t:'«Il cielo brucia e le campane chiamano a casa.»'}],ORDL=[2,1,3,0],LP={seq:[],err:0};
+  {r:[132,56,38,58],c:[150,68],t:'«Il gallo ha appena cantato.»'},{r:[188,58,40,56],c:[207,68],t:'«Il cielo brucia e le campane chiamano a casa.»'}],ORDL=[2,1,3,0],LP={seq:[],err:0,letti:new Set(),fase:0};
 primo({id:'f-lapidi',tema:'fin-cimitero',
   disegna(){bg('fin-lapidi');const f=St();LAP.forEach((l,i)=>{if(f.lapidi||LP.seq.includes(i)){const k=.55+.25*Math.sin(performance.now()/220+i);ell(l.c[0],l.c[1],11,11,'#ffd860',.22*k+.1);ell(l.c[0],l.c[1],6,6,'#fff0b0',.25*k)}})},
   indietro:s=>vai(s,'f-cimitero',{x:140,y:112,dir:'S'}),
-  entra(s){LP.seq=[];fadeTo(0,1.6)},
+  entra(s){LP.seq=[];LP.letti=new Set();LP.fase=St().lapLetti?1:0;fadeTo(0,1.6)},
+  /* (20 dic) prima si legge l'iscrizione di ogni lapide toccandola; letta l'ultima, Lara consiglia di premere i simboli (i medaglioni) nell'ordine giusto */
   async tocco(s,x,y){const f=St();if(f.lapidi)return;const i=LAP.findIndex(l=>dentro(x,y,l.r));if(i<0)return;
-    if(LP.seq.includes(i)){await parla(s,'NICK',LAP[i].t);return}
-    sfx.thud();await parla(s,'NICK',LAP[i].t);
+    const sim=LP.fase===1&&Math.hypot(x-LAP[i].c[0],y-LAP[i].c[1])<10;
+    if(!sim){sfx.thud();await parla(s,'NICK',LAP[i].t);LP.letti.add(i);
+      if(LP.fase===0&&LP.letti.size===LAP.length){LP.fase=1;f.lapLetti=1;await pausa(.5);await parla(s,'LARA','Le hai lette tutte. Ora premi i simboli sulle lapidi, nell\'ordine giusto.')}
+      return}
+    if(LP.seq.includes(i))return;
+    sfx.thud();
     if(ORDL[LP.seq.length]!==i){LP.seq=[];sfx.no();LP.err++;
-      await parla(s,'NICK','Le incisioni si sono spente. Ho sbagliato l\'ordine.');
       if(LP.err>=2)await parla(s,'LARA','Come passa un giorno: prima il gallo, poi il sole alto, poi le campane, poi la lanterna.');return}
     LP.seq.push(i);
     if(LP.seq.length===4){f.lapidi=1;A.sting('scoperta');await pausa(1);
