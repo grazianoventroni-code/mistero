@@ -115,7 +115,7 @@ A.ITEMS.manoscritto={name:'Pergamena',spr:()=>'MANO',zoom:1,
   paint:()=>{bg('fin-pergamena');return true},
   text:()=>"La pergamena di Saverio: indica San Pietro a Casaglia, ed è la chiave per leggere il libro blu."};
 /* (19 dic) graffetta di MacGyver: serve a fermare le braccia rotte della bilancia */
-emb('fin_graffetta_r2');emb('fin_graffetta_aperta_r1');   /* caricata subito: l'icona dell'inventario si disegna una volta sola */
+emb('fin_graffetta_r2');emb('fin_graffetta_aperta_r2');   /* caricata subito: l'icona dell'inventario si disegna una volta sola */
 A.ITEMS.graffetta={name:'Graffetta',spr:()=>'GRAFFETTA',zoom:1,
   ico:()=>{const i=emb('fin_graffetta_r2');return {t:tela('graffetta'+(ok(i)?'1':'0'),14,14,c=>{c.imageSmoothingEnabled=true;if(ok(i)){c.drawImage(i,0,0,14,14)}else rr(c,5,2,4,10,'#b8bdc4')}),sc:2}},
   paint:()=>{const i=emb('fin_graffetta_r2');if(ok(i)){g.save();g.imageSmoothingEnabled=false;g.drawImage(i,84,24,72,72);g.restore()}return true},
@@ -327,7 +327,7 @@ primo({id:'f-contrappeso',tema:'fin-biblioteca',
     const e=Math.min(1,(t-BIL.tq)/.9),tgt=BIL.ris===null?0:-BIL.ris*.12,bl=!!St().bilBloccata,
       ang=bl?BIL.ang0+(tgt-BIL.ang0)*(1-Math.pow(1-e,3)):.07*Math.sin(t*2.3)+.03*Math.sin(t*5.1);BIL.ang=ang;
     bilTrave(ang);bilPiatto(1,ang);bilPiatto(2,ang);
-    if(bl){const gi=emb('fin_graffetta_aperta_r1');if(ok(gi)){g.save();g.imageSmoothingEnabled=false;g.drawImage(gi,BIL_PERNO[0]-5,BIL_PERNO[1]+1,10,10);g.restore()}}
+    if(bl){const gi=emb('fin_graffetta_aperta_r2');if(ok(gi)){g.save();g.imageSmoothingEnabled=false;g.drawImage(gi,BIL_PERNO[0]-5,BIL_PERNO[1]+1,10,10);g.restore()}}
     for(const k of [1,2])bilLibri(k).forEach((i,j)=>{const r=bilLibroPos(k,j,ang);bilLibro(i,r[0],r[1],18)});
     /* i volumi non ancora pesati, sul banco */
     bilLibri(0).forEach((i)=>bilLibro(i,4+i*26,93,22));
