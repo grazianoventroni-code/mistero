@@ -788,7 +788,7 @@ film({id:'f-guida',tema:'fin-tramonto',
     {disegna:(gg,t)=>{const d=Math.round(Math.sin(t*9)*.6);zoomBg(gg,'fin-strada-tramonto',1.08,.5+.5*Math.sin(t*.25),.5);const i=emb('img_car_164_r3');if(ok(i))gg.drawImage(i,0,d,W,H+1);
       const v=emb('img_wheel_164');if(ok(v)){const hw=v.naturalWidth,hh=v.naturalHeight,ws=.31,dw=Math.round(hw*ws),dh=Math.round(hh*ws),cy=Math.round(hh*.47*ws);
         gg.save();gg.translate(68,97+d);gg.rotate(.07*Math.sin(t*1.3)+.02*Math.sin(t*3.1));gg.drawImage(v,-dw/2,-cy,dw,dh);gg.drawImage(v,0,hh-1,hw,1,-dw/2,-cy+dh,dw,70);gg.restore()}},prima:6,dopo:0},
-    {disegna:(gg,t)=>{bg('fin-strada-tramonto');autoLiscia(gg,'auto164_fianco_r2',-52+t*46,104,100)},prima:7,dopo:.5}],
+    {disegna:(gg,t)=>{bg('fin-strada-tramonto');autoLiscia(gg,'auto164_fianco_r2',-52+t*92,104,100)},prima:3.5,dopo:.5}],
   fine:s=>vai(s,'f-baita',{x:34,y:108,dir:'E'})});
 
 /* ================= 27. LA BAITA, IL BACIO, MIA, FINE ================= */
