@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <script>/* (12 nov) pulizia: a ogni versione nuova si tolgono service worker e memoria vecchi e si ricarica una volta.
    Un service worker rimasto da versioni precedenti serviva script e indice delle voci superati (le voci non si sentivano). BUILD0 lo aggiorna pubblica.py. */
-(function(){var BUILD0='19 dic 14:00';try{if(!('serviceWorker' in navigator)||localStorage.getItem('mistero-build')===BUILD0)return;localStorage.setItem('mistero-build',BUILD0);window.__pulizia=1;
+(function(){var BUILD0='19 dic 14:20';try{if(!('serviceWorker' in navigator)||localStorage.getItem('mistero-build')===BUILD0)return;localStorage.setItem('mistero-build',BUILD0);window.__pulizia=1;
  var t=setTimeout(function(){location.reload()},4000);
  Promise.all([navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}),
    window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0]).then(function(){clearTimeout(t);location.reload()},function(){clearTimeout(t);location.reload()})}catch(e){}})();</script>
@@ -81,13 +81,13 @@ button:active{background:#1a2438;transform:translate(1px,1px)}
 <div id="probe" style="position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"></div>
 <div id="rot"><i></i><div>RUOTA IL TELEFONO<br>IN ORIZZONTALE</div></div>
 
-<script src="js/motore.js?v=19dic1400"></script>
-<script src="js/scena-demo.js?v=19dic1400"></script>
-<script src="js/scena-tutti.js?v=19dic1400"></script>
-<script src="js/scena-ramones.js?v=19dic1400"></script>
-<script src="js/scena-capitolo2.js?v=19dic1400"></script>
-<script src="js/musiche-finale.js?v=19dic1400"></script>
-<script src="js/scena-finale.js?v=19dic1400"></script>
+<script src="js/motore.js?v=19dic1420"></script>
+<script src="js/scena-demo.js?v=19dic1420"></script>
+<script src="js/scena-tutti.js?v=19dic1420"></script>
+<script src="js/scena-ramones.js?v=19dic1420"></script>
+<script src="js/scena-capitolo2.js?v=19dic1420"></script>
+<script src="js/musiche-finale.js?v=19dic1420"></script>
+<script src="js/scena-finale.js?v=19dic1420"></script>
 <script>
 (()=>{
 "use strict";
@@ -1395,11 +1395,14 @@ const inZone=(r,x,y,p=8)=>inR(r,x,y,p)||inR(r,x,y-10,p);
 function rainWin(x,y,w,h,n,seed){
   g.save();g.beginPath();g.rect(x,y,w,h);g.clip();
   const okI=im=>im&&im.complete&&im.naturalWidth;
-  for(let i=0;i<Math.ceil(n/5.5);i++){const im=FXL['vetro_perla'+((i+seed)%6)];if(!okI(im))continue;   // gocce ferme sul vetro
-    g.globalAlpha=.85;g.drawImage(im,x+hash(i+seed+17)*(w-3),y+hash(i+seed+23)*(h-3),im.naturalWidth/5.5,im.naturalHeight/5.5)}
-  for(let i=0;i<Math.ceil(n/2);i++){const im=FXL['vetro_goccia'+(i%4)];if(!okI(im))continue;   // gocce che scorrono con la scia
-    const sp=8+hash(i+seed+4)*9,hh=im.naturalHeight/5.5,yy=y-hh+((hash(i+seed)*(h+hh)+NOW*sp)%(h+hh)),xx=x+hash(i+seed+9)*(w-3);
-    g.globalAlpha=.9;g.drawImage(im,xx,yy,im.naturalWidth/5.5,hh)}
+  // pioggia fuori: tante gocce piccole e veloci che cadono (leggermente in diagonale)
+  for(let i=0;i<n*2;i++){const im=FXL['vetro_goccia'+(i%4)];if(!okI(im))continue;
+    const sc=.11,ww=im.naturalWidth*sc*.6,hh=im.naturalHeight*sc*1.7,sp=90+hash(i+seed+4)*70,P=h+hh+6;
+    const t=(hash(i+seed)*P+NOW*sp)%P;g.globalAlpha=.5;
+    g.drawImage(im,x+((hash(i+seed+9)*(w+6)-3+t*.12)%(w+6)),y-hh+t,ww,hh)}
+  // poche gocce minuscole ferme sul vetro
+  for(let i=0;i<Math.ceil(n/4);i++){const im=FXL['vetro_perla'+((i+seed)%6)];if(!okI(im))continue;
+    g.globalAlpha=.7;g.drawImage(im,x+hash(i+seed+17)*(w-2),y+hash(i+seed+23)*(h-2),im.naturalWidth/10,im.naturalHeight/10)}
   g.restore();g.globalAlpha=1}
 const BG_STUFA=mkImg('img/emb/bg_stufa.png');
 const inside={idle:0,matchT:-1,timers:[],hintUntil:0,ph:0,doorOpen:0,
@@ -2062,7 +2065,7 @@ document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(SILENT_EL)SILENT_EL.pause()}else if(AU.ctx)unmuteSilentSwitch();if(AU.ctx){if(document.hidden)AU.ctx.suspend();else AU.ctx.resume()}});
 
 /* aggiornamento automatico: se sul server c'e' una versione piu' nuova di questa, ricarica una volta (cancella anche le copie salvate) */
-const BUILD='19 dic 14:00';
+const BUILD='19 dic 14:20';
 {const ve=document.getElementById('ver');if(ve)ve.textContent='v. '+BUILD;
  if(location.protocol.startsWith('http')){
   fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
