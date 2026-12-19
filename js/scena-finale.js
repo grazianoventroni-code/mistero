@@ -114,6 +114,12 @@ A.ITEMS.manoscritto={name:'Pergamena',spr:()=>'MANO',zoom:1,
   ico:()=>({t:tela('pergamena',13,12,c=>{rr(c,2,1,9,10,'#efe0b8');rr(c,0,0,3,12,'#b08a58');rr(c,10,0,3,12,'#b08a58');rr(c,1,1,1,10,'#dcc090');rr(c,11,1,1,10,'#dcc090');for(const y of [3,5,7])rr(c,4,y,5,1,'#7a6038');rr(c,10,5,3,2,'#8a2a20')}),sc:2}),
   paint:()=>{bg('fin-pergamena');return true},
   text:()=>"La pergamena di Saverio: indica San Pietro a Casaglia, ed è la chiave per leggere il libro blu."};
+/* (19 dic) graffetta di MacGyver: serve a fermare le braccia rotte della bilancia */
+emb('fin_graffetta_r1');   /* caricata subito: l'icona dell'inventario si disegna una volta sola */
+A.ITEMS.graffetta={name:'Graffetta',spr:()=>'GRAFFETTA',zoom:1,
+  ico:()=>{const i=emb('fin_graffetta_r1');return {t:tela('graffetta'+(ok(i)?'1':'0'),14,14,c=>{c.imageSmoothingEnabled=false;if(ok(i)){c.translate(7,7);c.rotate(.7);c.drawImage(i,-3.5,-7,7,14)}else rr(c,5,2,4,10,'#b8bdc4')}),sc:2}},
+  paint:()=>{const i=emb('fin_graffetta_r1');if(ok(i)){g.save();g.imageSmoothingEnabled=false;g.translate(120,60);g.rotate(.7);g.drawImage(i,-27.5,-52.5,55,105);g.restore()}return true},
+  text:()=>"Una graffetta di metallo. Aperta, può bloccare un meccanismo che balla."};
 
 /* ================= 1. LA TRAMVIA ================= */
 film({id:'f-tramvia',tema:'fin-piazza',pioggia:.12,
@@ -281,10 +287,16 @@ luogo({id:'f-bibl-fuori',tema:'fin-biblioteca',sfondo:'img/scene/biblioteca-este
   entra(s){fadeTo(0,1.2);if(!St().biblVista){St().biblVista=1;s.sequenza(async()=>{await pausa(.5);await parla(s,'LARA','La Nazionale. Qui dentro c\'è tutto, se sai come chiederlo.')})}}});
 async function mac(s){const f=St();
   if(f.libro){await parla(s,'MACGYVER','Visto? Un po\' di fisica e un piatto. Il motore era di troppo.');vai(s,'f-viaggio');return}
-  if(!f.mac){f.mac=1;await dialogo(s,[['MACGYVER','Il volume che cercate è nel deposito. E il montacarichi è rotto.'],['NICK','Si può aggiustare?'],
-    ['MACGYVER','Il motore è andato, ma il meccanismo si sblocca col volume giusto: l\'unico rilegato con lastre di piombo. Pesa più degli altri.'],
-      ['MACGYVER','Sono nove, tutti uguali a vedersi. Ho una bilancia a due piatti, ma la molla regge solo due pesate: alla terza si blocca.'],['NICK','Due pesate per trovarne uno su nove.'],['MACGYVER','Ragionateci. A caso non si arriva.']])}
-  else await parla(s,'MACGYVER','Nove volumi, uno più pesante, due sole pesate. Pronti?');
+  if(!f.mac){f.mac=1;await dialogo(s,[['MACGYVER','Non serve che parliate. So già tutto.'],['NICK','Davvero? Allora sai perché siamo qui.'],
+    ['MACGYVER','Più o meno. Dite pure.'],
+    ['NICK','L\'enigma dell\'arazzo ci ha mandati alle carte della Nazionale: dobbiamo trovare il libro indicato dalla segnatura.'],
+    ['MACGYVER','Ecco, appunto. Il libro c\'è. Ma è rimasto bloccato nel montacarichi del deposito, e il montacarichi funziona a contrappesi.'],
+    ['MACGYVER','Si sblocca col volume giusto: l\'unico rilegato con lastre di piombo, più pesante degli altri. Sono nove, tutti uguali a vedersi.'],
+    ['MACGYVER','Ho una bilancia a due piatti, ma è rotta: le braccia non stanno ferme. E la molla regge solo due pesate.'],
+    ['NICK','Così non si pesa niente.'],
+    ['MACGYVER','Tieni questa. Apri la graffetta e infilala nel perno: ferma le braccia. Poi si procede alla pesata.']]);
+    dai('graffetta');f.graffetta=1;await pausa(.6)}
+  else await parla(s,'MACGYVER',f.bilBloccata?'Nove volumi, uno più pesante, due sole pesate. Pronti?':'La graffetta nel perno, e poi si pesa. Pronti?');
   if((await s.scegli(['Proviamo.','Un momento.']))===0)vai(s,'f-contrappeso')}
 luogo({id:'f-biblioteca',tema:'fin-biblioteca',alChiuso:true,sfondo:'img/scene/biblioteca-interno.png',superficie:'legno',
   partenza:{x:112,y:117,dir:'N'},attori:[GEO(132,118,'N'),{nome:'macgyver',etichetta:'MACGYVER',x:146,y:105,dir:'S'}],
@@ -312,19 +324,28 @@ function bilReset(){BIL.pos=Array(9).fill(0);BIL.ris=null;BIL.peso=0;BIL.ang=0;B
 const BIL_X=[[6,34],[34,34]];
 primo({id:'f-contrappeso',tema:'fin-biblioteca',
   disegna(){const t=performance.now()/1000;bg('bilancia-sfondo_r1');
-    const e=Math.min(1,(t-BIL.tq)/.9),tgt=BIL.ris===null?0:-BIL.ris*.12,ang=BIL.ang0+(tgt-BIL.ang0)*(1-Math.pow(1-e,3));BIL.ang=ang;
+    const e=Math.min(1,(t-BIL.tq)/.9),tgt=BIL.ris===null?0:-BIL.ris*.12,bl=!!St().bilBloccata,
+      ang=bl?BIL.ang0+(tgt-BIL.ang0)*(1-Math.pow(1-e,3)):.07*Math.sin(t*2.3)+.03*Math.sin(t*5.1);BIL.ang=ang;
     bilTrave(ang);bilPiatto(1,ang);bilPiatto(2,ang);
+    if(bl){const gi=emb('fin_graffetta_r1');if(ok(gi)){g.save();g.imageSmoothingEnabled=false;g.drawImage(gi,BIL_PERNO[0]-2.5,BIL_PERNO[1]+4,5,10);g.restore()}}
     for(const k of [1,2])bilLibri(k).forEach((i,j)=>{const r=bilLibroPos(k,j,ang);bilLibro(i,r[0],r[1],18)});
     /* i volumi non ancora pesati, sul banco */
     bilLibri(0).forEach((i)=>bilLibro(i,4+i*26,93,22));
     /* i contatori */
     ui9('ui_placca_s_r1',3,2,70,13);txt('PESATE '+Math.min(2,BIL.peso)+' DI 2',9,6,BIL.peso>=2?'#e8a060':'#f4e2b0');
     if(BIL.ultima[0]){ui9('ui_placca_s_r1',196,2,42,13+(BIL.ultima[1]?9:0));txt('1 '+BIL.ultima[0],201,6,'#e8dcb4');if(BIL.ultima[1])txt('2 '+BIL.ultima[1],201,15,'#e8dcb4')}
-    if(BIL.peso<2){const pronto=bilLibri(1).length>0&&bilLibri(1).length===bilLibri(2).length;ui9(pronto?'ui_bottone_r1':'ui_bottone_giu_r1',96,77,48,14);txt('PESA',113,82,pronto?'#fff0cc':'#a09070')}
+    if(!bl){ui9('ui_placca_r1',78,2,112,13);txt('LE BRACCIA BALLANO',88,6,'#e8a060');ui9('ui_bottone_r1',80,77,80,14);txt('BLOCCA IL PERNO',86,82,'#fff0cc')}
+    else if(BIL.peso<2){const pronto=bilLibri(1).length>0&&bilLibri(1).length===bilLibri(2).length;ui9(pronto?'ui_bottone_r1':'ui_bottone_giu_r1',96,77,48,14);txt('PESA',113,82,pronto?'#fff0cc':'#a09070')}
     else{ui9('ui_placca_r1',58,77,124,14);txt('TOCCA IL VOLUME PESANTE',66,82,'#fff0cc')}},
   indietro:s=>vai(s,'f-biblioteca',{x:116,y:104,dir:'S'}),
   entra(s){if(St().bilH===undefined)St().bilH=Math.floor(Math.random()*9);bilReset();BIL.peso=0;BIL.tq=performance.now()/1000;fadeTo(0,1.6)},
   async tocco(s,x,y){if(BIL.fatto)return;const t=performance.now()/1000;
+    if(!St().bilBloccata){
+      if(dentro(x,y,[80,79,80,10])){
+        if(!ha('graffetta')){sfx.no();await parla(s,'NICK','Le braccia ballano. Mi serve qualcosa per tenerle ferme.');return}
+        togli('graffetta');St().bilBloccata=1;BIL.ang0=BIL.ang;BIL.ris=null;BIL.tq=t;sfx.thud();await pausa(1.1);
+        await dialogo(s,[['NICK','Ecco. Adesso stanno ferme.'],['MACGYVER','Bene. Ora si pesa: ricordate, due pesate soltanto.']]);return}
+      sfx.no();return}
     const sceglie=BIL.peso>=2;
     /* il pulsante PESA */
     if(!sceglie&&dentro(x,y,[98,79,44,10])){const a=bilLibri(1),b=bilLibri(2);
