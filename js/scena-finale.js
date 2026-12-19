@@ -103,9 +103,10 @@ const tela=(k,w,h,f)=>{if(CV[k])return CV[k];const c=document.createElement('can
 const rr=(c,x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
 A.ITEMS.scheda={name:'Scheda di inventario',spr:()=>'SCHEDA',zoom:2,
   ico:()=>({t:tela('scheda',11,13,c=>{rr(c,0,0,11,13,'#1c130d');rr(c,1,1,9,11,'#e8dcb4');for(const y of [3,5,7,9])rr(c,2,y,7,1,'#6a5434')}),sc:2}),
-  paint:()=>{R(56,18,128,82,'#1c130d');R(58,20,124,78,'#e8dcb4');txt('COMUNE DI FIRENZE',86,26,'#4a3418');txt('ARAZZO - SALA ROSSA',82,38,'#4a3418');R(70,46,100,1,'#8a6c40');
-    txt('AUTORE IGNOTO.',92,53,'#2a1c0c');txt('VEDI LE CARTE ALLA',84,62,'#2a1c0c');txt('NAZIONALE.',100,70,'#2a1c0c');txt('SEGNATURA - TORRI',86,82,'#6a3418');txt('TORCE E COLOMBE',90,90,'#6a3418');return true},
-  text:()=>"La scheda dell'arazzo: autore ignoto, vedi le carte alla Biblioteca Nazionale. I tre numeri della segnatura sono nascosti nell'arazzo (torri, torce, colombe): quando li hai contati, portali a Marty, nel chiostro."};
+  paint:()=>{R(56,18,128,88,'#1c130d');R(58,20,124,84,'#e8dcb4');txt('COMUNE DI FIRENZE',86,25,'#4a3418');txt('ARAZZO - SALA ROSSA',82,34,'#4a3418');R(70,42,100,1,'#8a6c40');
+    txt('AUTORE IGNOTO. VEDI LE',70,47,'#2a1c0c');txt('CARTE ALLA NAZIONALE.',73,55,'#2a1c0c');R(70,63,100,1,'#8a6c40');
+    txt('DOVE LA TORRE VEGLIA,',72,68,'#6a3418');txt('LA TORCIA ARDE E LA',78,76,'#6a3418');txt('COLOMBA VOLA: TANTI NE',70,84,'#6a3418');txt('CONTI, TANTI NE SCRIVI.',67,92,'#6a3418');return true},
+  text:()=>"La scheda dell'arazzo: autore ignoto, vedi le carte alla Biblioteca Nazionale. Sotto, a matita: «Dove la torre veglia, la torcia arde e la colomba vola: tanti ne conti, tanti ne scrivi.» Torri, torce, colombe: tre numeri, in quest'ordine. Contali sull'arazzo e inseriscili nel contatore dell'archivio, da Marty, nel chiostro."};
 A.ITEMS.ruota={name:'Ruota col simbolo',spr:()=>'RUOTA',zoom:1,
   ico:()=>{const i=emb('fin_ruota');return {t:ok(i)?tela('ruota',14,14,c=>{c.imageSmoothingEnabled=false;c.drawImage(i,0,0,14,14)}):tela('ruota0',14,14,c=>rr(c,2,2,10,10,'#b08030')),sc:2}},
   paint:()=>{const i=emb('fin_ruota');if(ok(i))g.drawImage(i,88,28,64,64);return true},
@@ -174,8 +175,8 @@ async function marty(s,a,p){const f=St();
       ['MARTY','Un nodo? Mai notato. Aspettate, l\'inventario ce l\'ho qui.'],['MARTY','Ecco la scheda: «Autore ignoto. Vedi le carte alla Nazionale».'],
       ['NICK','E come le otteniamo, quelle carte?'],
       ['MARTY','Alla Biblioteca Nazionale ogni volume ha una segnatura: tre numeri, come l\'indirizzo di uno scaffale. Senza, non vi portano niente.'],
-      ['MARTY','Sulla scheda non c\'è. Ma chi fece l\'arazzo la nascose dentro l\'arazzo stesso: contate le torri, poi le torce, poi le colombe. Tre numeri, in quest\'ordine.'],
-      ['MARTY','Quando li avete, tornate da me: li scrivo io sul modulo di richiesta.']]);
+      ['MARTY','Sulla scheda non c\'è scritta. Ma sotto il timbro, a matita, qualcuno ha lasciato una frase. Leggetela bene.'],
+      ['MARTY','Torre, torcia, colomba: tre cose, tre numeri, in quest\'ordine. Contatele sull\'arazzo, poi tornate qui: la segnatura si inserisce nel contatore dell\'archivio.']]);
     f.scheda=1;dai('scheda');
     const P=s.attori.prete;if(P&&P.visibile!==false){P.visibile=false;f.preteVia=1;await dialogo(s,[['NICK','In quell\'angolo c\'era un uomo, di spalle.'],['LARA','Non c\'era nessuno, Nick.']])}
     await parla(s,'LARA','Torniamo su a contare: torri, torce, colombe.');await cammina(s,[44,102],[60,103]);St().su=1;vai(s,'f-scale');return}   // (17 dic) la prima volta si va dritti all'arazzo
@@ -260,25 +261,24 @@ primo({id:'f-arazzo',tema:null,
     return parla(s,'NICK','Un borgo murato. Mi pare di conoscerlo.')}});
 
 /* ================= 7. LA SEGNATURA ================= */
-const SEG={n:[0,0,0]};const SGX=[103,120,137];  // centri delle tre finestrelle sullo sfondo illustrato
+const SEG={n:[0,0,0]};const SGX=[88.5,120.5,151.5];  // (20 dic) centri delle tre finestrelle del contatore, ora da solo su fondo scuro (niente scrivania)
 const SEGM=[[1,1,1,0,1,1,1],[0,0,1,0,0,1,0],[1,0,1,1,1,0,1],[1,0,1,1,0,1,1],[0,1,1,1,0,1,0],[1,1,0,1,0,1,1],[1,1,0,1,1,1,1],[1,0,1,0,0,1,0],[1,1,1,1,1,1,1],[1,1,1,1,0,1,1]];
-function cifra(cx,cy,n){const i=emb('ui_cifra'+n+'_r1');if(ok(i)){const h=10,w=Math.round(h*i.naturalWidth/i.naturalHeight);g.drawImage(i,Math.round(cx-w/2),Math.round(cy-h/2),w,h)}}
-function icona(k,x,y){og(['torre','torcia','colomba'][k],x+[0,1,-1][k],y-1)}
+function cifra(cx,cy,n){const i=emb('ui_cifra'+n+'_r1');if(ok(i)){const h=15,w=Math.round(h*i.naturalWidth/i.naturalHeight);g.drawImage(i,Math.round(cx-w/2),Math.round(cy-h/2),w,h)}}
 primo({id:'f-segnatura',tema:null,
-  disegna(){bg('segnatura-bancone_r1');
-    for(let i=0;i<3;i++){const cx=SGX[i];ui9('ui_placca_s_r1',cx-8,5,16,15,3);icona(i,cx-7,7);cifra(cx,54.5,SEG.n[i])}},
+  disegna(){bg('segnatura-contatore_r1');
+    for(let i=0;i<3;i++)cifra(SGX[i],53.8,SEG.n[i])},
   indietro:s=>vai(s,'f-chiostro',{x:44,y:108,dir:'E'}),
   entra(s){fadeTo(0,1.6)},
   async tocco(s,x,y){
-    for(let i=0;i<3;i++){const cx=SGX[i];if(x>=cx-8&&x<cx+8){if(y>=35&&y<48){SEG.n[i]=(SEG.n[i]+1)%10;sfx.clic();return}
-      if(y>=60&&y<70){SEG.n[i]=(SEG.n[i]+9)%10;sfx.clic();return}}}
-    if(dentro(x,y,[96,70,48,10])){
+    for(let i=0;i<3;i++){const cx=SGX[i];if(x>=cx-9&&x<cx+9){if(y>=24&&y<40){SEG.n[i]=(SEG.n[i]+1)%10;sfx.clic();return}
+      if(y>=67&&y<83){SEG.n[i]=(SEG.n[i]+9)%10;sfx.clic();return}}}
+    if(dentro(x,y,[80,84,80,12])){
       if(SEG.n[0]===3&&SEG.n[1]===5&&SEG.n[2]===4){St().segnatura=1;A.sting('scoperta');
         await dialogo(s,[['MARTY','Tre, cinque, quattro. Il catalogo la riconosce: le carte sono alla Nazionale.'],['MARTY','Andate. E se vedete il montacarichi fermo, non mi stupisco.'],['LARA','La Nazionale è sull\'Arno. Andiamo.']]);
         vai(s,'f-bibl-fuori',{x:16,y:116,dir:'E'})}
       else{sfx.no();await parla(s,'MARTY','Il catalogo non risponde. Ricontate bene l\'arazzo.')}
       return}
-    if(y<30&&x>85&&x<155)return parla(s,'NICK','Torri, torce, colombe. Quante ce ne sono sull\'arazzo?')}});
+    if(y<22)return parla(s,'NICK','Torri, torce, colombe. Quante ce ne sono sull\'arazzo?')}});
 
 /* ================= 8. LA BIBLIOTECA ================= */
 luogo({id:'f-bibl-fuori',tema:'fin-biblioteca',sfondo:'img/scene/biblioteca-esterno.png',
