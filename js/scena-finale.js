@@ -322,10 +322,10 @@ luogo({id:'f-biblioteca',tema:'fin-biblioteca',alChiuso:true,sfondo:'img/scene/b
 /* ================= 9. IL MONTACARICHI (21 dic: la bilancia non c'e' piu'; l'enigma e' tutto qui) =================
    La mensola di ferro dove si aggancia la catena ha un perno mancante: la graffetta lo sostituisce (si trascina dall'inventario) e il piatto
    dei contrappesi smette di ciondolare. Poi si caricano sul piatto i quattro volumi (il 3 pesa 1,5, gli altri 1) e il libro dell'inventario (0,25):
-   il piatto scende di quanto pesa il carico. Sul muro c'e' una tacca: solo con 1,5 + 0,25 il bordo del piatto la raggiunge e lo sportello si apre.
+   il piatto scende di quanto pesa il carico. Sul muro c'e' una tacca: solo con 1,5 + 0,25 il fondo del peso d'ottone la raggiunge e lo sportello si apre.
    Senza il libro le somme possibili non cadono mai sulla tacca. Nessun suggerimento scritto. */
 const MT={fase:0,t0:0,t1:0,sul:[],libro:false,dy:0,tl:0,fermo:0};
-const MT_W=[1,1,1.5,1],MT_LIBRO=.25,MT_OBIETTIVO=1.75,MT_K=3.2,MT_HOLE=[77,40],MT_APICE=[72.5,53.5];
+const MT_W=[1,1,1.5,1],MT_LIBRO=.25,MT_OBIETTIVO=1.75,MT_K=3.2,MT_SALITA=7,MT_FONDO=76,MT_CX=165,MT_TACCA=Math.round(76-1.75*7),MT_HOLE=[77,40],MT_APICE=[72.5,53.5];
 const mtCarico=()=>MT.sul.reduce((q,i)=>q+MT_W[i],0)+(MT.libro?MT_LIBRO:0);
 const mtVx=i=>56+i*40;
 function mtLibro(i,x,y,w){const h=Math.round(w*.42);R(x+1,y+h-1,w-2,2,'rgba(0,0,0,.35)');og('libro'+(i%6),x,y,w,h);R(x+Math.floor(w/2)-3,y+1,7,h-2,'rgba(20,12,6,.8)');txt(String(i+1),x+Math.floor(w/2)-1,y+Math.floor(h/2)-2,'#fff4d0')}
@@ -335,8 +335,14 @@ primo({id:'f-montacarichi',tema:'fin-biblioteca',inventario:true,
     const tgt=MT.fase>=1?14:(f.mtBloccato?mtCarico()*MT_K:0);MT.dy+=(tgt-MT.dy)*Math.min(1,dt*5);
     const up=MT.fase>=2?Math.min(1,(t-MT.t1)/2):0;
     if(ok(im)){
-      /* tacca sul muro, a sinistra del piatto: li' deve arrivare il bordo */
-      const ty=76+MT_OBIETTIVO*MT_K;for(let k=0;k<=5;k++)R(52,Math.round(76+k*MT_K),k===0?4:2,1,'#2a1a0c');R(51,Math.round(ty),6,1,'#ffd23a');R(51,Math.round(ty)+1,6,1,'#5a3a10');
+      /* (21 dic) a destra del montacarichi un peso cilindrico d'ottone, legato a una catena, sale quanto scende il piatto; il suo fondo piatto
+         deve toccare la tacca incisa sul muro */
+      {const rise=MT.dy/MT_K*MT_SALITA,bot=Math.round(MT_FONDO-rise),cx=MT_CX,top=bot-15;
+        R(cx-8,MT_TACCA,17,1,'#1c120a');R(cx-8,MT_TACCA+1,17,1,'rgba(255,230,170,.55)');R(cx-9,MT_TACCA-1,1,3,'#1c120a');R(cx+9,MT_TACCA-1,1,3,'#1c120a');
+        for(let y=8;y<top;y+=2)R(cx,y,1,1,(y/2)%2?'#c8a050':'#3a2814');R(cx-1,8,3,1,'#3a2814');
+        R(cx-6,top,13,1,'#e8cc80');R(cx-6,top+1,13,13,'#a87a28');R(cx-6,top+1,2,13,'#d8aa48');R(cx-3,top+1,2,13,'#e8c868');R(cx+3,top+1,2,13,'#8a5e1c');R(cx+5,top+1,2,13,'#5a3a10');
+        R(cx-6,top+14,13,1,'#3a2410');R(cx-6,top+5,13,1,'rgba(60,36,8,.55)');R(cx-1,top-2,3,2,'#6a4a14');
+        if(Math.abs(mtCarico()-MT_OBIETTIVO)<.001&&MT.libro&&MT.fase===0)ell(cx,MT_TACCA,10,2,'#fff0b0',.35+.2*Math.sin(t*10))}
       /* il piatto: si copre l'originale con un pezzo di muro e lo si ridisegna piu' in basso (o ciondolante se il perno manca) */
       for(let k=0;k<3;k++)g.drawImage(im,102,107,18,68,60+k*9,53.5,9,34);
       const ox=f.mtBloccato?0:Math.sin(t*2.6)*2.2,rot=f.mtBloccato?0:Math.sin(t*2.6)*.1;
