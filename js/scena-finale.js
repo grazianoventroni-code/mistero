@@ -337,12 +337,13 @@ primo({id:'f-montacarichi',tema:'fin-biblioteca',inventario:true,
     if(ok(im)){
       /* (21 dic) a destra del montacarichi un peso cilindrico d'ottone, legato a una catena, sale quanto scende il piatto; il suo fondo piatto
          deve toccare la tacca incisa sul muro */
-      {const rise=MT.dy/MT_K*MT_SALITA,bot=Math.round(MT_FONDO-rise),cx=MT_CX,top=bot-15;
-        R(cx-8,MT_TACCA,17,1,'#1c120a');R(cx-8,MT_TACCA+1,17,1,'rgba(255,230,170,.55)');R(cx-9,MT_TACCA-1,1,3,'#1c120a');R(cx+9,MT_TACCA-1,1,3,'#1c120a');
-        for(let y=8;y<top;y+=2)R(cx,y,1,1,(y/2)%2?'#c8a050':'#3a2814');R(cx-1,8,3,1,'#3a2814');
-        R(cx-6,top,13,1,'#e8cc80');R(cx-6,top+1,13,13,'#a87a28');R(cx-6,top+1,2,13,'#d8aa48');R(cx-3,top+1,2,13,'#e8c868');R(cx+3,top+1,2,13,'#8a5e1c');R(cx+5,top+1,2,13,'#5a3a10');
-        R(cx-6,top+14,13,1,'#3a2410');R(cx-6,top+5,13,1,'rgba(60,36,8,.55)');R(cx-1,top-2,3,2,'#6a4a14');
-        if(Math.abs(mtCarico()-MT_OBIETTIVO)<.001&&MT.libro&&MT.fase===0)ell(cx,MT_TACCA,10,2,'#fff0b0',.35+.2*Math.sin(t*10))}
+      {const rise=MT.dy/MT_K*MT_SALITA,bot=Math.round(MT_FONDO-rise),cx=MT_CX,pw=emb('fo_peso_ottone_r4'),ct=emb('fo_catena_r4'),tc=emb('fo_tacca_muro_r4');   // (21 dic) tutto illustrato (Gemini)
+        g.save();g.imageSmoothingEnabled=false;
+        if(ok(tc))g.drawImage(tc,cx-tc.naturalWidth/8,MT_TACCA-tc.naturalHeight/8,tc.naturalWidth/4,tc.naturalHeight/4);
+        if(ok(pw)){const ph=pw.naturalHeight/4,top=bot-ph;
+          if(ok(ct)){g.save();g.beginPath();g.rect(cx-4,8,8,200);g.clip();const ch=ct.naturalHeight/4;g.drawImage(ct,cx-ct.naturalWidth/8,top+2-ch,ct.naturalWidth/4,ch);g.restore()}
+          g.drawImage(pw,cx-pw.naturalWidth/8,top,pw.naturalWidth/4,ph)}
+        g.restore()}
       /* il piatto: si copre l'originale con un pezzo di muro e lo si ridisegna piu' in basso (o ciondolante se il perno manca) */
       for(let k=0;k<3;k++)g.drawImage(im,102,107,18,68,60+k*9,53.5,9,34);
       const ox=f.mtBloccato?0:Math.sin(t*2.6)*2.2,rot=f.mtBloccato?0:Math.sin(t*2.6)*.1;
@@ -355,7 +356,7 @@ primo({id:'f-montacarichi',tema:'fin-biblioteca',inventario:true,
       if(MT.libro)og('libro3',Math.round(bx+1),Math.round(by-(MT.sul.length+1)*6),16,7);
       /* il perno mancante sulla mensola di ferro */
       if(f.mtBloccato){const gi=emb('fin_graffetta_aperta_r2');if(ok(gi)){g.save();g.imageSmoothingEnabled=false;g.drawImage(gi,MT_HOLE[0]-3.5,MT_HOLE[1]-3.5,7,7);g.restore()}}
-      else{ell(MT_HOLE[0],MT_HOLE[1],3.4,3.4,'#c8a060',1);ell(MT_HOLE[0],MT_HOLE[1],2.2,2.2,'#0a0604',1)}
+      else{const fo=emb('fo_foro_perno_r4');if(ok(fo)){g.save();g.imageSmoothingEnabled=false;g.drawImage(fo,MT_HOLE[0]-fo.naturalWidth/8,MT_HOLE[1]-fo.naturalHeight/8,fo.naturalWidth/4,fo.naturalHeight/4);g.restore()}}
       /* lo sportello scorre in su e dietro c'e' il vano scuro con il libro */
       if(MT.fase>=2){R(96,74,49,28,'#140b06');
         g.save();g.beginPath();g.rect(96,52,49,50);g.clip();g.drawImage(im,192,148,98,56,96,74-up*30,49,28);g.restore();
@@ -380,13 +381,14 @@ primo({id:'f-montacarichi',tema:'fin-biblioteca',inventario:true,
   async tocco(s,x,y){const f=St();
     if(MT.fase===2&&dentro(x,y,[96,74,49,28])){sfx.clic();vai(s,'f-libro');return}
     if(MT.fase!==0)return;
-    if(Math.hypot(x-MT_HOLE[0],y-MT_HOLE[1])<10&&!f.mtBloccato){sfx.no();await parla(s,'NICK','Un foro, sulla mensola. Qualcosa qui manca.');return}
+    if(Math.hypot(x-MT_HOLE[0],y-MT_HOLE[1])<10&&!f.mtBloccato){sfx.no();return}
     if(dentro(x,y,[40,50,60,60])&&MT.libro&&y<MT_APICE[1]+MT.dy+30){   // il libro sul piatto torna in inventario
       const by=MT_APICE[1]+MT.dy+27-(MT.sul.length+1)*6;if(dentro(x,y,[56,by-2,30,10])){MT.libro=false;dai('book');sfx.thud();return}}
+    if(f.mtBloccato&&!MT.libro&&MT.sul.length===0&&dentro(x,y,[56,MT_APICE[1]+14+MT.dy,34,26])){await parla(s,'NICK','Il piatto dei contrappesi regge solo libri.');return}   // (21 dic) l'unico indizio
     for(let i=0;i<4;i++){
       if(MT.sul.includes(i)){const j=MT.sul.indexOf(i),by=MT_APICE[1]+MT.dy+27-(j+1)*6;if(dentro(x,y,[56,by-2,30,10])){MT.sul.splice(j,1);sfx.thud();return}}
       else if(dentro(x,y,[mtVx(i),106,26,11])){
-        if(!f.mtBloccato){sfx.no();await parla(s,'NICK','Il piatto ciondola da tutte le parti. Così non regge niente.');return}
+        if(!f.mtBloccato){sfx.no();return}
         MT.sul.push(i);sfx.thud();
         return}}},
   aggiorna(s,dt){const f=St();if(MT.fase!==0||!f.mtBloccato)return;

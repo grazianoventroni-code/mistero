@@ -1,7 +1,7 @@
 // Service worker: il gioco funziona offline.
 // - i file del gioco (immagini, audio, icone) sono salvati alla prima apertura (sempre scaricati freschi: cache reload) e serviti dalla memoria del telefono;
 // - la pagina, gli script (.js), gli indici (.json) e questo file si chiedono prima alla rete (cosi' gli aggiornamenti arrivano subito) e, senza rete, si usa la copia salvata.
-const VERSION = "21 dic 05:00";
+const VERSION = "21 dic 05:30";
 const CACHE = "mistero-" + VERSION;
 const FILES = [
   "./",
@@ -821,9 +821,11 @@ const FILES = [
   "img/emb/fo_botola_r1.png",
   "img/emb/fo_cappello_r1.png",
   "img/emb/fo_capra_palo_r4.png",
+  "img/emb/fo_catena_r4.png",
   "img/emb/fo_colomba_r1.png",
   "img/emb/fo_finestra_giorno_r1.png",
   "img/emb/fo_finestra_notte_r1.png",
+  "img/emb/fo_foro_perno_r4.png",
   "img/emb/fo_lampada_r1.png",
   "img/emb/fo_lanterna_r1.png",
   "img/emb/fo_leggio_r1.png",
@@ -837,8 +839,10 @@ const FILES = [
   "img/emb/fo_monitor_r1.png",
   "img/emb/fo_ombrello_r1.png",
   "img/emb/fo_patena_r1.png",
+  "img/emb/fo_peso_ottone_r4.png",
   "img/emb/fo_petalo_off_r1.png",
   "img/emb/fo_petalo_on_r1.png",
+  "img/emb/fo_tacca_muro_r4.png",
   "img/emb/fo_tappeto_tp_r4.png",
   "img/emb/fo_targa_r1.png",
   "img/emb/fo_torcia_r1.png",
