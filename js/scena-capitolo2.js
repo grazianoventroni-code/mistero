@@ -781,17 +781,19 @@ registraScena({
     for(const p of PK.fumo){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=dt*2.2}PK.fumo=PK.fumo.filter(p=>p.t<3.2)},
   sopra(gg,s){if(!(PK.car.complete&&PK.car.naturalWidth))return;const f=PK.fa,t=PK.t;
     let sh=0;if(PK.fase===1&&t-PK.tShake<.7)sh=Math.sin((t-PK.tShake)*70)*1.2*(1-(t-PK.tShake)/.7);   // sussulto
-    gg.save();gg.imageSmoothingEnabled=false;gg.drawImage(PK.car,f.x,f.y+sh,f.w,f.h);gg.restore();      // l'auto resta sulla strada, vista da dietro
+    const sg=(x,a,b)=>Math.max(0,Math.min(1,(x-a)/(b-a))),eP=sg(t-PK.tPorta,0,.5)*(1-sg(t-PK.tChiude,0,.35));
+    // (19 dic) stessa auto e stesso sportello del tribunale (sprite illustrati, auto in tre quarti da dietro), al posto del disegno col codice
+    const K=.7,f2={x:110,y:54.1+sh,w:AIU.fa.w*K,h:AIU.fa.h*K},cw=AIU.cw/4*K,ch=AIU.ch/4*K,dx=f2.x+f2.w-cw,dy=f2.y+f2.h-ch;
+    gg.save();gg.imageSmoothingEnabled=false;
+    if(AIU.car.complete&&AIU.car.naturalWidth){gg.globalAlpha=1-eP;gg.drawImage(AIU.car,f2.x,f2.y,f2.w,f2.h)}gg.globalAlpha=1;gg.restore();
     // fumo grigio dal cofano: sale oltre il tetto (disegnato PRIMA di Nick, che gli sta davanti)
     for(const p of PK.fumo){gg.globalAlpha=Math.max(0,.55*(1-p.t/3.2));gg.fillStyle='#bfc0c6';gg.beginPath();gg.arc(p.x,p.y,p.r,0,Math.PI*2);gg.fill()}gg.globalAlpha=1;
     // Nick scende dal lato sinistro e si ferma davanti all'auto e al fumo (sempre sopra il fumo)
     if(PK.fase>=3){const c=A.CHARS['protagonista-esterno'];if(c&&c.ready&&c.img.naturalWidth){const fr=c.fr.front,sc=f.h*1.3/c.h,u=Math.min(1,(t-PK.tEsce)/1.4),e=u*u*(3-2*u),
-      nx=f.x+f.w*.02-e*f.w*.32,ny=f.y+f.h+1+e*f.h*.35;gg.save();gg.beginPath();gg.rect(-50,-50,f.x+f.w*.065+50,400);gg.clip();   /* (28 nov) esce da dietro lo sportello: mai sopra la carrozzeria */
+      nx=121-e*28,ny=f.y+f.h+1+e*f.h*.35;gg.save();
       gg.imageSmoothingEnabled=false;gg.drawImage(c.img,fr.x,fr.y,c.w,c.h,nx-c.ax*sc,ny-c.h*sc,c.w*sc,c.h*sc);gg.restore()}}
-    // (28 nov) sportello lato guida aperto (visto da dietro: un pannello che si stacca dal fianco sinistro); sopra Nick, che ne esce
-    {const sg=(x,a,b)=>Math.max(0,Math.min(1,(x-a)/(b-a))),e=sg(t-PK.tPorta,0,.5)*(1-sg(t-PK.tChiude,0,.35));
-     if(e>.02){const im=pimr('auto_park_porta',3);   // (19 dic) portiera illustrata (Gemini), incernierata al fianco sinistro: si apre allargandosi
-      if(im&&im.complete&&im.naturalWidth){const hh=f.h*.6,ww=hh*im.naturalWidth/im.naturalHeight,x0=f.x+f.w*.065,yb=f.y+f.h*.86;gg.save();gg.imageSmoothingEnabled=false;gg.globalAlpha=Math.min(1,e*1.6);gg.drawImage(im,x0-ww*e,yb-hh+f.h*.05*e,ww*e,hh);gg.restore()}}}
+    // sportello aperto (cella 'aperto' dello sprite del tribunale: auto + portiera), sopra Nick che ne esce
+    if(eP>.02&&AIU.porta.complete&&AIU.porta.naturalWidth){gg.save();gg.imageSmoothingEnabled=false;gg.globalAlpha=eP;gg.drawImage(AIU.porta,AIU.cw,0,AIU.cw,AIU.ch,dx,dy,cw,ch);gg.restore()}
 }
 });
 function PARK_FA(){return {"x":127.5,"y":52.71,"w":32.5,"h":27.08}}   // PARKFA (dati scritti da aggiorna_viaggio3.py)
