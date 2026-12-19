@@ -738,9 +738,9 @@ primo({id:'f-rosone',tema:'fin-chiesa',
     scn('fin-chiesa-botola_r3');fadeTo(0,1.6);RO.dr=St().drappoGiu?2:0},
   premi(s,x,y){   /* la vaschetta sulla colonna si trascina verso sinistra tenendo premuto */
     if(RO.aperta||RO.dr!==2||RO.pos)return false;
-    if(dentro(x,y,[52,82,30,26])){RO.drag=[x,y];RO.toccato=true;return true}return false},
+    if(dentro(x,y,[52,82,30,26])){RO.pos=true;RO.drag=[x,y];RO.toccato=true;sfx.clic();RO.qI=-1;RO.qT=performance.now();return true}return false},   // (21 dic) basta premere la vaschetta (o trascinarla): si orienta subito verso lo specchio
   muovi(s,x,y){if(RO.drag&&x<RO.drag[0]-6&&!RO.pos){RO.pos=true;RO.drag=null;sfx.clic();RO.qI=-1;RO.qT=performance.now()}},
-  su(s,x,y){if(!RO.drag)return;const d=RO.drag;RO.drag=null;if(x<d[0]-6){RO.pos=true;sfx.clic();RO.qI=-1;RO.qT=performance.now()}else sfx.no()},
+  su(s,x,y){RO.drag=null},
   async tocco(s,x,y){if(RO.aperta)return;
     if(RO.dr===0){if(dentro(x,y,[108,40,24,30])){RO.toccato=true;RO.dr=1;RO.drT=performance.now();suono('botola',.4);
         await pausa(1.5);await parla(s,'NICK','La luce cade in basso a sinistra.')}
