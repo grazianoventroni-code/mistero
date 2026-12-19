@@ -601,12 +601,17 @@ function arrivoTreno(gg,t){bg('treno-arrivo_r2');
     else alone(gg,px,py,r,.34*(1-a)*Math.min(1,t/1.2),'150,176,178')}
   /* il faro: alone nella nebbia e fascio verso chi guarda */
   gg.globalCompositeOperation='lighter';const [lx,ly]=P(75,23),tremo=1+.04*Math.sin(t*23)+.03*Math.sin(t*7.3),su=Math.min(1,t/.8);
-  alone(gg,lx,ly,(9+88*s)*tremo,(.42+.2*(1-vicino))*su,'255,214,140');alone(gg,lx,ly,(2+14*s)*tremo,.9*su,'255,244,210');
-  const q=gg.createLinearGradient(lx,ly,lx-60,ly+34);q.addColorStop(0,'rgba(255,220,150,'+.2*su+')');q.addColorStop(1,'rgba(255,220,150,0)');gg.fillStyle=q;
-  gg.beginPath();gg.moveTo(lx,ly);gg.lineTo(lx-70,ly+14);gg.lineTo(lx-44,ly+56);gg.closePath();gg.fill();
+  {const fa=emb('fx_faro_alone_r4'),fc=emb('fx_faro_cono_r4');   // (19 dic) alone e fascio del faro illustrati (Gemini), additivi
+    if(ok(fa)&&ok(fc)){gg.imageSmoothingEnabled=false;const R1=(9+88*s)*tremo,R2=(2+14*s)*tremo;
+      gg.save();gg.translate(lx,ly);gg.rotate(2.59);gg.globalAlpha=.55*su;gg.drawImage(fc,0,-18,80,54);gg.restore();
+      gg.globalAlpha=Math.min(1,(.42+.2*(1-vicino))*su*1.6);gg.drawImage(fa,lx-R1*1.2,ly-R1*1.2*fa.naturalHeight/fa.naturalWidth,R1*2.4,R1*2.4*fa.naturalHeight/fa.naturalWidth);
+      gg.globalAlpha=Math.min(1,.9*su);gg.drawImage(fa,lx-R2*1.2,ly-R2*1.2*fa.naturalHeight/fa.naturalWidth,R2*2.4,R2*2.4*fa.naturalHeight/fa.naturalWidth);gg.globalAlpha=1}
+    else{  alone(gg,lx,ly,(9+88*s)*tremo,(.42+.2*(1-vicino))*su,'255,214,140');alone(gg,lx,ly,(2+14*s)*tremo,.9*su,'255,244,210');
+    const q=gg.createLinearGradient(lx,ly,lx-60,ly+34);q.addColorStop(0,'rgba(255,220,150,'+.2*su+')');q.addColorStop(1,'rgba(255,220,150,0)');gg.fillStyle=q;
+    gg.beginPath();gg.moveTo(lx,ly);gg.lineTo(lx-70,ly+14);gg.lineTo(lx-44,ly+56);gg.closePath();gg.fill();}}
   gg.restore()}
 film({id:'f-arrivo-treno',tema:'fin-treno',pioggia:.4,
-  passi:[{disegna:arrivoTreno,entra:()=>{suono('treno',.55);scn('treno-arrivo_r2');emb('treno_vapore_r1')},intero:true,prima:6.6,righe:[['LARA','Casaglia. Scendiamo solo noi.']],dopo:1.4}],
+  passi:[{disegna:arrivoTreno,entra:()=>{suono('treno',.55);scn('treno-arrivo_r2');emb('treno_vapore_r1');emb('fx_faro_alone_r4');emb('fx_faro_cono_r4');emb('fx_vapore_treno_r4')},intero:true,prima:6.6,righe:[['LARA','Casaglia. Scendiamo solo noi.']],dopo:1.4}],
   fine:s=>vai(s,'f-chiesa-fuori',{x:28,y:117,dir:'E'})});
 
 /* ================= 21. LA CHIESA NERA ================= */

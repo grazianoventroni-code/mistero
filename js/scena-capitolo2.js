@@ -1083,7 +1083,10 @@ function ofPandaDisegna(gg,s,sopra){const a=OF.pa,dav=ofPandaDavanti(s);
   else{f=ofPandaAuto(gg,s,a.im,1-(a.mix||0));ofPandaAuto(gg,s,a.im2||a.im,a.mix||0)}   // di fronte -> di tre quarti, in dissolvenza mentre gira
   if(!dav)ofNebbia(gg,s,false);
   if(f&&a.buio>0){const {x0,y0,w,h}=f,k=(1-(a.mix||0))*(a.al===undefined?1:a.al),fd=a.im.endsWith('34d'),FA=a.giro!==undefined?[[.21,.72],[.79,.72]]:fd?[[.91,.6],[.62,.65]]:f.tq?[[.08,.6],[.38,.65]]:[[.19,.55],[.81,.55]];gg.save();gg.globalCompositeOperation='lighter';
-    for(const [fx,fy] of FA){const gx=x0+fx*w,gy=y0+fy*h,r=w*(f.tq?.28:.45),A0=k*.7*Math.min(1,a.buio*3);const gr=gg.createRadialGradient(gx,gy,0,gx,gy,r);gr.addColorStop(0,'rgba(255,232,150,'+A0+')');gr.addColorStop(.5,'rgba(255,214,110,'+A0*.42+')');gr.addColorStop(1,'rgba(255,205,100,0)');gg.fillStyle=gr;gg.fillRect(gx-r,gy-r,r*2,r*2)}   // (6 dic; 8 dic: alone piu' ampio) i fari: solo un alone circolare sfumato, giallognolo, che resta finche' la Panda non e' alla luce (tolto il fascio trapezoidale)
+    const fal=pimr('fx_faro_alone',4);   // (19 dic) bagliore dei fari illustrato (Gemini), additivo
+    for(const [fx,fy] of FA){const gx=x0+fx*w,gy=y0+fy*h,r=w*(f.tq?.28:.45),A0=k*.9*Math.min(1,a.buio*3);
+      if(fal&&fal.complete&&fal.naturalWidth){gg.globalAlpha=Math.min(1,A0);gg.imageSmoothingEnabled=false;const ww=r*2.6;gg.drawImage(fal,gx-ww/2,gy-ww*fal.naturalHeight/fal.naturalWidth/2,ww,ww*fal.naturalHeight/fal.naturalWidth);gg.globalAlpha=1}
+      else{const gr=gg.createRadialGradient(gx,gy,0,gx,gy,r);gr.addColorStop(0,'rgba(255,232,150,'+A0+')');gr.addColorStop(.5,'rgba(255,214,110,'+A0*.42+')');gr.addColorStop(1,'rgba(255,205,100,0)');gg.fillStyle=gr;gg.fillRect(gx-r,gy-r,r*2,r*2)}}
     gg.restore()}}
 function ofPandaDavanti(s){return !!(OF.pa&&s.giocatore&&OF.pa.y>s.giocatore.y)}
 function ofMarcoP(gg,s){const M=s.attori.marco;if(!OF.pm||!M)return;const hm=ofMecc(s),key='cu_marco_t'+parlaF(M,OF.t,.2),im=cuImg(key);if(!(im.complete&&im.naturalWidth))return;const w=hm*im.naturalWidth/im.naturalHeight,ax=CUAX[key]===undefined?.5:CUAX[key];
@@ -1577,7 +1580,10 @@ function barStrada(gg,sed){const ok=im=>im&&im.complete&&im.naturalWidth,M=sed?B
     c.save();c.translate(fl?x+w:x,0);if(fl)c.scale(-1,1);
     c.globalAlpha=.22;c.save();c.translate(0,yb*2);c.scale(1,-1);c.drawImage(im,0,yb-h,w,h);c.restore();   // riflesso sull'asfalto bagnato
     c.globalAlpha=1;c.drawImage(im,0,yb-h,w,h);
-    c.globalAlpha=.35;c.fillStyle='#ffe9a8';c.fillRect(w-1,yb-Math.round(h*.45),a.k?5:3,1);c.globalAlpha=.16;c.fillRect(w-2,yb+1,a.k?9:6,1);c.fillRect(w-1,yb+3,a.k?6:4,1);   // fari e il loro riflesso
+    {const fa=pimr('fx_faro_alone',4),fc=pimr('fx_faro_chiazza',4);c.globalCompositeOperation='lighter';c.imageSmoothingEnabled=false;   // (19 dic) fari e riflesso illustrati (Gemini)
+      if(fa&&fa.complete&&fa.naturalWidth){const ww=a.k?22:15;c.globalAlpha=.8;c.drawImage(fa,w-ww*.45,yb-Math.round(h*.45)-ww*.4,ww,ww*fa.naturalHeight/fa.naturalWidth)}
+      if(fc&&fc.complete&&fc.naturalWidth){const ww=a.k?26:18;c.globalAlpha=.5;c.drawImage(fc,w-ww*.55,yb,ww,ww*fc.naturalHeight/fc.naturalWidth)}
+      c.globalCompositeOperation='source-over'}
     c.restore()}
   c.globalAlpha=.32;c.fillStyle='#c8d2dc';for(const d of BARS.gocce){d.y+=d.v*dt;d.x-=d.v*dt*.12;if(d.y>184){d.y=36+Math.random()*10;d.x=258+Math.random()*124}c.fillRect(Math.round(d.x),Math.round(d.y),1,3)}c.globalAlpha=1;   // pioggia
   c.globalCompositeOperation='destination-in';c.drawImage(M,0,0);c.globalCompositeOperation='source-over';

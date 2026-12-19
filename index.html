@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <script>/* (12 nov) pulizia: a ogni versione nuova si tolgono service worker e memoria vecchi e si ricarica una volta.
    Un service worker rimasto da versioni precedenti serviva script e indice delle voci superati (le voci non si sentivano). BUILD0 lo aggiorna pubblica.py. */
-(function(){var BUILD0='19 dic 22:30';try{if(!('serviceWorker' in navigator)||localStorage.getItem('mistero-build')===BUILD0)return;localStorage.setItem('mistero-build',BUILD0);window.__pulizia=1;
+(function(){var BUILD0='19 dic 23:00';try{if(!('serviceWorker' in navigator)||localStorage.getItem('mistero-build')===BUILD0)return;localStorage.setItem('mistero-build',BUILD0);window.__pulizia=1;
  var t=setTimeout(function(){location.reload()},4000);
  Promise.all([navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}),
    window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0]).then(function(){clearTimeout(t);location.reload()},function(){clearTimeout(t);location.reload()})}catch(e){}})();</script>
@@ -81,13 +81,13 @@ button:active{background:#1a2438;transform:translate(1px,1px)}
 <div id="probe" style="position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"></div>
 <div id="rot"><i></i><div>RUOTA IL TELEFONO<br>IN ORIZZONTALE</div></div>
 
-<script src="js/motore.js?v=19dic2230"></script>
-<script src="js/scena-demo.js?v=19dic2230"></script>
-<script src="js/scena-tutti.js?v=19dic2230"></script>
-<script src="js/scena-ramones.js?v=19dic2230"></script>
-<script src="js/scena-capitolo2.js?v=19dic2230"></script>
-<script src="js/musiche-finale.js?v=19dic2230"></script>
-<script src="js/scena-finale.js?v=19dic2230"></script>
+<script src="js/motore.js?v=19dic2300"></script>
+<script src="js/scena-demo.js?v=19dic2300"></script>
+<script src="js/scena-tutti.js?v=19dic2300"></script>
+<script src="js/scena-ramones.js?v=19dic2300"></script>
+<script src="js/scena-capitolo2.js?v=19dic2300"></script>
+<script src="js/musiche-finale.js?v=19dic2300"></script>
+<script src="js/scena-finale.js?v=19dic2300"></script>
 <script>
 (()=>{
 "use strict";
@@ -881,12 +881,15 @@ const drive={T:0,fired:{},cap:0,
     for(const side of [-1,1]){
       const xb=X0+side*40,yb=wb;                         // il faro, in basso
       const xs=X0+side*20+sw,ys=57,rx=16,ry=5.6;         // la chiazza di luce sulla strada, piu' avanti
-      // il cono: stretto al faro e che si allarga fino alla chiazza, a strati sfumati
+      // (19 dic) cono e chiazza illustrati (Gemini), additivi; i vecchi strati tracciati restano come riserva
+      if(IMG_FARO.cono.complete&&IMG_FARO.cono.naturalWidth&&IMG_FARO.chiazza.complete&&IMG_FARO.chiazza.naturalWidth){
+        const dx=xs-xb,dy=ys-yb,L=Math.hypot(dx,dy);g.save();g.imageSmoothingEnabled=false;g.translate(xb,yb);g.rotate(Math.atan2(dy,dx));g.globalAlpha=.55*(1-fl*.5);g.drawImage(IMG_FARO.cono,0,-rx*1.1,L,rx*2.2);g.restore();
+        g.globalAlpha=.7*(1-fl*.4);g.imageSmoothingEnabled=false;g.drawImage(IMG_FARO.chiazza,xs-rx*1.15,ys-ry*1.5,rx*2.3,rx*2.3*IMG_FARO.chiazza.naturalHeight/IMG_FARO.chiazza.naturalWidth)}
+      else{
       for(let i=0;i<7;i++){const k=i/7,w0=5*(1-k*.6),w1=rx*(1-k*.75);
         g.globalAlpha=.03*(1-fl*.5);g.fillStyle='#fff3d0';
         g.beginPath();g.moveTo(xb-w0,yb);g.lineTo(xb+w0,yb);g.lineTo(xs+w1,ys);g.lineTo(xs-w1,ys);g.closePath();g.fill()}
-      // la chiazza: ellisse luminosa con il centro piu' forte, come un riflettore su un palcoscenico
-      for(let i=0;i<8;i++){const k=i/8;ell(xs,ys,rx*(1-k*.75),ry*(1-k*.75),'#fff0c0',.052*(1-fl*.4))}
+      for(let i=0;i<8;i++){const k=i/8;ell(xs,ys,rx*(1-k*.75),ry*(1-k*.75),'#fff0c0',.052*(1-fl*.4))}}
       // gocce di pioggia illuminate dentro il cono
       g.fillStyle='#fffbe8';for(let i=0;i<22;i++){const u=hash(i*3.1+side*11),pp=(u+T*(.5+hash(i)*.4))%1,yy=lerp(yb,ys,pp),
         cx=lerp(xb,xs,pp),hw=lerp(4,rx,pp)*.85,xx=cx+(hash(i*7.7+side)*2-1)*hw;g.globalAlpha=.4*(1-pp*.5);g.fillRect(Math.round(xx),Math.round(yy),1,2)}
@@ -991,6 +994,7 @@ for(let x=-6;x<W+10;x+=8)FAR.push([x,34+hash(x)*24]);
 for(let x=-8;x<W+10;x+=14)MID.push([x+hash(x+1)*5,48+hash(x+4)*26]);
 const GROUND=92,BY=102,DOORX=152,CAR_X=6;
 const IMG_DORSO=mkImg('img/emb/dorso_libro_r3.png'),IMG_DORSOG=mkImg('img/emb/dorso_libro_glow_r3.png');
+const IMG_FARO={cono:mkImg('img/emb/fx_faro_cono_r4.png'),chiazza:mkImg('img/emb/fx_faro_chiazza_r4.png')};
 const IMG_FUMETTO=mkImg('img/emb/fumetto_tavolo_r4.png');
 const BG_OUT=mkImg('img/emb/bg_out.png'),IMG_PORTA=mkImg('img/emb/baita_porta_aperta_r1.png'),IMG_CARX=mkImg('img/emb/auto164_34retro_hd.png');   // (18 nov) auto in alta risoluzione, anche di notte
 function drawCar(x,y){
@@ -2063,7 +2067,7 @@ document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(SILENT_EL)SILENT_EL.pause()}else if(AU.ctx)unmuteSilentSwitch();if(AU.ctx){if(document.hidden)AU.ctx.suspend();else AU.ctx.resume()}});
 
 /* aggiornamento automatico: se sul server c'e' una versione piu' nuova di questa, ricarica una volta (cancella anche le copie salvate) */
-const BUILD='19 dic 22:30';
+const BUILD='19 dic 23:00';
 {const ve=document.getElementById('ver');if(ve)ve.textContent='v. '+BUILD;
  if(location.protocol.startsWith('http')){
   fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
