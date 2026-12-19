@@ -372,6 +372,8 @@ primo({id:'f-contrappeso',tema:'fin-biblioteca',inventario:true,
       if(BIL.ris!==null){ui9('ui_placca_s_r1',196,2,42,13);txt(BIL.ris===0?'UGUALI':BIL.ris>0?'SX PESA':'DX PESA',201,6,'#e8dcb4')}}},
   indietro:s=>vai(s,'f-biblioteca',{x:116,y:104,dir:'S'}),
   entra(s){const f=St();f.bilH=2;
+    if(!f.bilBloccata&&!ha('graffetta')){dai('graffetta');f.graffetta=1;f.mac=1}   // (21 dic) anche da link diretto: graffetta e libro in inventario
+    if(!ha('book')&&!BIL.libroPan)dai('book');
     if(f.volIdx!==undefined&&!f.libroSu){togli('volume');f.volIdx=undefined}   // il volume sbagliato torna sul banco
     if(BIL.libroPan&&!ha('book'))dai('book');BIL.libroPan=0;BIL.sel=-1;
     bilReset();if(f.bilBloccata)bilAggiorna(performance.now()/1000);else BIL.tq=performance.now()/1000;fadeTo(0,1.6)},
