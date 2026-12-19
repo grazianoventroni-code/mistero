@@ -357,8 +357,8 @@ primo({id:'f-montacarichi',tema:'fin-biblioteca',inventario:true,
       MT.sul.forEach((i,j)=>mtLibro(i,Math.round(bx),Math.round(by-(j+1)*6),18));
       if(MT.libro)og('libro3',Math.round(bx+1),Math.round(by-(MT.sul.length+1)*6),16,7);
       /* il perno mancante sulla mensola di ferro */
-      if(f.mtBloccato){const gi=emb('fin_graffetta_aperta_r2');if(ok(gi)){g.save();g.imageSmoothingEnabled=false;g.drawImage(gi,MT_HOLE[0]-3.5,MT_HOLE[1]-3.5,7,7);g.restore()}}
-      else{const fo=emb('fo_foro_perno_r4');if(ok(fo)){g.save();g.imageSmoothingEnabled=false;g.drawImage(fo,MT_HOLE[0]-fo.naturalWidth/8,MT_HOLE[1]-fo.naturalHeight/8,fo.naturalWidth/4,fo.naturalHeight/4);g.restore()}}
+      {const fo=emb(f.mtBloccato?'fo_foro_graffetta_r4':'fo_foro_vuoto_r4');   // (21 dic) foro e graffetta infilata: disegni di Gemini; il centro del foro e' a (6.2,5) dall'angolo dello sprite
+        if(ok(fo)){g.save();g.imageSmoothingEnabled=false;g.drawImage(fo,MT_HOLE[0]-6.2,MT_HOLE[1]-5,fo.naturalWidth/4,fo.naturalHeight/4);g.restore()}}
       /* lo sportello scorre in su e dietro c'e' il vano scuro con il libro */
       if(MT.fase>=2){R(96,74,49,28,'#140b06');
         g.save();g.beginPath();g.rect(96,52,49,50);g.clip();g.drawImage(im,192,148,98,56,96,74-up*30,49,28);g.restore();
@@ -404,7 +404,7 @@ primo({id:'f-libro',tema:'fin-torre',
   disegna(){bg('f-libro-torre_r2')},
   entra(s){fadeTo(0,1.4);s.sequenza(async()=>{await pausa(1.2);
     await dialogo(s,[['NICK','È quella. La torre del mio sogno.'],['LARA','C\'è una nota: «Maestro Saverio, orologiaio di Castel San Niccolò. Tessé l\'arazzo e fece l\'orologio».'],
-      ['LARA','«Il mio giorno ha quattro petali, ogni petalo sei ore, e una sola lancetta li percorre.»'],['NICK','Castel San Niccolò. In Casentino.'],['LARA','Io il Casentino lo conosco bene.'],['NICK','Va bene, guida tu che conosci la strada. Prendiamo la Panda di cortesia dei meccanici.']]);
+      ['LARA','«Il mio giorno ha quattro petali, ogni petalo sei ore, e una sola lancetta li percorre.»'],['NICK','Castel San Niccolò. In Casentino.'],['LARA','Io il Casentino lo conosco bene.'],['NICK','Va bene, guida tu che conosci la strada. Prendiamo la Panda dei meccanici.']]);
     St().libro=1;vai(s,'f-viaggio')})}});
 
 /* ================= 11. IL VIAGGIO IN PANDA ================= */
