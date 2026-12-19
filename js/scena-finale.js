@@ -210,6 +210,7 @@ luogo({id:'f-scale',tema:null,alChiuso:true,sfondo:'img/scene/firenze-scalinata.
 function ui9(n,x,y,w,h,b=3.5,gg=g){const i=emb(n);if(!ok(i)){return}const sw=i.naturalWidth,sh=i.naturalHeight,sb=Math.min(sw,sh)*.28;
   gg.save();gg.imageSmoothingEnabled=false;const X=[0,sb,sw-sb,sw],Y=[0,sb,sh-sb,sh],DX=[x,x+b,x+w-b,x+w],DY=[y,y+b,y+h-b,y+h];
   for(let r=0;r<3;r++)for(let c=0;c<3;c++)gg.drawImage(i,X[c],Y[r],X[c+1]-X[c],Y[r+1]-Y[r],DX[c],DY[r],DX[c+1]-DX[c],DY[r+1]-DY[r]);gg.restore()}
+function og4(n,x,y,gg=g){const i=emb('fo_'+n+'_r4');if(!ok(i))return;gg.save();gg.imageSmoothingEnabled=false;gg.drawImage(i,x,y,i.naturalWidth/4,i.naturalHeight/4);gg.restore()}   // (19 dic) differenze illustrate a densita' 4x
 function og(n,x,y,w,h,gg=g){const i=emb('fo_'+n+'_r1');if(!ok(i))return;gg.save();gg.imageSmoothingEnabled=false;gg.drawImage(i,x,y,w||i.naturalWidth/2,h||i.naturalHeight/2);gg.restore()}
 /* (16 dic) disco appoggiato allo schienale della poltrona, cartoline stese sul pouf (_strumenti/sala_oggetti.py) */
 function sul(gg,n,x,y){const i=emb(n);if(!ok(i))return;gg.save();gg.imageSmoothingEnabled=false;gg.drawImage(i,x,y,i.naturalWidth/2,i.naturalHeight/2);gg.restore()}
@@ -663,11 +664,11 @@ luogo({id:'f-cripta',tema:'fin-cripta',alChiuso:true,sfondo:'img/scene/hacker-cr
 
 /* ================= 24. GLI SCHERMI (l'enigma piu' difficile, 4 fasi salvate) ================= */
 const SC=[
-  {img:'giorno-baita-salotto',nome:'LA BAITA',let:'R',r:[73,35,26,32],falso(){og('finestra_notte',73,35,26,32)},detto:'In baita era giorno. Quella è la luna.'},
+  {img:'giorno-baita-salotto',nome:'LA BAITA',let:'R',r:[84,95,56,22],falso(){og4('tappeto_tp',84,95)},detto:'Quel tappeto a zigzag, in baita, non c\'era.'},
   {img:'tram-novoli-interno-pioggia',nome:'IL TRAM',let:'O',r:[112,8,18,24],falso(){R(120,4,1,6,'#2a1c10');ell(120,18,10,10,'#ffc850',.18);og('lanterna',115,9)},detto:'Una lanterna da baita, su un tram.'},
-  {img:'firenze-palazzo-vecchio',nome:'PALAZZO VECCHIO',let:'X',r:[112,6,28,18],falso(){og('antenna',125,9,13,13)},detto:'Un\'antenna sulla torre di Arnolfo.'},
+  {img:'firenze-palazzo-vecchio',nome:'PALAZZO VECCHIO',let:'X',r:[116,6,38,34],falso(){og4('antenna_grande',129,10)},detto:'Un\'antenna sulla torre di Arnolfo.'},
   {vero:'biblioteca-interno',img:'biblioteca-interno-tv_r1',nome:'LA BIBLIOTECA',let:'V',r:[21,70,26,22],falso(){},detto:'Un televisore in sala di lettura.'},
-  {img:'giorno-torre-vicolo',nome:'LA TORRE',let:'E',r:[46,10,40,40],falso(){g.save();g.strokeStyle='#8a1c18';g.lineWidth=1.6;g.beginPath();g.moveTo(66,30);g.lineTo(58,15);g.stroke();g.restore();ell(66,30,2,2,'#8a1c18',1)},detto:'Due lancette. L\'orologio di Saverio ne ha una sola.'},
+  {img:'giorno-torre-vicolo',nome:'LA TORRE',let:'E',r:[30,72,36,28],falso(){og4('capra_muro',32,74)},detto:'Una capra legata al muro. Nel vicolo non c\'era.'},
   {vero:'treno-interno',img:'treno-interno-giorno_r1',nome:'IL TRENO',let:'T',r:[8,20,44,58],altri:[[66,34,34,38],[104,40,34,26],[176,38,30,30],[214,14,26,62]],falso(){},detto:'Fuori pioveva da quando siamo saliti.'}];
 const SHUF=[3,0,5,2,4,1],PAROLA='VORTEX';
 const SH={seq:[],err:0,metti:[],g:0};
@@ -681,7 +682,8 @@ function monitor(k,i,num){const [x,y]=posM(k),hx=x+5,hy=y+2.5;   // (19 dic) cor
 const SLOT=h=>{const a=h*Math.PI/3;return [120+Math.sin(a)*40,52-Math.cos(a)*32]};
 function casella(x,y,l,acc){const im=emb(acc?'fin_casella_on_r4':'fin_casella_off_r4');   // (19 dic) tasto illustrato (Gemini)
   if(ok(im)){g.save();g.imageSmoothingEnabled=false;g.drawImage(im,x-7.5,y-7.5,15,15);g.restore()}else{R(x-7,y-7,15,15,acc?'#70f0a0':'#3a7a58');R(x-6,y-6,13,13,'#04120a')}
-  if(l)txt(l,x-2,y-4,'#a8ffc8',2)}
+  if(l){const lt=emb('fin_lettere_r4'),ix='VORTEX'.indexOf(l);   // (19 dic) lettera illustrata, ben leggibile
+    if(ok(lt)&&ix>=0){g.save();g.imageSmoothingEnabled=false;g.globalAlpha=acc?1:.9;g.drawImage(lt,ix*40,0,40,40,x-5.5,y-5.5,11,11);g.restore()}else txt(l,x-2,y-4,'#a8ffc8',2)}}
 const faseSch=()=>St().fase||1;
 primo({id:'f-schermi',tema:'fin-cripta',
   disegna(){const f=St(),F=faseSch();
@@ -736,14 +738,17 @@ scena({id:'f-trasf',tema:'fin-rivelazione',alChiuso:true,
     if(TF.fumo>0)for(let i=0;i<26;i++){const k=((TF.t*.35+i/26)%1),x=150+Math.sin(i*5.1+TF.t)*23*k,y=112-k*80;ell(x,y,6+k*12,4+k*10,i%2?'#40484e':'#22282e',(1-k)*.5*TF.fumo)}
     if(TF.g>0)glitch(TF.g);
     if(TF.lampi>0&&Math.random()<.12)velo(.55*TF.lampi,'#e8f4ff');
+    if(TF.entra){const b=scn('hacker-cripta');if(ok(b)){g.save();g.imageSmoothingEnabled=false;g.drawImage(b,0,120,100,130,0,60,50,65);g.restore()}}   // baule e schermi a sinistra davanti al prete che entra
     if(TF.primo)bg('fin-prete')},
   aggiorna(s,dt){TF.t+=dt},
   giu(){if(Dialogo.cor)Dialogo.tocca()},
-  entra(s){Object.assign(TF,{quando:[],spenti:0,primo:false,lampi:0,fumo:0,ombra:0,flash:null,facce:false,g:0,t:0});s.attori.neo.visibile=false;s.occupato=true;fadeTo(0,1.2);
+  entra(s){Object.assign(TF,{quando:[],spenti:0,primo:false,lampi:0,fumo:0,ombra:0,flash:null,facce:false,g:0,t:0});s.attori.neo.visibile=false;s.attori.prete.visibile=false;s.occupato=true;fadeTo(0,1.2);
     const P=s.attori.prete,N=s.attori.neo,tok=s.tok,vivo=()=>s.tok===tok;
     s.sequenza(async()=>{await pausa(1);
       for(let i=1;i<=MONITOR.length;i++){TF.quando[i-1]=TF.t;TF.spenti=i;sfx.clic();await pausa(.4)}
       s.tema=null;A.musicStop&&A.musicStop(2);A.setRain&&A.setRain(.4,true);await pausa(1.8);
+      // (19 dic) il prete compare da dietro il baule e gli schermi a sinistra, cammina fino al centro, poi parla
+      P.x=36;P.y=114;P.visibile=true;TF.entra=true;await P.vaiA(150,112,false,'E');TF.entra=false;P.dir='N';await pausa(.7);
       await parla(s,'PRETE','Ci avete messo più del previsto.');await pausa(.6);P.dir='S';await pausa(.8);
       TF.primo=true;await pausa(2.6);TF.primo=false;
       TF.spenti=0;TF.facce=true;A.sting('simbolo');await pausa(1.4);
