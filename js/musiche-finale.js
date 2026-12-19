@@ -38,10 +38,11 @@
     cimitero:{bpm:48,vol:.7,o:{acc:[[52,55,59],[48,52,55],[50,53,57],[47,51,54]],basso:[40,36,38,35],pad:{type:'sawtooth',vol:.02,cut:520,att:2.5,rel:2,rev:.7},
       voce:'sine',melVol:.05,mel:[[[4,71,8]],[[6,67,8]],[[4,69,6],[12,65,4]],[[2,66,12]]],
       extra(st,s,b,t){if(s===0&&b%2===0)mNoise(t,420,.6,3.5,.05,'bandpass',.6)}}},
-    /* treno: ritmo di rotaie */
-    treno:{bpm:96,vol:.7,o:{acc:[[52,56,59],[54,57,61],[49,52,56],[51,54,59]],basso:[40,42,37,35],pad:{type:'triangle',vol:.028,cut:1500},
-      voce:'triangle',melDa:1,melVol:.045,mel:[[[0,71,6],[8,68,6]],[[0,73,6],[8,69,6]],[[0,68,4],[6,71,4],[12,73,4]],[[0,75,12]]],
-      extra(st,s,b,t){if(s%8===0||s%8===2)mKick(t,s%8?.08:.14);if(s%2===1)mNoise(t,3800,1.4,.035,.018,'bandpass')}}},
+    /* treno (21 dic): tensione e mistero. Accordo diminuito che non si risolve, basso lento, poche note acute e fredde, battito sordo, rotaie lontane */
+    treno:{bpm:58,vol:.72,o:{acc:[[45,48,51],[44,48,51],[45,49,52],[43,47,50]],basso:[33,32,33,31],bassoVol:.13,pad:{type:'sawtooth',vol:.022,cut:620,det:[-14,14],att:2.2,rel:2,rev:.7},
+      voce:'sine',melDa:1,melVol:.04,mel:[[[6,75,6]],[[10,74,4]],[[4,75,8]],[[8,70,8]]],
+      extra(st,s,b,t){if(s===0||s===3)mKick(t,s?.07:.13);if(s%8===5)mNoise(t,1500,3,.05,.028,'bandpass',.2);
+        if(s===12&&b%2===1)note({t,f:mf(87+(b===3?-2:0)),dur:.9,vol:.014,type:'sine',att:.02,rel:.8,rev:.8,send:.3})}}},
     /* chiesa gotica: organo scuro e coro */
     chiesa:{bpm:50,vol:.75,o:{acc:[[48,51,55,60],[44,48,51,56],[46,50,53,58],[43,47,50,55]],basso:[24,20,22,19],bassoVol:.16,pad:{type:'square',vol:.016,cut:900,det:[-4,0,5],att:1.2,rel:1.8,rev:.8},
       voce:'sine',melVol:.035,mel:[[[0,72,14]],[[0,68,14]],[[0,70,8],[8,74,6]],[[0,71,14]]]}},
