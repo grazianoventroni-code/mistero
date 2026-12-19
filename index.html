@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#000000">
 <script>/* (12 nov) pulizia: a ogni versione nuova si tolgono service worker e memoria vecchi e si ricarica una volta.
    Un service worker rimasto da versioni precedenti serviva script e indice delle voci superati (le voci non si sentivano). BUILD0 lo aggiorna pubblica.py. */
-(function(){var BUILD0='19 dic 13:10';try{if(!('serviceWorker' in navigator)||localStorage.getItem('mistero-build')===BUILD0)return;localStorage.setItem('mistero-build',BUILD0);window.__pulizia=1;
+(function(){var BUILD0='19 dic 14:00';try{if(!('serviceWorker' in navigator)||localStorage.getItem('mistero-build')===BUILD0)return;localStorage.setItem('mistero-build',BUILD0);window.__pulizia=1;
  var t=setTimeout(function(){location.reload()},4000);
  Promise.all([navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}),
    window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0]).then(function(){clearTimeout(t);location.reload()},function(){clearTimeout(t);location.reload()})}catch(e){}})();</script>
@@ -81,13 +81,13 @@ button:active{background:#1a2438;transform:translate(1px,1px)}
 <div id="probe" style="position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"></div>
 <div id="rot"><i></i><div>RUOTA IL TELEFONO<br>IN ORIZZONTALE</div></div>
 
-<script src="js/motore.js?v=19dic1310"></script>
-<script src="js/scena-demo.js?v=19dic1310"></script>
-<script src="js/scena-tutti.js?v=19dic1310"></script>
-<script src="js/scena-ramones.js?v=19dic1310"></script>
-<script src="js/scena-capitolo2.js?v=19dic1310"></script>
-<script src="js/musiche-finale.js?v=19dic1310"></script>
-<script src="js/scena-finale.js?v=19dic1310"></script>
+<script src="js/motore.js?v=19dic1400"></script>
+<script src="js/scena-demo.js?v=19dic1400"></script>
+<script src="js/scena-tutti.js?v=19dic1400"></script>
+<script src="js/scena-ramones.js?v=19dic1400"></script>
+<script src="js/scena-capitolo2.js?v=19dic1400"></script>
+<script src="js/musiche-finale.js?v=19dic1400"></script>
+<script src="js/scena-finale.js?v=19dic1400"></script>
 <script>
 (()=>{
 "use strict";
@@ -1184,6 +1184,9 @@ const CU={id:null,t0:0},CU_BOOK={x:56,y:12,w:128,h:86};   // area del libro in p
 /* cestino: palla di carta in primo piano -> si apre e svela la chiave -> la chiave va nell'inventario */
 const CARTA=mkImg('img/emb/carta_spiegata_r1.png');
 const FXI={};for(const n of ['fx_lampo0','fx_lampo1','fx_onda0','fx_onda1','fx_onda2'])FXM[n]=mkImg('img/emb/'+n+'_r1.png');for(const n of ['fx_fiamma0','fx_fiamma1','fx_fiamma2','fx_fiamma3','fx_fiamma4','fx_fiamma5','fx_fumo0','fx_fumo1','fx_fumo2','fx_fumo3','fx_scint0','fx_scint1','fx_scint2','fx_scint3'])FXI[n]=mkImg('img/emb/'+n+'_r1.png');
+/* (19 dic) bagliori del fuoco e della candela, gocce sui vetri: illustrati (Gemini) */
+const FXL={};for(const n of ['fx_bagliore_stufa','fx_bagliore_candela','vetro_goccia0','vetro_goccia1','vetro_goccia2','vetro_goccia3','vetro_perla0','vetro_perla1','vetro_perla2','vetro_perla3','vetro_perla4','vetro_perla5'])FXL[n]=mkImg('img/emb/'+n+'_r1.png');
+function glowL(n,cx,cy,r,a){const im=FXL[n];if(!(im&&im.complete&&im.naturalWidth)||a<=0)return;lg.globalAlpha=Math.min(1,a);lg.drawImage(im,cx-r,cy-r,2*r,2*r);lg.globalAlpha=1}
 function paintPaper(){
   if(S.paperStage===0){const cx=120,cy=58;
     ell(cx,cy+25,26,4,'#000',.45);const pi=SPRI.palla_carta;if(pi.complete&&pi.naturalWidth)g.drawImage(sprTex('palla_carta'),cx-30,cy-27)}
@@ -1390,9 +1393,14 @@ function blob(cx,cy,rx,ry,col,ol){ell(cx,cy,rx+1,ry+1,ol);ell(cx,cy,rx,ry,col)}
 const inZone=(r,x,y,p=8)=>inR(r,x,y,p)||inR(r,x,y-10,p);
 /* gocce e strisce di pioggia dentro un vetro (x,y,w,h), n strisce */
 function rainWin(x,y,w,h,n,seed){
-  for(let i=0;i<n;i++){const sp=26+hash(i+seed+4)*22,yy=y+((hash(i+seed)*h+NOW*sp)%h),xx=x+Math.floor(hash(i+seed+9)*(w-1)),len=2+Math.floor(hash(i+seed+2)*3);
-    g.globalAlpha=.55;R(xx,Math.round(yy),1,Math.min(len,y+h-Math.round(yy)),'#9ab4d8');g.globalAlpha=.25;R(xx+1,Math.round(yy)-1,1,1,'#c8dcf4')}
-  g.globalAlpha=1}
+  g.save();g.beginPath();g.rect(x,y,w,h);g.clip();
+  const okI=im=>im&&im.complete&&im.naturalWidth;
+  for(let i=0;i<Math.ceil(n/5.5);i++){const im=FXL['vetro_perla'+((i+seed)%6)];if(!okI(im))continue;   // gocce ferme sul vetro
+    g.globalAlpha=.85;g.drawImage(im,x+hash(i+seed+17)*(w-3),y+hash(i+seed+23)*(h-3),im.naturalWidth/5.5,im.naturalHeight/5.5)}
+  for(let i=0;i<Math.ceil(n/2);i++){const im=FXL['vetro_goccia'+(i%4)];if(!okI(im))continue;   // gocce che scorrono con la scia
+    const sp=8+hash(i+seed+4)*9,hh=im.naturalHeight/5.5,yy=y-hh+((hash(i+seed)*(h+hh)+NOW*sp)%(h+hh)),xx=x+hash(i+seed+9)*(w-3);
+    g.globalAlpha=.9;g.drawImage(im,xx,yy,im.naturalWidth/5.5,hh)}
+  g.restore();g.globalAlpha=1}
 const BG_STUFA=mkImg('img/emb/bg_stufa.png');
 const inside={idle:0,matchT:-1,timers:[],hintUntil:0,ph:0,doorOpen:0,
   enter(){S.scene='inside';save();this.idle=0;this.matchT=-1;this.doorOpen=0;stormReset(1.4);storm.k=.5;this.lastFl=-99;setRain(.8,true);
@@ -1489,9 +1497,9 @@ const inside={idle:0,matchT:-1,timers:[],hintUntil:0,ph:0,doorOpen:0,
     const amb=mx(mx(cur===sogno?'#6a7694':'#1b2134','#d0c0b0',k),'#e8f0ff',fl*.9);   // al buio: solo i lampi illuminano la stanza
     lg.fillStyle=rgb(amb);lg.fillRect(0,0,W,H);
     lg.globalCompositeOperation='lighter';
-    if(this.candleOnTable()&&S.candleLit){const fc=1+.07*Math.sin(T*13)+.05*Math.sin(T*23+2);for(let i=0;i<6;i++)disc(86,58,Math.round((5+i*7)*fc),'#ffb464',.07,lg)}
-    if(k>0){const fk=1+.08*Math.sin(T*17)+.05*Math.sin(T*29+1);for(let i=0;i<8;i++)disc(144,78,Math.round((10+i*14)*fk),'#ff9a50',.07*k,lg)}
-    if(this.matchT>=0){const a=NOW-this.matchT;for(let i=0;i<4;i++)disc(144,78,8+i*8,'#ffc070',.05*sm(a/.6),lg)}
+    if(this.candleOnTable()&&S.candleLit){const fc=1+.07*Math.sin(T*13)+.05*Math.sin(T*23+2);glowL('fx_bagliore_candela',86,58,40*fc,.8)}
+    if(k>0){const fk=1+.08*Math.sin(T*17)+.05*Math.sin(T*29+1);glowL('fx_bagliore_stufa',144,78,108*fk,.85*k)}
+    if(this.matchT>=0){const a=NOW-this.matchT;glowL('fx_bagliore_candela',144,78,26,.6*sm(a/.6))}
     if(fl>0)for(let i=0;i<7;i++){disc(87,50,12+i*16,'#8aa6e0',.08*fl,lg);disc(212,48,10+i*14,'#8aa6e0',.07*fl,lg)}
     lg.globalAlpha=1;
     g.globalCompositeOperation='multiply';g.drawImage(lc,0,0);g.globalCompositeOperation='source-over';
@@ -1574,7 +1582,7 @@ const bagno={hintUntil:0,
     lg.globalCompositeOperation='source-over';lg.globalAlpha=1;
     lg.fillStyle='#56627a';lg.fillRect(0,0,W,H);
     lg.globalCompositeOperation='lighter';
-    for(let i=0;i<10;i++)disc(174,42,Math.round((8+i*15)*flick),'#ffb464',.085,lg);
+    glowL('fx_bagliore_candela',174,42,80*flick,.95);
     lg.globalAlpha=1;
     g.globalCompositeOperation='multiply';g.drawImage(lc,0,0);g.globalCompositeOperation='source-over';
     // fiamma (luminosa, sopra la penombra)
@@ -2054,7 +2062,7 @@ document.addEventListener('wheel',e=>{if(e.ctrlKey)e.preventDefault()},{passive:
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(SILENT_EL)SILENT_EL.pause()}else if(AU.ctx)unmuteSilentSwitch();if(AU.ctx){if(document.hidden)AU.ctx.suspend();else AU.ctx.resume()}});
 
 /* aggiornamento automatico: se sul server c'e' una versione piu' nuova di questa, ricarica una volta (cancella anche le copie salvate) */
-const BUILD='19 dic 13:10';
+const BUILD='19 dic 14:00';
 {const ve=document.getElementById('ver');if(ve)ve.textContent='v. '+BUILD;
  if(location.protocol.startsWith('http')){
   fetch(location.pathname+'?nc='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{

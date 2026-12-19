@@ -1,7 +1,7 @@
 // Service worker: il gioco funziona offline.
 // - i file del gioco (immagini, audio, icone) sono salvati alla prima apertura (sempre scaricati freschi: cache reload) e serviti dalla memoria del telefono;
 // - la pagina, gli script (.js), gli indici (.json) e questo file si chiedono prima alla rete (cosi' gli aggiornamenti arrivano subito) e, senza rete, si usa la copia salvata.
-const VERSION = "19 dic 13:10";
+const VERSION = "19 dic 14:00";
 const CACHE = "mistero-" + VERSION;
 const FILES = [
   "./",
@@ -844,6 +844,8 @@ const FILES = [
   "img/emb/fusibile_icona_r1.png",
   "img/emb/fusibile_mano_r1.png",
   "img/emb/fusibile_r1.png",
+  "img/emb/fx_bagliore_candela_r1.png",
+  "img/emb/fx_bagliore_stufa_r1.png",
   "img/emb/fx_fiamma0_r1.png",
   "img/emb/fx_fiamma1_r1.png",
   "img/emb/fx_fiamma2_r1.png",
@@ -1092,6 +1094,16 @@ const FILES = [
   "img/emb/vaso_giu_r1.png",
   "img/emb/vaso_originale_r1.png",
   "img/emb/vaso_su_r1.png",
+  "img/emb/vetro_goccia0_r1.png",
+  "img/emb/vetro_goccia1_r1.png",
+  "img/emb/vetro_goccia2_r1.png",
+  "img/emb/vetro_goccia3_r1.png",
+  "img/emb/vetro_perla0_r1.png",
+  "img/emb/vetro_perla1_r1.png",
+  "img/emb/vetro_perla2_r1.png",
+  "img/emb/vetro_perla3_r1.png",
+  "img/emb/vetro_perla4_r1.png",
+  "img/emb/vetro_perla5_r1.png",
   "img/emb/viale_cartello_sprite.png",
   "img/emb/viale_palo_r1.png",
   "img/scene/bar-esterno-r1.png",
