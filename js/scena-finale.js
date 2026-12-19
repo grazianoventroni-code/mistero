@@ -621,11 +621,11 @@ const BERSAGLI=[[[70,8,19,18]],[[8,66,28,50],[165,66,24,50]],[[12,26,34,44]]];
 const COMMENTI=['La valigia era marrone. Adesso è rossa.','L\'ombrello ha cambiato sedile. E non l\'ha toccato nessuno.','Sul vetro appannato c\'è il nodo. L\'ha disegnato un dito. Da dentro.'];
 async function galleria(s){TR.fase='buio';const stop=suono('galleria',.8);for(let i=0;i<=12;i++){TR.buio=i/12;await pausa(.05)}await pausa(1.7);TR.fase='cerca';for(let i=12;i>=0;i--){TR.buio=i/12;await pausa(.05)}}
 primo({id:'f-treno',tema:'fin-treno',pioggia:.3,
-  disegna(){const n=Math.min(3,TR.giro+(TR.fase==='cerca'||TR.fase==='fatto'?1:0));bg(n?'treno-interno_t'+n+'_r2':'treno-interno_t0')},   // (21 dic) t1-t3 ritoccati: valigia piu' vivida e in avanti, simbolo in prospettiva
+  disegna(){const n=Math.min(3,TR.giro+(TR.fase==='cerca'||TR.fase==='fatto'?1:0));bg(n?'treno-interno_t'+n+'_r3':'treno-interno_t0')},   // (21 dic) t1-t3 ritoccati: valigia piu' vivida e in avanti, simbolo in prospettiva
   attori:[{nome:'controllore-del-treno',etichetta:'CONTROLLORE',x:128,y:100,dir:'S'}],rif:[100,1.5],
   sopra(){velo(TR.buio)},   // (20 dic) niente tasto «galleria»: le gallerie partono da sole
-  entra(s){const f=St();TR.giro=f.giro||0;if(TR.giro>2)TR.giro=0;TR.fase='guarda';TR.buio=0;TR.err=0;scn('treno-interno_t0');for(let i=1;i<4;i++)scn('treno-interno_t'+i+'_r2');scn('treno-arrivo_r2');emb('treno_vapore_r1');fadeTo(0,1.4);suono('treno',.3);
-    s.sequenza(async()=>{await pausa(.7);if(TR.giro===0)await dialogo(s,[['CONTROLLORE','Questo non è un treno come gli altri.'],['CONTROLLORE','Vi chiedo però se siete capaci di trovare i cambiamenti dopo il buio.']]);   // (20 dic) parole di Graziano
+  entra(s){const f=St();TR.giro=f.giro||0;if(TR.giro>2)TR.giro=0;TR.fase='guarda';TR.buio=0;TR.err=0;scn('treno-interno_t0');for(let i=1;i<4;i++)scn('treno-interno_t'+i+'_r3');scn('treno-arrivo_r2');emb('treno_vapore_r1');fadeTo(0,1.4);suono('treno',.3);
+    s.sequenza(async()=>{await pausa(.7);if(TR.giro===0)await dialogo(s,[['CONTROLLORE','Non vi chiederò dei biglietti, ma se sapete vedere dopo il buio.']]);   // (20 dic) parole di Graziano
       await pausa(1.2);await galleria(s)})},
   async tocco(s,x,y){
     if(TR.fase==='guarda'){await parla(s,'NICK','Le valigie, l\'ombrello, il cappello, la mela, i finestrini. Me li devo ricordare.');return}
