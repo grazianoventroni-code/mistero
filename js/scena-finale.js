@@ -608,7 +608,7 @@ function arrivoTreno(gg,t){bg('treno-arrivo_r2');
   gg.globalCompositeOperation='lighter';const [lx,ly]=P(75,23),tremo=1+.04*Math.sin(t*23)+.03*Math.sin(t*7.3),su=Math.min(1,t/.8);
   {const fa=emb('fx_faro_alone_r4'),fc=emb('fx_faro_cono_r4');   // (19 dic) alone e fascio del faro illustrati (Gemini), additivi
     if(ok(fa)&&ok(fc)){gg.imageSmoothingEnabled=false;const R1=(9+88*s)*tremo,R2=(2+14*s)*tremo;
-      gg.save();gg.translate(lx,ly);gg.rotate(2.59);gg.globalAlpha=.55*su;gg.drawImage(fc,0,-18,80,54);gg.restore();
+      gg.save();gg.translate(lx,ly);gg.rotate(2.59);gg.globalAlpha=.55*su;gg.drawImage(fc,-3,-27,86,54);gg.restore();
       gg.globalAlpha=Math.min(1,(.42+.2*(1-vicino))*su*1.6);gg.drawImage(fa,lx-R1*1.2,ly-R1*1.2*fa.naturalHeight/fa.naturalWidth,R1*2.4,R1*2.4*fa.naturalHeight/fa.naturalWidth);
       gg.globalAlpha=Math.min(1,.9*su);gg.drawImage(fa,lx-R2*1.2,ly-R2*1.2*fa.naturalHeight/fa.naturalWidth,R2*2.4,R2*2.4*fa.naturalHeight/fa.naturalWidth);gg.globalAlpha=1}
     else{  alone(gg,lx,ly,(9+88*s)*tremo,(.42+.2*(1-vicino))*su,'255,214,140');alone(gg,lx,ly,(2+14*s)*tremo,.9*su,'255,244,210');
