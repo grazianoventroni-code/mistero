@@ -788,13 +788,13 @@ registraScena({
     if(AIU.car.complete&&AIU.car.naturalWidth){gg.globalAlpha=1-eP;gg.drawImage(AIU.car,f2.x,f2.y,f2.w,f2.h)}gg.globalAlpha=1;gg.restore();
     // fumo grigio dal cofano: sale oltre il tetto (disegnato PRIMA di Nick, che gli sta davanti)
     for(const p of PK.fumo){gg.globalAlpha=Math.max(0,.55*(1-p.t/3.2));gg.fillStyle='#bfc0c6';gg.beginPath();gg.arc(p.x,p.y,p.r,0,Math.PI*2);gg.fill()}gg.globalAlpha=1;
-    // Nick scende dal lato sinistro e si ferma davanti all'auto e al fumo (sempre sopra il fumo)
-    if(PK.fase>=3){const c=A.CHARS['protagonista-esterno'];if(c&&c.ready&&c.img.naturalWidth){const fr=c.fr.front,sc=f.h*1.3/c.h,u=Math.min(1,(t-PK.tEsce)/1.4),e=u*u*(3-2*u),
-      nx=121-e*28,ny=f.y+f.h-3+e*(f.h*.35+4);gg.save();gg.beginPath();gg.rect(-50,-50,118+50,400);gg.clip();   /* (19 dic) esce dall'abitacolo: mai davanti alla fiancata, solo a sinistra della linea della carrozzeria, dietro la portiera aperta */
-      
-      gg.imageSmoothingEnabled=false;gg.drawImage(c.img,fr.x,fr.y,c.w,c.h,nx-c.ax*sc,ny-c.h*sc,c.w*sc,c.h*sc);gg.restore()}}
     // sportello aperto (cella 'aperto' dello sprite del tribunale: auto + portiera), sopra Nick che ne esce
     if(eP>.02&&AIU.porta.complete&&AIU.porta.naturalWidth){gg.save();gg.imageSmoothingEnabled=false;gg.globalAlpha=eP;gg.drawImage(AIU.porta,AIU.cw,0,AIU.cw,AIU.ch,dx,dy,cw,ch);gg.restore()}
+    // Nick scende dal lato sinistro e si ferma davanti all'auto e al fumo (sempre sopra il fumo)
+    if(PK.fase>=3){const c=A.CHARS['protagonista-esterno'];if(c&&c.ready&&c.img.naturalWidth){const fr=c.fr.front,sc=f.h*1.3/c.h,u=Math.min(1,(t-PK.tEsce)/1.4),e=u*u*(3-2*u),
+      nx=112-e*28,ny=f.y+f.h-3+e*(f.h*.35+4);gg.save();gg.globalAlpha=Math.min(1,(t-PK.tEsce)/.6);   /* (19 dic) compare in dissolvenza davanti allo sportello aperto */
+      
+      gg.imageSmoothingEnabled=false;gg.drawImage(c.img,fr.x,fr.y,c.w,c.h,nx-c.ax*sc,ny-c.h*sc,c.w*sc,c.h*sc);gg.restore()}}
 }
 });
 function PARK_FA(){return {"x":127.5,"y":52.71,"w":32.5,"h":27.08}}   // PARKFA (dati scritti da aggiorna_viaggio3.py)
