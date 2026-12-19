@@ -675,8 +675,8 @@ luogo({id:'f-chiesa-fuori',tema:'fin-chiesa',pioggia:.5,sfondo:'img/scene/chiesa
   parla:{donna:async s=>parla(s,'LARA','Il portone è socchiuso. Ci aspettano.')},
   entra(s){fadeTo(0,1.2);if(!St().chiesaVista){St().chiesaVista=1;s.sequenza(async()=>{await pausa(.6);await dialogo(s,[['NICK','Il simbolo del sogno non c\'è. Ma la chiesa è proprio quella.'],['LARA','Entriamo, prima di ripensarci.']])})}}});
 const CH={fr:false};
-luogo({id:'f-chiesa',tema:'fin-chiesa',alChiuso:true,sfondo:'img/scene/fin-chiesa-interno_r2.png',
-  disegnaSfondo(){bg(St().botola?'fin-chiesa-botola_r2':'fin-chiesa-interno_r2')},
+luogo({id:'f-chiesa',tema:'fin-chiesa',alChiuso:true,sfondo:'img/scene/fin-chiesa-interno_r3.png',
+  disegnaSfondo(){bg(St().botola?'fin-chiesa-botola_r3':'fin-chiesa-interno_r3')},
   partenza:{x:112,y:118,dir:'N'},attori:[GEO(94,117,'N')],area:[[88,103],[128,103],[128,119],[78,119]],rif:[108,1.3],
   uscite:[{nome:'PORTONE',rect:[60,117,120,3],cammina:{x:120,y:119,dir:'S'},verso:'f-chiesa-fuori',arrivo:{x:119,y:112,dir:'S'}}],
   punti:[{nome:'ROSONE',rect:[104,22,34,32],cammina:{x:118,y:105,dir:'N'},usa:async s=>{if(St().botola)vai(s,'f-cripta',{x:60,y:116,dir:'E'});else vai(s,'f-rosone')}},
@@ -692,33 +692,28 @@ luogo({id:'f-chiesa',tema:'fin-chiesa',alChiuso:true,sfondo:'img/scene/fin-chies
    si accendono se la luce ci sta ferma e se e' il turno giusto (alba a sinistra, mezzogiorno in alto, tramonto a destra, notte in basso, come dice la pergamena). */
 const RO={p:1,l:1,accesi:[],err:0,flash:0,aperta:false,dr:0,drT:0,pos:false,px:92,py:111,drag:null,qI:-1,qT:0};
 const ORDR=[[0,1],[1,0],[2,1],[1,2]];
-const RO_R=[120,37],RO_PT=[66,90],RO_M=[175,85],RO_LT=[61,91];
-const spot=()=>[120+(RO.p-1)*14,95+(RO.l-1)*7.4];
-function mattonella(i,acc){const [p,l]=ORDR[i],x=120+(p-1)*14,y=95+(l-1)*7.4,t=emb('fo_mattonella_r4'),im=emb('fx_bagliore_candela_r1');
-  if(ok(t)){g.save();g.imageSmoothingEnabled=false;g.drawImage(t,x-7,y-3.2,14,6.4);g.restore()}
-  if(acc&&ok(im)){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.9;g.drawImage(im,x-13,y-5.5,26,11);g.restore()}}
+const RO_R=[120,37],RO_PT=[66,92],RO_M=[176,84],RO_LT=[66,91];   // il piatto e' la vaschetta sulla colonna, lo specchio e' sul leggio: tutti e due fanno parte dello sfondo disegnato da Gemini
+const RO_Y=[90.8,95.3,101.5],spot=()=>[120+(RO.p-1)*13,RO_Y[RO.l]];
+function mattonella(i,acc){const [p,l]=ORDR[i],x=120+(p-1)*13,y=RO_Y[l],im=emb('fx_bagliore_candela_r1');   // le mattonelle d'ottone sono nello sfondo (Gemini): qui solo la luce quando si accendono
+  if(acc&&ok(im)){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.85;g.drawImage(im,x-11,y-4.5,22,9);g.restore()}}
 function fascio(a,b,w,al){const im=emb('fx_fascio_r4');   // (19 dic) fascio illustrato (Gemini), steso lungo il segmento a-b in additivo
   if(!ok(im)){g.save();g.globalAlpha=al;g.strokeStyle='#cfe8ff';g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();g.restore();return}
   const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),h=w*5;g.save();g.translate(a[0],a[1]);g.rotate(Math.atan2(dy,dx));g.globalCompositeOperation='lighter';g.globalAlpha=Math.min(1,al*2.4);g.imageSmoothingEnabled=false;g.drawImage(im,0,-h/2,L,h);g.restore()}
-const roPiatto=()=>RO.pos?RO_PT:[RO.px,RO.py];
+const roPiatto=()=>RO_PT;
 primo({id:'f-rosone',tema:'fin-chiesa',
-  disegna(){bg(RO.aperta?'fin-chiesa-botola_r2':'fin-chiesa-interno_r2');
+  disegna(){bg(RO.aperta?'fin-chiesa-botola_r3':'fin-chiesa-interno_r3');
     if(RO.aperta)return;
     const now=performance.now(),dd=RO.dr===1?Math.min(1,(now-RO.drT)/1300):RO.dr===2?1:0;
-    /* la lampada non c'e' piu': si copre con un pezzo di pavimento */
-    {const im=scn('fin-chiesa-interno_r2');if(ok(im))g.drawImage(im,2*100,2*98,2*18,2*17,130,97,18,17)}
     for(let i=0;i<4;i++)mattonella(i,RO.accesi.includes(i));
     /* fascio di luce: appena cade il drappo entra dal rosone verso sinistra */
     if(dd>0){const lt=Math.max(0,dd*1.6-.6),al=(.22+.05*Math.sin(now/200))*lt;
       if(!RO.pos){fascio(RO_R,RO_LT,2.4,al);ell(RO_LT[0],RO_LT[1],5,2,'#e8f4ff',.45*lt)}
       else{const sp=spot();fascio(RO_R,RO_PT,2.4,al);fascio(RO_PT,RO_M,1.6,al);fascio(RO_M,sp,1.6,al+.12);
-        ell(RO_PT[0],RO_PT[1],5,1.6,'#e8f4ff',.5);ell(RO_M[0],RO_M[1],4,1.8,'#e8f4ff',.45);
+        
         ell(sp[0],sp[1],5+RO.flash*8,2.4+RO.flash*4,'#ffffff',.4+RO.flash*.4)}}
-    /* piatto sulla colonna (o ancora per terra) */
-    if(dd>=1){const pt=emb('fo_piatto_ottone_r4'),pp=roPiatto();if(ok(pt)){g.save();g.imageSmoothingEnabled=false;g.drawImage(pt,pp[0]-pt.naturalWidth/8,pp[1]-pt.naturalHeight/8-(RO.drag?3:0),pt.naturalWidth/4,pt.naturalHeight/4);g.restore()}}
-    /* specchio girevole sul leggio */
-    {const sm=emb('fo_specchio_r4');if(ok(sm)){g.save();g.imageSmoothingEnabled=false;g.translate(RO_M[0],RO_M[1]-2);g.rotate((RO.l-1)*.4);
-      g.drawImage(sm,-sm.naturalWidth/8,-sm.naturalHeight/8,sm.naturalWidth/4,sm.naturalHeight/4);g.restore()}}
+    /* lampi di luce sulla vaschetta (piatto) e sullo specchio, che sono nello sfondo */
+    if(dd>=1){const k=.5+.25*Math.sin(now/180);ell(RO_PT[0],RO_PT[1]-1,6,2.2,'#e8f4ff',RO.pos?.5:k*.8);
+      if(RO.pos)ell(RO_M[0]+(RO.l-1)*1.2,RO_M[1],2.2,3.2,'#ffffff',.55+.2*Math.sin(now/150))}
     /* il drappo che copre il rosone (cade quando si tira la fune) */
     if(dd<1){const dm=emb('fo_drappo_rosone_r4');if(ok(dm)){g.save();g.imageSmoothingEnabled=false;g.globalAlpha=1-dd*.85;
       g.drawImage(dm,120-dm.naturalWidth/8,15+dd*dd*46,dm.naturalWidth/4,dm.naturalHeight/4);g.restore()}}
@@ -740,22 +735,21 @@ primo({id:'f-rosone',tema:'fin-chiesa',
         if(RO.err>=2)await parla(s,'LARA','La pergamena dice: come il sole, dall\'alba alla notte.')}
       RO.lock=false})},
   indietro:s=>vai(s,'f-chiesa',{x:120,y:106,dir:'S'}),
-  entra(s){St().rosVisto=1;RO.toccato=false;RO.p=1;RO.l=1;RO.accesi=[];RO.flash=0;RO.aperta=false;RO.dr=0;RO.pos=false;RO.px=92;RO.py=111;RO.drag=null;RO.qI=-1;RO.lock=false;RO.err=0;
-    scn('fin-chiesa-botola_r2');fadeTo(0,1.6);s.sequenza(async()=>{await pausa(.8);
+  entra(s){St().rosVisto=1;RO.toccato=false;RO.p=1;RO.l=1;RO.accesi=[];RO.flash=0;RO.aperta=false;RO.dr=0;RO.pos=false;RO.drag=null;RO.qI=-1;RO.lock=false;RO.err=0;
+    scn('fin-chiesa-botola_r3');fadeTo(0,1.6);s.sequenza(async()=>{await pausa(.8);
     await dialogo(s,[['LARA','Il rosone è coperto da un drappo. Pende una fune.']])})},
-  premi(s,x,y){   /* il piatto si trascina tenendo premuto */
-    if(RO.aperta||RO.dr!==2||RO.pos)return false;const pp=roPiatto();
-    if(dentro(x,y,[pp[0]-9,pp[1]-8,18,16])){RO.drag=[x-pp[0],y-pp[1]];RO.toccato=true;return true}return false},
-  muovi(s,x,y){if(RO.drag){RO.px=Math.max(6,Math.min(234,x-RO.drag[0]));RO.py=Math.max(40,Math.min(116,y-RO.drag[1]))}},
-  su(s,x,y){if(!RO.drag)return;RO.drag=null;
-    if(Math.hypot(RO.px-RO_PT[0],RO.py-RO_PT[1])<12){RO.pos=true;sfx.clic();RO.qI=-1;RO.qT=performance.now()}else sfx.no()},
+  premi(s,x,y){   /* la vaschetta sulla colonna si trascina verso sinistra tenendo premuto */
+    if(RO.aperta||RO.dr!==2||RO.pos)return false;
+    if(dentro(x,y,[52,82,30,26])){RO.drag=[x,y];RO.toccato=true;return true}return false},
+  muovi(s,x,y){if(RO.drag&&x<RO.drag[0]-6&&!RO.pos){RO.pos=true;RO.drag=null;sfx.clic();RO.qI=-1;RO.qT=performance.now()}},
+  su(s,x,y){if(!RO.drag)return;const d=RO.drag;RO.drag=null;if(x<d[0]-6){RO.pos=true;sfx.clic();RO.qI=-1;RO.qT=performance.now()}else sfx.no()},
   async tocco(s,x,y){if(RO.aperta)return;
     if(RO.dr===0){if(dentro(x,y,[108,40,24,30])){RO.toccato=true;RO.dr=1;RO.drT=performance.now();suono('botola',.4);
         await pausa(1.5);await parla(s,'NICK','La luce cade in basso a sinistra.')}
       return}
     if(RO.dr!==2||!RO.pos)return;
-    if(dentro(x,y,[RO_PT[0]-9,RO_PT[1]-8,18,16])){RO.p=(RO.p+1)%3;sfx.clic();return}
-    if(dentro(x,y,[RO_M[0]-9,RO_M[1]-10,18,20])){RO.l=(RO.l+1)%3;sfx.clic();return}}});
+    if(dentro(x,y,[52,82,30,26])){RO.p=(RO.p+1)%3;sfx.clic();return}
+    if(dentro(x,y,[164,70,24,30])){RO.l=(RO.l+1)%3;sfx.clic();return}}});
 
 /* ================= 23. LA CRIPTA ================= */
 luogo({id:'f-cripta',tema:'fin-cripta',alChiuso:true,sfondo:'img/scene/hacker-cripta.png',
