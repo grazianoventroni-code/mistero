@@ -65,7 +65,7 @@ function scena(cfg){
   return registraScena(cfg)}
 /* primo piano / enigma: niente camminata, si tocca */
 function primo(c){
-  return scena({id:c.id,tema:c.tema,pioggia:c.pioggia,alChiuso:true,attori:c.attori,rif:c.rif,area:[[0,0],[2,0],[2,2],[0,2]],
+  return scena({id:c.id,tema:c.tema,pioggia:c.pioggia,alChiuso:true,attori:c.attori,rif:c.rif,area:[[0,0],[2,0],[2,2],[0,2]],inventario:!!c.inventario,dropItem:c.dropItem,
     disegnaSfondo(gg,s){c.disegna(gg,s);},
     sopra(gg,s){c.sopra&&c.sopra(gg,s);if(c.indietro){ui9('ui_indietro_r1',2,H-13,48,12);txt('INDIETRO',14,H-9,'#f4e2b0')}},
     giu(s,x,y){if(Dialogo.cor){Dialogo.tocca();return}if(s.occupato||s.uscendo||Dialogo.scelteEl)return;
@@ -327,7 +327,13 @@ function bilPiatto(k,ang){const [hx,hy]=bilGanci(ang)[k-1],i=emb('bil_piatto_r3'
   if(ok(i)){g.save();g.imageSmoothingEnabled=false;g.drawImage(i,hx-22,py,44,18.5);g.restore()}}
 function bilReset(){BIL.pos=Array(9).fill(0);BIL.ris=null;BIL.peso=0;BIL.ang=0;BIL.ang0=0;BIL.fatto=false;BIL.ultima=['',''];BIL.msg=''}
 const BIL_X=[[6,34],[34,34]];
-primo({id:'f-contrappeso',tema:'fin-biblioteca',
+primo({id:'f-contrappeso',tema:'fin-biblioteca',inventario:true,
+  async dropItem(s,id,x,y){   // (20 dic) la graffetta si trascina dall'inventario sul perno, al centro tra le due braccia
+    if(BIL.fatto)return;
+    if(id!=='graffetta'||St().bilBloccata){sfx.no();return}
+    if(Math.hypot(x-BIL_PERNO[0],y-BIL_PERNO[1])>16){sfx.no();return}
+    s.sequenza(async()=>{const t=performance.now()/1000;togli('graffetta');St().bilBloccata=1;BIL.ang0=BIL.ang;BIL.ris=null;BIL.tq=t;sfx.thud();await pausa(1.1);
+      await dialogo(s,[['NICK','Ecco. Adesso stanno ferme.'],['MACGYVER','Bene. Ora si pesa: ricordate, due pesate soltanto.']])})},
   disegna(){const t=performance.now()/1000;bg('bilancia-sfondo_r1');
     const e=Math.min(1,(t-BIL.tq)/.9),tgt=BIL.ris===null?0:-BIL.ris*.12,bl=!!St().bilBloccata,
       ang=bl?BIL.ang0+(tgt-BIL.ang0)*(1-Math.pow(1-e,3)):.07*Math.sin(t*2.3)+.03*Math.sin(t*5.1);BIL.ang=ang;
@@ -339,17 +345,16 @@ primo({id:'f-contrappeso',tema:'fin-biblioteca',
     /* i contatori */
     ui9('ui_placca_s_r1',3,2,70,13);txt('PESATE '+Math.min(2,BIL.peso)+' DI 2',9,6,BIL.peso>=2?'#e8a060':'#f4e2b0');
     if(BIL.ultima[0]){ui9('ui_placca_s_r1',196,2,42,13+(BIL.ultima[1]?9:0));txt('1 '+BIL.ultima[0],201,6,'#e8dcb4');if(BIL.ultima[1])txt('2 '+BIL.ultima[1],201,15,'#e8dcb4')}
-    if(!bl){ui9('ui_placca_r1',78,2,112,13);txt('LE BRACCIA BALLANO',88,6,'#e8a060');ui9('ui_bottone_r1',80,77,80,14);txt('BLOCCA IL PERNO',86,82,'#fff0cc')}
+    if(!bl){ui9('ui_placca_r1',78,2,112,13);txt('LE BRACCIA BALLANO',88,6,'#e8a060');
+      if(ha('graffetta')){ui9('ui_placca_r1',44,77,152,14);txt('TRASCINA LA GRAFFETTA SUL PERNO',50,82,'#fff0cc');
+        const bg2=emb('fx_bagliore_candela_r1');if(ok(bg2)){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.35+.25*Math.sin(t*4);g.imageSmoothingEnabled=false;g.drawImage(bg2,BIL_PERNO[0]-14,BIL_PERNO[1]-14,28,28);g.restore()}}}
     else if(BIL.peso<2){const pronto=bilLibri(1).length>0&&bilLibri(1).length===bilLibri(2).length;ui9(pronto?'ui_bottone_r1':'ui_bottone_giu_r1',96,77,48,14);txt('PESA',113,82,pronto?'#fff0cc':'#a09070')}
     else{ui9('ui_placca_r1',58,77,124,14);txt('TOCCA IL VOLUME PESANTE',66,82,'#fff0cc')}},
   indietro:s=>vai(s,'f-biblioteca',{x:116,y:104,dir:'S'}),
   entra(s){if(St().bilH===undefined)St().bilH=Math.floor(Math.random()*9);bilReset();BIL.peso=0;BIL.tq=performance.now()/1000;fadeTo(0,1.6)},
   async tocco(s,x,y){if(BIL.fatto)return;const t=performance.now()/1000;
     if(!St().bilBloccata){
-      if(dentro(x,y,[80,79,80,10])){
-        if(!ha('graffetta')){sfx.no();await parla(s,'NICK','Le braccia ballano. Mi serve qualcosa per tenerle ferme.');return}
-        togli('graffetta');St().bilBloccata=1;BIL.ang0=BIL.ang;BIL.ris=null;BIL.tq=t;sfx.thud();await pausa(1.1);
-        await dialogo(s,[['NICK','Ecco. Adesso stanno ferme.'],['MACGYVER','Bene. Ora si pesa: ricordate, due pesate soltanto.']]);return}
+      if(Math.hypot(x-BIL_PERNO[0],y-BIL_PERNO[1])<16){sfx.no();await parla(s,'NICK',ha('graffetta')?'Il perno, al centro. Ci infilo la graffetta: la trascino qui.':'Le braccia ballano. Mi serve qualcosa per tenerle ferme.');return}
       sfx.no();return}
     const sceglie=BIL.peso>=2;
     /* il pulsante PESA */
