@@ -790,7 +790,7 @@ registraScena({
     for(const p of PK.fumo){gg.globalAlpha=Math.max(0,.55*(1-p.t/3.2));gg.fillStyle='#bfc0c6';gg.beginPath();gg.arc(p.x,p.y,p.r,0,Math.PI*2);gg.fill()}gg.globalAlpha=1;
     // Nick scende dal lato sinistro e si ferma davanti all'auto e al fumo (sempre sopra il fumo)
     if(PK.fase>=3){const c=A.CHARS['protagonista-esterno'];if(c&&c.ready&&c.img.naturalWidth){const fr=c.fr.front,sc=f.h*1.3/c.h,u=Math.min(1,(t-PK.tEsce)/1.4),e=u*u*(3-2*u),
-      nx=121-e*28,ny=f.y+f.h+1+e*f.h*.35;gg.save();
+      nx=125-e*32,ny=f.y+f.h-3+e*(f.h*.35+4);gg.save();
       gg.imageSmoothingEnabled=false;gg.drawImage(c.img,fr.x,fr.y,c.w,c.h,nx-c.ax*sc,ny-c.h*sc,c.w*sc,c.h*sc);gg.restore()}}
     // sportello aperto (cella 'aperto' dello sprite del tribunale: auto + portiera), sopra Nick che ne esce
     if(eP>.02&&AIU.porta.complete&&AIU.porta.naturalWidth){gg.save();gg.imageSmoothingEnabled=false;gg.globalAlpha=eP;gg.drawImage(AIU.porta,AIU.cw,0,AIU.cw,AIU.ch,dx,dy,cw,ch);gg.restore()}
