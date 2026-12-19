@@ -275,7 +275,11 @@ const SEGM=[[1,1,1,0,1,1,1],[0,0,1,0,0,1,0],[1,0,1,1,1,0,1],[1,0,1,1,0,1,1],[0,1
 function cifra(cx,cy,n){const i=emb('ui_cifra'+n+'_r1');if(ok(i)){const h=15,w=Math.round(h*i.naturalWidth/i.naturalHeight);g.drawImage(i,Math.round(cx-w/2),Math.round(cy-h/2),w,h)}}
 primo({id:'f-segnatura',tema:null,
   disegna(){bg('segnatura-contatore_r1');
-    for(let i=0;i<3;i++)cifra(SGX[i],53.8,SEG.n[i])},
+    for(let i=0;i<3;i++)cifra(SGX[i],53.8,SEG.n[i]);
+    /* (20 dic) la barra in basso e' il tasto per dare l'ok: scritta e bagliore che pulsa appena si e' impostato qualcosa */
+    const pronto=SEG.n.some(n=>n>0),pu=.5+.5*Math.sin(performance.now()/260);
+    if(pronto)ell(120,90,38,4,'#ffe9a0',.12+.2*pu);
+    txt('CONFERMA',104,88,pronto?'#fff4cc':'#4a3418');if(pronto&&pu>.5)frecciaGiu(g,120,84)},
   indietro:s=>vai(s,'f-chiostro',{x:44,y:108,dir:'E'}),
   entra(s){fadeTo(0,1.6)},
   async tocco(s,x,y){
