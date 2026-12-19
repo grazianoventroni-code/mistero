@@ -659,6 +659,7 @@ const FILES = [
   "img/emb/auto80_5_v.png",
   "img/emb/auto_aiuola_porta_r1.png",
   "img/emb/auto_aiuola_r1.png",
+  "img/emb/auto_park_porta_r3.png",
   "img/emb/auto_park_r1.png",
   "img/emb/bagno_bidone_aperto_r1.png",
   "img/emb/baita_porta_aperta_r1.png",

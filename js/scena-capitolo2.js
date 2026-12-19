@@ -790,10 +790,9 @@ registraScena({
       gg.imageSmoothingEnabled=false;gg.drawImage(c.img,fr.x,fr.y,c.w,c.h,nx-c.ax*sc,ny-c.h*sc,c.w*sc,c.h*sc);gg.restore()}}
     // (28 nov) sportello lato guida aperto (visto da dietro: un pannello che si stacca dal fianco sinistro); sopra Nick, che ne esce
     {const sg=(x,a,b)=>Math.max(0,Math.min(1,(x-a)/(b-a))),e=sg(t-PK.tPorta,0,.5)*(1-sg(t-PK.tChiude,0,.35));
-     if(e>.02){const yt=f.y+f.h*.30,yb=f.y+f.h*.84,dx=f.w*.2*e,dy=f.h*.06*e,x0=f.x+f.w*.065;
-      gg.save();gg.beginPath();gg.moveTo(x0,yt);gg.lineTo(x0-dx,yt+dy-f.h*.02*e);gg.lineTo(x0-dx,yb+dy);gg.lineTo(x0,yb);gg.closePath();gg.fillStyle='#6a5a52';gg.fill();
-      gg.beginPath();gg.moveTo(x0,yt+f.h*.04);gg.lineTo(x0-dx,yt+dy+f.h*.01*e);gg.lineTo(x0-dx,yt+dy+f.h*.2);gg.lineTo(x0,yt+f.h*.22);gg.closePath();gg.fillStyle='#27313f';gg.fill();
-      gg.strokeStyle='#14141c';gg.lineWidth=.7;gg.beginPath();gg.moveTo(x0,yt);gg.lineTo(x0-dx,yt+dy-f.h*.02*e);gg.lineTo(x0-dx,yb+dy);gg.lineTo(x0,yb);gg.stroke();gg.restore()}}}
+     if(e>.02){const im=pimr('auto_park_porta',3);   // (19 dic) portiera illustrata (Gemini), incernierata al fianco sinistro: si apre allargandosi
+      if(im&&im.complete&&im.naturalWidth){const hh=f.h*.6,ww=hh*im.naturalWidth/im.naturalHeight,x0=f.x+f.w*.065,yb=f.y+f.h*.86;gg.save();gg.imageSmoothingEnabled=false;gg.globalAlpha=Math.min(1,e*1.6);gg.drawImage(im,x0-ww*e,yb-hh+f.h*.05*e,ww*e,hh);gg.restore()}}}
+}
 });
 function PARK_FA(){return {"x":127.5,"y":52.71,"w":32.5,"h":27.08}}   // PARKFA (dati scritti da aggiorna_viaggio3.py)
 
@@ -1890,7 +1889,7 @@ const panViti=()=>[{x:58,y:24,t:3,sim:1},{x:182,y:24,t:0,sim:2},{x:58,y:88,t:2,s
 const panBitX=k=>120+(k-2.5)*20;
 PAN.img.src='img/scene/pannello-aperto.png';
 const panP=()=>PAN.prove[PAN.r];
-const PIM={};function pim(n){return PIM[n]||(PIM[n]=Object.assign(new Image(),{src:'img/emb/'+n+'_r1.png'}))}   // (18 dic) pezzi del pannello illustrati: viti, spine, simboli, numeri, cacciavite
+const PIM={};function pimr(n,r){return PIM[n+r]||(PIM[n+r]=Object.assign(new Image(),{src:'img/emb/'+n+'_r'+r+'.png'}))}function pim(n){return PIM[n]||(PIM[n]=Object.assign(new Image(),{src:'img/emb/'+n+'_r1.png'}))}   // (18 dic) pezzi del pannello illustrati: viti, spine, simboli, numeri, cacciavite
 ['pan_cavo0','pan_cavo1','pan_cavo2','pan_cavo3','pan_presa0','pan_presa1','pan_presa2','pan_presa3','tab_cassa','tab_leva_su','tab_leva_giu','cartello_orari','lk_rotella','polaroid_vuota','chiavi_ponte','terriccio','pan_coperchio'].forEach(pim);
 function pdraw(gg,n,cx,cy,h){const i=pim(n);if(!(i.complete&&i.naturalWidth))return;const w=h*i.naturalWidth/i.naturalHeight;gg.drawImage(i,cx-w/2,cy-h/2,w,h)}
 function panTesta(gg,k,x,y,r,metal,hole){pdraw(gg,'pan_vite'+k,x,y,r*2+1)}
