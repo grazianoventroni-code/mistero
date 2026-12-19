@@ -308,7 +308,7 @@ async function mac(s){const f=St();
     ['MACGYVER','Si sblocca col volume giusto: l\'unico rilegato con lastre di piombo, che pesa il doppio degli altri. Sono quattro, tutti uguali a vedersi.'],
     ['MACGYVER','Ho una bilancia a due piatti, ma è rotta: le braccia non stanno ferme.'],
     ['NICK','Così non si pesa niente.'],
-    ['MACGYVER','Tieni questa. Apri la graffetta e infilala nel perno: ferma le braccia. Poi si procede alla pesata.']]);
+    ['MACGYVER','Tieni questa. Ti può servire.']]);
     dai('graffetta');f.graffetta=1;await pausa(.6)}
   else if(f.volIdx!==undefined)await parla(s,'MACGYVER','Il volume portalo al montacarichi: il piatto dei contrappesi è lì, accanto al carrello.');
   else await parla(s,'MACGYVER',f.bilBloccata?'Quattro volumi, uno pesa il doppio. Pesate quanto volete. Pronti?':'La graffetta nel perno, e poi si pesa. Pronti?');
@@ -359,6 +359,8 @@ primo({id:'f-contrappeso',tema:'fin-biblioteca',inventario:true,
       if(BIL.libroPan===k){const r=bilLibroPos(k,bilLibri(k).length,ang);og('libro3',r[0],r[1],18,8)}}
     /* i volumi sul banco */
     bilLibri(0).forEach((i)=>bilLibro(i,bilTavX(i),93,26));
+    if(!bl){   // (21 dic) il foro sul perno ben visibile: cerchio scuro con bordo chiaro e alone che pulsa
+      const pu=.5+.5*Math.sin(t*4);ell(BIL_PERNO[0],BIL_PERNO[1],9,9,'#ffe9a0',.12+.18*pu);ell(BIL_PERNO[0],BIL_PERNO[1],5,5,'#fff0b0',.9);ell(BIL_PERNO[0],BIL_PERNO[1],3.6,3.6,'#0a0604',1);}
     if(!bl){ui9('ui_placca_r1',78,2,112,13);txt('LE BRACCIA BALLANO',88,6,'#e8a060');
       if(ha('graffetta')){ui9('ui_placca_r1',44,77,152,14);txt('TRASCINA LA GRAFFETTA SUL PERNO',50,82,'#fff0cc');
         const bg2=emb('fx_bagliore_candela_r1');if(ok(bg2)){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.35+.25*Math.sin(t*4);g.imageSmoothingEnabled=false;g.drawImage(bg2,BIL_PERNO[0]-14,BIL_PERNO[1]-14,28,28);g.restore()}}}
