@@ -70,7 +70,9 @@ function primo(c){
     sopra(gg,s){c.sopra&&c.sopra(gg,s);if(c.indietro){ui9('ui_indietro_r1',2,H-13,48,12);txt('INDIETRO',14,H-9,'#f4e2b0')}},
     giu(s,x,y){if(Dialogo.cor){Dialogo.tocca();return}if(s.occupato||s.uscendo||Dialogo.scelteEl)return;
       if(c.indietro&&x<48&&y>H-14){sfx.clic();c.indietro(s);return}
+      if(c.premi&&c.premi(s,x,y))return;
       if(c.tocco)s.sequenza(async()=>{await c.tocco(s,x,y)})},
+    muovi:c.muovi?((s,x,y)=>c.muovi(s,x,y)):undefined,su:c.su?((s,x,y)=>c.su(s,x,y)):undefined,
     entra:c.entra,aggiorna:c.aggiorna})}
 /* filmato: inquadrature in fila, con eventuali battute; SALTA le salta tutte */
 function film(c){
@@ -119,7 +121,7 @@ A.ITEMS.ruota={name:'Ruota col simbolo',spr:()=>'RUOTA',zoom:1,
 A.ITEMS.manoscritto={name:'Pergamena',spr:()=>'MANO',zoom:1,
   ico:()=>({t:tela('pergamena',13,12,c=>{rr(c,2,1,9,10,'#efe0b8');rr(c,0,0,3,12,'#b08a58');rr(c,10,0,3,12,'#b08a58');rr(c,1,1,1,10,'#dcc090');rr(c,11,1,1,10,'#dcc090');for(const y of [3,5,7])rr(c,4,y,5,1,'#7a6038');rr(c,10,5,3,2,'#8a2a20')}),sc:2}),
   paint:()=>{bg('fin-pergamena');return true},
-  text:()=>"La pergamena di Saverio: indica San Pietro a Casaglia, ed è la chiave per leggere il libro blu."};
+  text:()=>"La pergamena di Saverio: indica San Pietro a Casaglia, ed è la chiave per leggere il libro blu. In fondo: «Il rosone è velato: tira la fune, entra il giorno. Il piatto sulla colonna prende la luce, lo specchio la manda a terra. Accendi le mattonelle come il sole: nasce a sinistra, sale in alto, tramonta a destra, poi è notte.»"};
 /* (19 dic) graffetta di MacGyver: serve a fermare le braccia rotte della bilancia */
 emb('fin_graffetta_r2');emb('fx_bagliore_candela_r1');emb('fin_graffetta_aperta_r2');   /* caricata subito: l'icona dell'inventario si disegna una volta sola */
 A.ITEMS.graffetta={name:'Graffetta',spr:()=>'GRAFFETTA',zoom:1,
@@ -594,6 +596,7 @@ primo({id:'f-manoscritto',tema:'fin-torre',
   disegna(){bg('fin-pergamena')},
   entra(s){fadeTo(0,1.4);s.sequenza(async()=>{await pausa(1.2);
     await dialogo(s,[['NICK','Una chiesa. La chiesa nera.'],['LARA','«San Pietro a Casaglia, in Mugello. Lungo la ferrovia faentina, dopo tre gallerie.»'],['NICK','E qui, in fondo, un alfabeto. Con questo si legge il libro blu.'],
+      ['LARA','«Nella chiesa il rosone è velato. Tira la fune, e il giorno entrerà.»'],['NICK','«Il piatto sulla colonna prende la luce, lo specchio la manda a terra. Accendi le mattonelle d\'ottone come fa il sole.»'],['LARA','«Nasce a sinistra, sale in alto, tramonta a destra. Poi è notte.»'],
       ['LARA','Si sta facendo buio.'],['INDIANA','Tra poco parte l\'ultimo treno. Se vi sbrigate, fate in tempo a prenderlo.']]);
     St().mano=1;dai('manoscritto');vai(s,'f-stazione',{x:30,y:116,dir:'E'})})}});
 
@@ -681,38 +684,75 @@ luogo({id:'f-chiesa',tema:'fin-chiesa',alChiuso:true,sfondo:'img/scene/fin-chies
   entra(s){fadeTo(0,1.2);suono('organo',.35);CH.fr=!!St().navata;if(!St().navata){St().navata=1;s.sequenza(async()=>{await pausa(.6);await dialogo(s,[['NICK','Un piatto d\'argento, un leggio, una lanterna. Tre cose che riflettono.'],['LARA','E per terra un disegno a quattro petali.'],['LARA','La luce arriva dal rosone, lassù. Tocca il rosone e guarda da vicino.']]);CH.fr=true})}}});
 
 /* ================= 22. IL ROSONE E I TRE SPECCHI ================= */
-const RO={p:1,l:1,accesi:[],err:0,flash:0,aperta:false};
+/* (21 dic) NUOVO ENIGMA DEL ROSONE: drappo con fune -> la luce entra -> si trascina il piatto sulla colonna -> il piatto la manda sullo specchio girevole
+   -> lo specchio la proietta sulle mattonelle d'ottone. Tocco sul piatto = luce a sinistra/destra, tocco sullo specchio = piu' in alto/in basso. Le mattonelle
+   si accendono se la luce ci sta ferma e se e' il turno giusto (alba a sinistra, mezzogiorno in alto, tramonto a destra, notte in basso, come dice la pergamena). */
+const RO={p:1,l:1,accesi:[],err:0,flash:0,aperta:false,dr:0,drT:0,pos:false,px:92,py:111,drag:null,qI:-1,qT:0};
 const ORDR=[[0,1],[1,0],[2,1],[1,2]];
+const RO_R=[120,37],RO_PT=[66,90],RO_M=[175,85],RO_LT=[61,91];
 const spot=()=>[120+(RO.p-1)*14,95+(RO.l-1)*7.4];
-function petaloR(i,acc){const [p,l]=ORDR[i],x=120+(p-1)*14,y=95+(l-1)*7.4,im=emb('fx_bagliore_candela_r1');   // (19 dic) alone illustrato (Gemini), schiacciato in prospettiva sul pavimento
-  if(!ok(im))return;g.save();g.globalCompositeOperation='lighter';g.globalAlpha=acc?.9:.18;const w=acc?26:15,h=acc?11:6;g.drawImage(im,x-w/2,y-h/2,w,h);g.restore()}
+function mattonella(i,acc){const [p,l]=ORDR[i],x=120+(p-1)*14,y=95+(l-1)*7.4,t=emb('fo_mattonella_r4'),im=emb('fx_bagliore_candela_r1');
+  if(ok(t)){g.save();g.imageSmoothingEnabled=false;g.drawImage(t,x-7,y-3.2,14,6.4);g.restore()}
+  if(acc&&ok(im)){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.9;g.drawImage(im,x-13,y-5.5,26,11);g.restore()}}
 function fascio(a,b,w,al){const im=emb('fx_fascio_r4');   // (19 dic) fascio illustrato (Gemini), steso lungo il segmento a-b in additivo
   if(!ok(im)){g.save();g.globalAlpha=al;g.strokeStyle='#cfe8ff';g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(...a);g.lineTo(...b);g.stroke();g.restore();return}
   const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy),h=w*5;g.save();g.translate(a[0],a[1]);g.rotate(Math.atan2(dy,dx));g.globalCompositeOperation='lighter';g.globalAlpha=Math.min(1,al*2.4);g.imageSmoothingEnabled=false;g.drawImage(im,0,-h/2,L,h);g.restore()}
+const roPiatto=()=>RO.pos?RO_PT:[RO.px,RO.py];
 primo({id:'f-rosone',tema:'fin-chiesa',
   disegna(){bg(RO.aperta?'fin-chiesa-botola_r2':'fin-chiesa-interno_r2');
     if(RO.aperta)return;
-    for(let i=0;i<4;i++)petaloR(i,RO.accesi.includes(i));
-    const P=[66,92],L=[175,90],sp=spot(),al=.22+.05*Math.sin(performance.now()/200);
-    fascio([120,37],P,2.4,al);fascio(P,L,1.6,al);fascio(L,sp,1.6,al+.12);ell(P[0],P[1],5,1.6,'#e8f4ff',.5);ell(L[0],L[1],4,1.8,'#e8f4ff',.45);
-    ell(sp[0],sp[1],6+RO.flash*8,2.6+RO.flash*4,'#ffffff',.4+RO.flash*.4);if(RO.flash>0)ell(136,101,3,4,'#fff6c0',.85);
-    /* (20 dic) numeri 1-4 accanto ai petali: l'ordine in cui accenderli; frecce sui tre comandi finche' non si tocca niente */
-    [['1',98,93],['2',119,80],['3',139,93],['4',119,106]].forEach(([n,x,y],i)=>{if(!RO.accesi.includes(i))txt(n,x,y,'#ffe9a0')});
-    if(!RO.toccato){frecciaGiu(g,67,84);frecciaGiu(g,176,82);frecciaGiu(g,136,92)}},
-  aggiorna(s,dt){if(RO.flash>0)RO.flash=Math.max(0,RO.flash-dt*2)},
-  indietro:s=>vai(s,'f-chiesa',{x:120,y:106,dir:'S'}),
-  entra(s){St().rosVisto=1;RO.toccato=false;RO.p=1;RO.l=1;RO.accesi=[];RO.flash=0;RO.aperta=false;scn('fin-chiesa-botola_r2');fadeTo(0,1.6);s.sequenza(async()=>{await pausa(.8);
-    await dialogo(s,[['LARA','Sul pavimento c\'è scritto: «Segui il giorno».'],['LARA','Alba, mezzogiorno, tramonto, notte: come sulle lapidi. I petali sono numerati: sinistra, alto, destra, basso.'],['NICK','Il piatto e il leggio girano il fascio di luce. Quando è sul petalo giusto, tocco la lanterna per accenderlo.']])})},
-  async tocco(s,x,y){if(RO.aperta)return;if(dentro(x,y,[54,86,26,30])||dentro(x,y,[164,84,24,32])||dentro(x,y,[126,94,20,22]))RO.toccato=true;
-    if(dentro(x,y,[54,86,26,30])){RO.p=(RO.p+1)%3;sfx.clic();return}
-    if(dentro(x,y,[164,84,24,32])){RO.l=(RO.l+1)%3;sfx.clic();return}
-    if(dentro(x,y,[126,94,20,22])){RO.flash=1;sfx.thud();const [p,l]=ORDR[RO.accesi.length];
-      if(RO.p===p&&RO.l===l){RO.accesi.push(RO.accesi.length);A.sting('scoperta',.5);
+    const now=performance.now(),dd=RO.dr===1?Math.min(1,(now-RO.drT)/1300):RO.dr===2?1:0;
+    /* la lampada non c'e' piu': si copre con un pezzo di pavimento */
+    {const im=scn('fin-chiesa-interno_r2');if(ok(im))g.drawImage(im,2*100,2*98,2*18,2*17,130,97,18,17)}
+    for(let i=0;i<4;i++)mattonella(i,RO.accesi.includes(i));
+    /* fascio di luce: appena cade il drappo entra dal rosone verso sinistra */
+    if(dd>0){const lt=Math.max(0,dd*1.6-.6),al=(.22+.05*Math.sin(now/200))*lt;
+      if(!RO.pos){fascio(RO_R,RO_LT,2.4,al);ell(RO_LT[0],RO_LT[1],5,2,'#e8f4ff',.45*lt)}
+      else{const sp=spot();fascio(RO_R,RO_PT,2.4,al);fascio(RO_PT,RO_M,1.6,al);fascio(RO_M,sp,1.6,al+.12);
+        ell(RO_PT[0],RO_PT[1],5,1.6,'#e8f4ff',.5);ell(RO_M[0],RO_M[1],4,1.8,'#e8f4ff',.45);
+        ell(sp[0],sp[1],5+RO.flash*8,2.4+RO.flash*4,'#ffffff',.4+RO.flash*.4)}}
+    /* piatto sulla colonna (o ancora per terra) */
+    if(dd>=1){const pt=emb('fo_piatto_ottone_r4'),pp=roPiatto();if(ok(pt)){g.save();g.imageSmoothingEnabled=false;g.drawImage(pt,pp[0]-pt.naturalWidth/8,pp[1]-pt.naturalHeight/8-(RO.drag?3:0),pt.naturalWidth/4,pt.naturalHeight/4);g.restore()}}
+    /* specchio girevole sul leggio */
+    {const sm=emb('fo_specchio_r4');if(ok(sm)){g.save();g.imageSmoothingEnabled=false;g.translate(RO_M[0],RO_M[1]-2);g.rotate((RO.l-1)*.4);
+      g.drawImage(sm,-sm.naturalWidth/8,-sm.naturalHeight/8,sm.naturalWidth/4,sm.naturalHeight/4);g.restore()}}
+    /* il drappo che copre il rosone (cade quando si tira la fune) */
+    if(dd<1){const dm=emb('fo_drappo_rosone_r4');if(ok(dm)){g.save();g.imageSmoothingEnabled=false;g.globalAlpha=1-dd*.85;
+      g.drawImage(dm,120-dm.naturalWidth/8,15+dd*dd*46,dm.naturalWidth/4,dm.naturalHeight/4);g.restore()}}
+    if(RO.dr===0&&!RO.toccato)frecciaGiu(g,120,66);
+    else if(dd>=1&&!RO.pos&&!RO.drag)frecciaGiu(g,RO_PT[0],RO_PT[1]-6)},
+  aggiorna(s,dt){if(RO.flash>0)RO.flash=Math.max(0,RO.flash-dt*2);
+    if(RO.dr===1&&performance.now()-RO.drT>1300){RO.dr=2;RO.cade=true}
+    if(!RO.pos||RO.aperta||s.occupato||RO.lock)return;
+    /* la luce deve restare ferma su una mattonella per accenderla */
+    const i=ORDR.findIndex(([p,l])=>p===RO.p&&l===RO.l),n=performance.now();
+    if(i!==RO.qI){RO.qI=i;RO.qT=n;return}
+    if(i<0||RO.accesi.includes(i)||n-RO.qT<900)return;
+    RO.lock=true;RO.flash=1;sfx.thud();
+    s.sequenza(async()=>{
+      if(i===RO.accesi.length){RO.accesi.push(i);A.sting('scoperta',.5);
         if(RO.accesi.length===4){await pausa(1.2);suono('botola',.9);RO.aperta=true;St().botola=1;A.sting('simbolo');await pausa(2.4);
-          await parla(s,'LARA','Si è aperta. C\'è una scala.');vai(s,'f-cripta',{x:60,y:116,dir:'E'})}}
-      else{RO.accesi=[];RO.err++;sfx.no();await parla(s,'NICK','Si è spento tutto.');
-        if(RO.err>=2)await parla(s,'LARA','Segui i numeri: 1 a sinistra, 2 in alto, 3 a destra, 4 in basso.')}
-      return}}});
+          await parla(s,'LARA','Si è aperta. C\'è una scala.');vai(s,'f-cripta',{x:60,y:116,dir:'E'});return}}
+      else{RO.accesi=[];RO.err++;sfx.no();await parla(s,'NICK','Le mattonelle si sono spente.');
+        if(RO.err>=2)await parla(s,'LARA','La pergamena dice: come il sole, dall\'alba alla notte.')}
+      RO.lock=false})},
+  indietro:s=>vai(s,'f-chiesa',{x:120,y:106,dir:'S'}),
+  entra(s){St().rosVisto=1;RO.toccato=false;RO.p=1;RO.l=1;RO.accesi=[];RO.flash=0;RO.aperta=false;RO.dr=0;RO.pos=false;RO.px=92;RO.py=111;RO.drag=null;RO.qI=-1;RO.lock=false;RO.err=0;
+    scn('fin-chiesa-botola_r2');fadeTo(0,1.6);s.sequenza(async()=>{await pausa(.8);
+    await dialogo(s,[['LARA','Il rosone è coperto da un drappo. Pende una fune.']])})},
+  premi(s,x,y){   /* il piatto si trascina tenendo premuto */
+    if(RO.aperta||RO.dr!==2||RO.pos)return false;const pp=roPiatto();
+    if(dentro(x,y,[pp[0]-9,pp[1]-8,18,16])){RO.drag=[x-pp[0],y-pp[1]];RO.toccato=true;return true}return false},
+  muovi(s,x,y){if(RO.drag){RO.px=Math.max(6,Math.min(234,x-RO.drag[0]));RO.py=Math.max(40,Math.min(116,y-RO.drag[1]))}},
+  su(s,x,y){if(!RO.drag)return;RO.drag=null;
+    if(Math.hypot(RO.px-RO_PT[0],RO.py-RO_PT[1])<12){RO.pos=true;sfx.clic();RO.qI=-1;RO.qT=performance.now()}else sfx.no()},
+  async tocco(s,x,y){if(RO.aperta)return;
+    if(RO.dr===0){if(dentro(x,y,[108,40,24,30])){RO.toccato=true;RO.dr=1;RO.drT=performance.now();suono('botola',.4);
+        await pausa(1.5);await parla(s,'NICK','La luce cade in basso a sinistra.')}
+      return}
+    if(RO.dr!==2||!RO.pos)return;
+    if(dentro(x,y,[RO_PT[0]-9,RO_PT[1]-8,18,16])){RO.p=(RO.p+1)%3;sfx.clic();return}
+    if(dentro(x,y,[RO_M[0]-9,RO_M[1]-10,18,20])){RO.l=(RO.l+1)%3;sfx.clic();return}}});
 
 /* ================= 23. LA CRIPTA ================= */
 luogo({id:'f-cripta',tema:'fin-cripta',alChiuso:true,sfondo:'img/scene/hacker-cripta.png',
