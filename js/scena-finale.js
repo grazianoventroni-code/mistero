@@ -324,8 +324,9 @@ luogo({id:'f-biblioteca',tema:'fin-biblioteca',alChiuso:true,sfondo:'img/scene/b
 
 /* ================= 9. LA BILANCIA (20 dic, enigma rifatto: QUATTRO volumi, uno pesa il doppio, pesate senza limite; il volume giusto va nel montacarichi) ================= */
 const BIL={pos:[],ris:null,ang:0,ang0:0,tq:0,prendi:false,libroPan:0,mosse:0};
-const BIL_STORTA=1.5,BIL_LIBRO=1.5;   // (21 dic) la bilancia e' storta: il piatto destro pesa 1,5 in piu'; il libro dell'inventario pesa proprio 1,5
-const NV=4,bilPeso=i=>i===St().bilH?2:1;
+const BIL_STORTA=0,BIL_LIBRO=.5;   // (21 dic, ridefinito) con la graffetta i piatti sono in pari; i volumi pesano 1, 1, 1,5 (il n. 3) e 1; il libro dell'inventario pesa 0,5: il 3 piu' il libro = due volumi normali
+BIL.sel=-1;//   // (21 dic) la bilancia e' storta: il piatto destro pesa 1,5 in piu'; il libro dell'inventario pesa proprio 1,5
+const NV=4,bilPeso=i=>i===2?1.5:1;
 const bilLibri=(l)=>BIL.pos.map((p,i)=>p===l?i:-1).filter(i=>i>=0);
 function bilLibro(i,x,y,w){const h=Math.round(w*.42);R(x+1,y+h-1,w-2,2,'rgba(0,0,0,.35)');og('libro'+(i%6),x,y,w,h);R(x+Math.floor(w/2)-3,y+1,7,h-2,'rgba(20,12,6,.8)');txt(String(i+1),x+Math.floor(w/2)-1,y+Math.floor(h/2)-2,'#fff4d0')}
 /* (18 dic) trave e piatti sono illustrati (Gemini, _strumenti/bilancia_sprite.py); il perno e' sulla colonna dipinta nello sfondo */
@@ -359,6 +360,8 @@ primo({id:'f-contrappeso',tema:'fin-biblioteca',inventario:true,
     if(bl){const gi=emb('fin_graffetta_aperta_r2');if(ok(gi)){g.save();g.imageSmoothingEnabled=false;g.drawImage(gi,BIL_PERNO[0]-5,BIL_PERNO[1]+1,10,10);g.restore()}}
     for(const k of [1,2]){bilLibri(k).forEach((i,j)=>{const r=bilLibroPos(k,j,ang);bilLibro(i,r[0],r[1],18)});
       if(BIL.libroPan===k){const r=bilLibroPos(k,bilLibri(k).length,ang);og('libro3',r[0],r[1],18,8)}}
+    if(BIL.sel>=0&&BIL.pos[BIL.sel]>=0){const p=BIL.pos[BIL.sel],r=p===0?[bilTavX(BIL.sel),93,26,11]:bilLibroPos(p,bilLibri(p).indexOf(BIL.sel),ang);
+      g.save();g.strokeStyle=Math.floor(t*4)%2?'#ffe9a0':'#ffd23a';g.lineWidth=1;g.strokeRect(r[0]-.5,r[1]-.5,r[2]+1,r[3]+1);g.restore()}
     /* i volumi sul banco */
     bilLibri(0).forEach((i)=>bilLibro(i,bilTavX(i),93,26));
     if(!bl){   // (21 dic) il foro sul perno ben visibile: cerchio scuro con bordo chiaro e alone che pulsa
@@ -368,9 +371,9 @@ primo({id:'f-contrappeso',tema:'fin-biblioteca',inventario:true,
     else{ui9('ui_bottone_r1',82,77,76,14);txt('PRENDI UN VOLUME',90,82,'#fff0cc');
       if(BIL.ris!==null){ui9('ui_placca_s_r1',196,2,42,13);txt(BIL.ris===0?'UGUALI':BIL.ris>0?'SX PESA':'DX PESA',201,6,'#e8dcb4')}}},
   indietro:s=>vai(s,'f-biblioteca',{x:116,y:104,dir:'S'}),
-  entra(s){const f=St();if(f.bilH===undefined)f.bilH=Math.floor(Math.random()*NV);
+  entra(s){const f=St();f.bilH=2;
     if(f.volIdx!==undefined&&!f.libroSu){togli('volume');f.volIdx=undefined}   // il volume sbagliato torna sul banco
-    if(BIL.libroPan&&!ha('book'))dai('book');BIL.libroPan=0;BIL.mosse=0;
+    if(BIL.libroPan&&!ha('book'))dai('book');BIL.libroPan=0;BIL.sel=-1;
     bilReset();if(f.bilBloccata)bilAggiorna(performance.now()/1000);else BIL.tq=performance.now()/1000;fadeTo(0,1.6)},
   async tocco(s,x,y){const t=performance.now()/1000;
     if(!St().bilBloccata){
@@ -382,12 +385,14 @@ primo({id:'f-contrappeso',tema:'fin-biblioteca',inventario:true,
       if(p===0)r=[bilTavX(i),93,26,11];else{const k=bilLibri(p).indexOf(i);r=bilLibroPos(p,k,BIL.ang)}
       if(!dentro(x,y,r))continue;
       if(BIL.prendi){   // il volume va nell'inventario: se e' quello giusto lo dira' il montacarichi
-        BIL.prendi=false;St().volIdx=i;BIL.pos[i]=-1;dai('volume');A.sting('scoperta');bilAggiorna(t);
+        BIL.prendi=false;St().volIdx=i;BIL.pos[i]=-1;BIL.sel=-1;dai('volume');A.sting('scoperta');bilAggiorna(t);
         await parla(s,'MACGYVER','Quello? Allora portalo al montacarichi: il piatto dei contrappesi è lì. Se è il pesante, lo sentirai.');return}
-      if(p===0)BIL.pos[i]=bilLibri(1).length<=bilLibri(2).length?1:2;else BIL.pos[i]=0;
-      bilAggiorna(t);sfx.thud();
-      if(++BIL.mosse===5&&!BIL.libroPan&&!St().bilStorta){St().bilStorta=1;await pausa(.8);await parla(s,'NICK','Qualunque cosa metta, non si pareggia mai. Pende sempre dalla stessa parte.')}
-      return}
+      BIL.sel=BIL.sel===i?-1:i;sfx.clic();return}
+    if(BIL.sel>=0){   // un volume scelto: si tocca il piatto (o il banco) dove metterlo
+      const gi=bilGanci(BIL.ang);let dove=-1;
+      for(const k of [1,2]){const [hx,hy]=gi[k-1];if(dentro(x,y,[hx-24,hy+2,48,hy*0+44]))dove=k}
+      if(dove<0&&y>=88)dove=0;
+      if(dove>=0){BIL.pos[BIL.sel]=dove;BIL.sel=-1;bilAggiorna(t);sfx.thud();return}}
     if(BIL.prendi){BIL.prendi=false;sfx.clic()}}});
 
 /* ================= 9b. IL MONTACARICHI (20 dic): il volume pesante sul piatto del contrappeso riporta su il carrello; si apre lo sportello e dentro c'e' il libro dell'orologio ================= */
