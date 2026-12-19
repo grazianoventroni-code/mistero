@@ -678,7 +678,7 @@ const TRI={mj:mkImg('img/emb/mj_danza_r1.png'),t:0,x:156,y:110,ord:[0,1,2,3,4,5,
 /* loop musicale con Web Audio (la musica di Michael Jackson che balla: billie_jean_loop.mp3, 13 battute = 26,56 s) */
 const LOOPM={src:null,g:null};
 async function loopAvvia(url,vol){loopFerma();const U=A.AU;if(!U||!U.ctx)return false;let b=null;try{b=await A.motore.caricaClip(url)}catch(e){}if(!b)return false;if(U.ctx.state==='suspended')U.ctx.resume();
-  const o=U.ctx.createBufferSource(),g=U.ctx.createGain();o.buffer=b;o.loop=true;g.gain.value=0;o.connect(g);g.connect(U.master);o.start();g.gain.linearRampToValueAtTime(vol,U.ctx.currentTime+1.2);LOOPM.src=o;LOOPM.g=g;return true}
+  const o=U.ctx.createBufferSource(),g=U.ctx.createGain();o.buffer=b;o.loop=false;g.gain.value=0;o.connect(g);g.connect(U.master);o.start();g.gain.linearRampToValueAtTime(vol,U.ctx.currentTime+1.2);LOOPM.src=o;LOOPM.g=g;return true}
 function loopFerma(dur){dur=dur||1;const U=A.AU;if(LOOPM.src&&U&&U.ctx){try{LOOPM.g.gain.cancelScheduledValues(U.ctx.currentTime);LOOPM.g.gain.setValueAtTime(LOOPM.g.gain.value,U.ctx.currentTime);LOOPM.g.gain.linearRampToValueAtTime(0,U.ctx.currentTime+dur);LOOPM.src.stop(U.ctx.currentTime+dur+.05)}catch(e){}}LOOPM.src=null;LOOPM.g=null}
 /* UN SOLO verso alla volta: si registra quando finisce quello in corso (durata vera del file) e non ne parte un altro prima */
 function triVoce(v,n){if(TRI.t<TRI.fineVoce)return false;const nome=TRI.MJV[v],d=TRI.DUR[nome]*n+.07*(n-1);TRI.fineVoce=TRI.t+d+.2;
