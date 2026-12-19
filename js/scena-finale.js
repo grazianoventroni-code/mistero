@@ -340,7 +340,9 @@ function bilPiatto(k,ang){const [hx,hy]=bilGanci(ang)[k-1],i=emb('bil_piatto_r3'
 function bilReset(){BIL.pos=Array(NV).fill(0);BIL.ris=null;BIL.ang=0;BIL.ang0=0;BIL.prendi=false}
 const bilTavX=i=>34+i*48;
 /* il piatto che pesa di piu' scende: l'angolo segue i pesi appena si appoggia o si toglie un volume */
-function bilAggiorna(t){const pa=bilLibri(1).reduce((q,i)=>q+bilPeso(i),0)+(BIL.libroPan===1?BIL_LIBRO:0),pb=BIL_STORTA+bilLibri(2).reduce((q,i)=>q+bilPeso(i),0)+(BIL.libroPan===2?BIL_LIBRO:0);BIL.ris=pa===pb?0:pa>pb?1:-1;BIL.ang0=BIL.ang;BIL.tq=t}
+function bilAggiorna(t){const vuoti=!BIL.libroPan&&bilLibri(1).length===0&&bilLibri(2).length===0;   // (21 dic) appena fermata la bilancia, a vuoto e' in pari
+  if(vuoti){BIL.ris=null;BIL.ang0=BIL.ang;BIL.tq=t;return}
+  const pa=bilLibri(1).reduce((q,i)=>q+bilPeso(i),0)+(BIL.libroPan===1?BIL_LIBRO:0),pb=BIL_STORTA+bilLibri(2).reduce((q,i)=>q+bilPeso(i),0)+(BIL.libroPan===2?BIL_LIBRO:0);BIL.ris=pa===pb?0:pa>pb?1:-1;BIL.ang0=BIL.ang;BIL.tq=t}
 primo({id:'f-contrappeso',tema:'fin-biblioteca',inventario:true,
   async dropItem(s,id,x,y){   // la graffetta si trascina dall'inventario sul perno, al centro tra le due braccia
     if(id==='book'){   // (21 dic) il libro dell'inventario fa da contrappeso: pesa quanto lo scarto della bilancia, che e' storta
@@ -361,9 +363,7 @@ primo({id:'f-contrappeso',tema:'fin-biblioteca',inventario:true,
     bilLibri(0).forEach((i)=>bilLibro(i,bilTavX(i),93,26));
     if(!bl){   // (21 dic) il foro sul perno ben visibile: cerchio scuro con bordo chiaro e alone che pulsa
       const pu=.5+.5*Math.sin(t*4);ell(BIL_PERNO[0],BIL_PERNO[1],9,9,'#ffe9a0',.12+.18*pu);ell(BIL_PERNO[0],BIL_PERNO[1],5,5,'#fff0b0',.9);ell(BIL_PERNO[0],BIL_PERNO[1],3.6,3.6,'#0a0604',1);}
-    if(!bl){ui9('ui_placca_r1',78,2,112,13);txt('LE BRACCIA BALLANO',88,6,'#e8a060');
-      if(ha('graffetta')){ui9('ui_placca_r1',44,77,152,14);txt('TRASCINA LA GRAFFETTA SUL PERNO',50,82,'#fff0cc');
-        const bg2=emb('fx_bagliore_candela_r1');if(ok(bg2)){g.save();g.globalCompositeOperation='lighter';g.globalAlpha=.35+.25*Math.sin(t*4);g.imageSmoothingEnabled=false;g.drawImage(bg2,BIL_PERNO[0]-14,BIL_PERNO[1]-14,28,28);g.restore()}}}
+    if(!bl){ui9('ui_placca_r1',78,2,112,13);txt('LE BRACCIA BALLANO',88,6,'#e8a060');}
     else if(BIL.prendi){ui9('ui_placca_r1',44,77,152,14);txt('TOCCA IL VOLUME DA PRENDERE',54,82,'#fff0cc')}
     else{ui9('ui_bottone_r1',82,77,76,14);txt('PRENDI UN VOLUME',90,82,'#fff0cc');
       if(BIL.ris!==null){ui9('ui_placca_s_r1',196,2,42,13);txt(BIL.ris===0?'UGUALI':BIL.ris>0?'SX PESA':'DX PESA',201,6,'#e8dcb4')}}},
@@ -374,7 +374,7 @@ primo({id:'f-contrappeso',tema:'fin-biblioteca',inventario:true,
     bilReset();if(f.bilBloccata)bilAggiorna(performance.now()/1000);else BIL.tq=performance.now()/1000;fadeTo(0,1.6)},
   async tocco(s,x,y){const t=performance.now()/1000;
     if(!St().bilBloccata){
-      if(Math.hypot(x-BIL_PERNO[0],y-BIL_PERNO[1])<16){sfx.no();await parla(s,'NICK',ha('graffetta')?'Il perno, al centro. Ci infilo la graffetta: la trascino qui.':'Le braccia ballano. Mi serve qualcosa per tenerle ferme.');return}
+      if(Math.hypot(x-BIL_PERNO[0],y-BIL_PERNO[1])<16){sfx.no();await parla(s,'NICK','Un foro, al centro tra le due braccia. Le braccia ballano.');return}
       sfx.no();return}
     if(!BIL.prendi&&dentro(x,y,[82,79,76,10])){BIL.prendi=true;sfx.clic();return}
     for(const k of [1,2])if(BIL.libroPan===k&&dentro(x,y,bilLibroPos(k,bilLibri(k).length,BIL.ang))){BIL.libroPan=0;dai('book');sfx.thud();bilAggiorna(t);return}
