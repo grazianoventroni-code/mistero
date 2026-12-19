@@ -776,8 +776,11 @@ scena({id:'f-trasf',tema:'fin-rivelazione',alChiuso:true,
       await dialogo(s,[['NICK','Lei chi è? Ci ha seguiti.'],['NEO','Non vi ho seguiti. Vi ho aspettati.'],
         ['NEO','La baita, il libro, il sogno. Qualcuno li ha messi lì perché tu li trovassi.'],['NICK','Qualcuno chi?'],
         ['NEO','Chi ha scritto questo mondo. Ogni porta chiusa, ogni indizio, ogni persona: tutto per portarti in questa stanza.'],
-        ['NICK','E io? Il mio nome? I miei ricordi?'],['NEO','Cominciano la mattina in cui ti sei svegliato. Prova a ricordare il giorno prima.']]);
-      await pausa(1.2);await parla(s,'NICK','...');await pausa(1.6);await parla(s,'NICK','Niente. Non c\'è niente.');await pausa(1.4);
+        ['NICK','E io? Il mio nome? I miei ricordi?'],['NEO','Cominciano la mattina in cui ti sei svegliato. Prova a ricordare il giorno prima.'],
+        ['NICK','Non mi ricordo nulla del giorno prima.'],
+        ['NEO','Pensaci. Il giorno, la notte, le stagioni, lo scorrere del tempo. Avevano una logica coerente?'],
+        ['NEO','Tanti piccoli indizi disseminati dentro il codice, elaborati e calcolati. Raccontano il creatore, la sua realtà, parallela e distinta da questa.']]);   // (20 dic) battute su indicazione di Graziano; le righe di Nick dopo sono mie, da approvare
+      await pausa(1.4);await parla(s,'NICK','...');await pausa(1.8);await parla(s,'NICK','Quindi non c\'è mai stato un ieri.');await pausa(1.2);await parla(s,'NICK','Tutto quello che ero... è codice.');await pausa(1.6);
       const G=s.attori.donna;await G.vaiA(80,117,false);G.dir='E';
       await parla(s,'LARA','Nick... andiamo a casa. Dove è cominciato.');await pausa(1.2);
       if(vivo())vai(s,'f-guida')})}});
