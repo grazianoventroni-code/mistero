@@ -787,7 +787,9 @@ registraScena({
     gg.save();gg.imageSmoothingEnabled=false;
     if(AIU.car.complete&&AIU.car.naturalWidth){gg.globalAlpha=1-eP;gg.drawImage(AIU.car,f2.x,f2.y,f2.w,f2.h)}gg.globalAlpha=1;gg.restore();
     // fumo grigio dal cofano: sale oltre il tetto (disegnato PRIMA di Nick, che gli sta davanti)
-    for(const p of PK.fumo){gg.globalAlpha=Math.max(0,.55*(1-p.t/3.2));gg.fillStyle='#bfc0c6';gg.beginPath();gg.arc(p.x,p.y,p.r,0,Math.PI*2);gg.fill()}gg.globalAlpha=1;
+    {const fu=pimr('fx_fumo_cofano',4);   // (19 dic) fumo illustrato (Gemini, 4 fotogrammi) al posto dei cerchi
+      for(const p of PK.fumo){if(fu&&fu.complete&&fu.naturalWidth){const w=p.r*5+4,fr=Math.min(3,Math.floor(p.t/3.2*4));gg.save();gg.imageSmoothingEnabled=false;gg.globalAlpha=Math.max(0,.95*(1-p.t/3.2));gg.drawImage(fu,fr*128,0,128,128,p.x-w/2,p.y-w*.9,w,w);gg.restore()}
+        else{gg.globalAlpha=Math.max(0,.55*(1-p.t/3.2));gg.fillStyle='#bfc0c6';gg.beginPath();gg.arc(p.x,p.y,p.r,0,Math.PI*2);gg.fill()}}}gg.globalAlpha=1;
     // sportello aperto (cella 'aperto' dello sprite del tribunale: auto + portiera), sopra Nick che ne esce
     if(eP>.02&&AIU.porta.complete&&AIU.porta.naturalWidth){gg.save();gg.imageSmoothingEnabled=false;gg.globalAlpha=eP;gg.drawImage(AIU.porta,AIU.cw,0,AIU.cw,AIU.ch,dx,dy,cw,ch);gg.restore()}
     // Nick scende dal lato sinistro e si ferma davanti all'auto e al fumo (sempre sopra il fumo)

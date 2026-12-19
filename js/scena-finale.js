@@ -390,7 +390,12 @@ function strada(P,k){k=Math.max(0,Math.min(1,k));const z0=1/P[0][2],z1=1/P[P.len
   const cr=j=>.5*(2*b[j]+(c[j]-a[j])*u+(2*a[j]-5*b[j]+4*c[j]-d[j])*u2+(3*b[j]-a[j]-3*c[j]+d[j])*u3);
   return [cr(0),cr(1),w]}
 function autoLiscia(gg,nome,x,yb,w){const i=emb(nome);if(!ok(i))return;const h=w*i.naturalHeight/i.naturalWidth,d=Math.sin(performance.now()/190)*w*.004;
-  ell(x,yb-1,w*.46,Math.max(1,w*.05),'#05060a',.45);gg.save();gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(i,x-w/2,yb-h+d,w,h);gg.restore()}
+  ell(x,yb-1,w*.46,Math.max(1,w*.05),'#05060a',.45);gg.save();gg.imageSmoothingEnabled=true;gg.imageSmoothingQuality='high';gg.drawImage(i,x-w/2,yb-h+d,w,h);
+  if(nome==='auto164_fianco_r2'){   // (19 dic) le ruote girano: il disco del cerchio, ritagliato dallo stesso disegno, ruota attorno al mozzo in base alla strada percorsa
+    const k=w/i.naturalWidth,ang=x/(30*k);
+    for(const cx of [91.5,341.7]){const cy=109.3,px=x-w/2+cx*k,py=yb-h+d+cy*k;gg.save();gg.translate(px,py);gg.rotate(ang);gg.beginPath();gg.arc(0,0,28*k,0,Math.PI*2);gg.clip();
+      gg.drawImage(i,cx-30,cy-30,60,60,-30*k,-30*k,60*k,60*k);gg.restore()}}
+  gg.restore()}
 film({id:'f-viaggio',tema:'fin-torre',
   passi:[
     {disegna:(gg,t)=>{bg('strada-autunno');const [x,y,w]=strada([[176,125,56],[182,108,36],[142,98,20],[136,90,11],[148,86,7]],t/6.5);autoLiscia(gg,'panda_retro_lara_r2',x,y,w)},prima:5.5,dopo:.6},
