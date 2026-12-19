@@ -391,7 +391,7 @@ primo({id:'f-montacarichi',tema:'fin-biblioteca',inventario:true,
     for(let i=0;i<4;i++){
       if(MT.sul.includes(i)){const j=MT.sul.indexOf(i),by=MT_APICE[1]+MT.dy+27-(j+1)*6;if(dentro(x,y,[56,by-2,30,10])){MT.sul.splice(j,1);sfx.thud();return}}
       else if(dentro(x,y,[mtVx(i),106,26,11])){
-        if(!f.mtBloccato){sfx.no();return}
+        if(!f.mtBloccato){sfx.no();await parla(s,'NICK','Non funziona. La catena così non regge: devo bloccarla.');return}
         MT.sul.push(i);sfx.thud();
         return}}},
   aggiorna(s,dt){const f=St();if(MT.fase!==0||!f.mtBloccato)return;
