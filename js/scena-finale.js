@@ -71,7 +71,7 @@ function scena(cfg){
   const e=cfg.entra,u=cfg.aggiorna;
   cfg.suggerimento='';cfg.senzaEtichette=true;
   if(cfg.pioggia>0&&!cfg.alChiuso){const so=cfg.sopra,pw=cfg.pioggia;   // (21 dic) all'aperto piove davvero, non solo nel disegno
-    cfg.sopra=function(gg,st){so&&so.call(this,gg,st);pioggia(gg,0,0,W,H,Math.floor(90+pw*240),135,.34+pw*.36,A.now())}}
+    cfg.sopra=function(gg,st){so&&so.call(this,gg,st);pioggia(gg,0,0,W,H,Math.floor(40+pw*90),135,.13+pw*.15,A.now())}}
   if(!cfg.ambiente)cfg.ambiente={stanza:.2,vento:0,foglie:0,aria:0,pioggia:cfg.pioggia||0,fuoco:0};
   cfg.entra=function(s){window.__finale.ora=cfg.id;zittisci();libro();s.tok=(s.tok||0)+1;s.uscendo=false;s.tema=cfg.tema;s.t0=0;if(!cfg.tema&&A.musicStop)A.musicStop(1.5);   /* (17 dic) scena senza musica: ferma quella della scena prima */
     document.getElementById('bHint').style.display='none';A.setRain&&A.setRain(cfg.pioggia||0,!!cfg.alChiuso);
@@ -698,12 +698,12 @@ function arrivoTreno(gg,t){bg('treno-arrivo_r2');
   gg.restore()}
 film({id:'f-arrivo-treno',tema:'fin-treno',pioggia:.4,
   passi:[{disegna:arrivoTreno,entra:()=>{suono('treno',.55);scn('treno-arrivo_r2');emb('treno_vapore_r1');emb('fx_faro_alone_r4');emb('fx_faro_cono_r4');emb('fx_vapore_treno_r4')},intero:true,prima:6.6,righe:[['LARA','Casaglia. Scendiamo solo noi.']],dopo:1.4}],
-  fine:s=>vai(s,'f-chiesa-fuori',{x:28,y:117,dir:'E'})});
+  fine:s=>vai(s,'f-chiesa-fuori',{x:68,y:117,dir:'E'})});
 
 /* ================= 21. LA CHIESA NERA ================= */
 luogo({id:'f-chiesa-fuori',tema:'fin-chiesa',pioggia:.5,sfondo:'img/scene/chiesa-nera_r2.png',
   ambiente:{stanza:0,vento:.5,foglie:.4,aria:0,pioggia:.5,fuoco:0},
-  partenza:{x:28,y:117,dir:'E'},attori:[GEO(14,115,'E')],area:[[20,108],[220,108],[238,119],[2,119]],rif:[114,1.25],
+  partenza:{x:68,y:117,dir:'E'},attori:[GEO(52,115,'E')],area:[[20,108],[220,108],[238,119],[2,119]],rif:[114,1.25],
   uscite:[{nome:'PORTONE',rect:[106,62,26,46],cammina:{x:119,y:109,dir:'N'},verso:'f-chiesa',arrivo:{x:112,y:118,dir:'N'}}],
   parla:{donna:async s=>parla(s,'LARA','Il portone è socchiuso. Ci aspettano.')},
   entra(s){fadeTo(0,1.2);if(!St().chiesaVista){St().chiesaVista=1;s.sequenza(async()=>{await pausa(.6);await dialogo(s,[['NICK','Il simbolo del sogno non c\'è. Ma la chiesa è proprio quella.'],['LARA','Entriamo, prima di ripensarci.']])})}}});
