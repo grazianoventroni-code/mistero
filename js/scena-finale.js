@@ -332,7 +332,7 @@ const mtCarico=()=>MT.sul.reduce((q,i)=>q+MT_W[i],0)+(MT.libro?MT_LIBRO:0);
 const mtVx=i=>56+i*40;
 function mtLibro(i,x,y,w){const h=Math.round(w*.42);R(x+1,y+h-1,w-2,2,'rgba(0,0,0,.35)');og('libro'+(i%6),x,y,w,h);R(x+Math.floor(w/2)-3,y+1,7,h-2,'rgba(20,12,6,.8)');txt(String(i+1),x+Math.floor(w/2)-1,y+Math.floor(h/2)-2,'#fff4d0')}
 primo({id:'f-montacarichi',tema:'fin-biblioteca',inventario:true,
-  disegna(){const t=performance.now()/1000,im=scn('fin-montacarichi'),f=St();bg('fin-montacarichi');
+  disegna(){const t=performance.now()/1000,im=scn('fin-montacarichi_r2'),f=St();bg('fin-montacarichi_r2');
     const dt=Math.min(.1,Math.max(0,t-MT.tl));MT.tl=t;
     const tgt=MT.fase>=1?14:(f.mtBloccato?mtCarico()*MT_K:0);MT.dy+=(tgt-MT.dy)*Math.min(1,dt*5);
     const up=MT.fase>=2?Math.min(1,(t-MT.t1)/2):0;
