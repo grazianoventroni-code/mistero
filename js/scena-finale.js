@@ -52,11 +52,26 @@ function glitch(k){if(k<=0)return;const c=g.canvas,f=c.width/W;g.save();g.imageS
     g.drawImage(c,0,y*f,c.width,Math.max(1,Math.min(h,H-y)*f),off,y,W,Math.min(h,H-y))}
   g.restore()}
 
+/* (21 dic) pioggia vera nelle scene all'aperto del finale e sui finestrini del treno: stessa texture illustrata del gioco (fx_pioggia_r4), strati di scala e velocita' diverse, additiva.
+   (x0,y0)-(x1,y1) = riquadro, n = quanta, speed = velocita' di caduta, a = intensita', slant = deriva laterale, rot = inclinazione delle strisce (rad) */
+function pioggia(gg,x0,y0,x1,y1,n,speed,a,time,slant=.27,rot=0){const im=emb('fx_pioggia_r4');
+  gg.save();gg.beginPath();gg.rect(x0,y0,x1-x0,y1-y0);gg.clip();
+  if(!ok(im)){gg.restore();return}
+  gg.globalCompositeOperation='lighter';gg.imageSmoothingEnabled=false;
+  const mg=rot?Math.max(x1-x0,y1-y0)*.4:0;
+  if(rot){const cx=(x0+x1)/2,cy=(y0+y1)/2;gg.translate(cx,cy);gg.rotate(rot);gg.translate(-cx,-cy)}
+  const k=Math.min(1.4,.55+n/240),L=[[64,1,1,.0],[96,1.7,.9,.37],[44,.75,.9,.71],[80,1.3,.8,.53],[56,2.1,.7,.19]];
+  for(const [sz,vm,ia,ph] of L){const dy=((time*speed*vm*.9+ph*sz*7)%sz+sz)%sz,dx=(((-time*speed*vm*.9*slant)-ph*sz*3)%sz+sz)%sz;
+    gg.globalAlpha=Math.min(1,a*2.1*ia*k);
+    for(let yy=y0-mg-sz+dy;yy<y1+mg;yy+=sz)for(let xx=x0-mg-sz+dx;xx<x1+mg;xx+=sz)gg.drawImage(im,Math.round(xx),Math.round(yy),sz,sz)}
+  gg.restore()}
 const freccetta=(x,y)=>{for(let i=0;i<3;i++)R(x-2+i,y-i,1,i*2+1,'#e8dfc0')};
 /* registrazione di una scena del finale: musica, libro, pulizia */
 function scena(cfg){
   const e=cfg.entra,u=cfg.aggiorna;
   cfg.suggerimento='';cfg.senzaEtichette=true;
+  if(cfg.pioggia>0&&!cfg.alChiuso){const so=cfg.sopra,pw=cfg.pioggia;   // (21 dic) all'aperto piove davvero, non solo nel disegno
+    cfg.sopra=function(gg,st){so&&so.call(this,gg,st);pioggia(gg,0,0,W,H,Math.floor(90+pw*240),135,.34+pw*.36,A.now())}}
   if(!cfg.ambiente)cfg.ambiente={stanza:.2,vento:0,foglie:0,aria:0,pioggia:cfg.pioggia||0,fuoco:0};
   cfg.entra=function(s){window.__finale.ora=cfg.id;zittisci();libro();s.tok=(s.tok||0)+1;s.uscendo=false;s.tema=cfg.tema;s.t0=0;if(!cfg.tema&&A.musicStop)A.musicStop(1.5);   /* (17 dic) scena senza musica: ferma quella della scena prima */
     document.getElementById('bHint').style.display='none';A.setRain&&A.setRain(cfg.pioggia||0,!!cfg.alChiuso);
@@ -621,11 +636,28 @@ const TR={giro:0,fase:'guarda',buio:0,err:0};
 const BERSAGLI=[[[70,8,19,18]],[[8,66,28,50],[165,66,24,50]],[[12,26,34,44]]];
 const COMMENTI=['La valigia era marrone. Adesso è rossa.','L\'ombrello ha cambiato sedile. E non l\'ha toccato nessuno.','Sul vetro appannato c\'è il nodo. L\'ha disegnato un dito. Da dentro.'];
 async function galleria(s){TR.fase='buio';const stop=suono('galleria',.8);for(let i=0;i<=12;i++){TR.buio=i/12;await pausa(.05)}await pausa(1.7);TR.fase='cerca';for(let i=12;i>=0;i--){TR.buio=i/12;await pausa(.05)}}
+/* (21 dic) il treno corre: dai finestrini scorre il paesaggio (Gemini: colline lente + alberi e pali veloci, in prospettiva), con la pioggia obliqua sul vetro;
+   tutto l'interno vibra appena; il vapore della tazza sale (fumo esistente, piccolo e trasparente). Finestrini = rettangoli in px logici, 'd' = verso di scorrimento. */
+const FIN_TR=[[7,18,45.5,61,-1],[67,35,33,36.5,-1],[107,46,13,21,-1],[124,51,7,14,-1],[214,11,25,69.5,1],[190,38.5,13.5,32.5,1],[180,53,5,13.5,1]];
+function trenoCorre(gg,n){const t=A.now(),col=emb('fx_treno_colline_r1'),fp=emb('fx_treno_primopiano_r1');
+  const vx=Math.round((Math.sin(t*41)*.5+Math.sin(t*27.3+1)*.5)*1.2)*.25,vy=Math.round((Math.sin(t*33+2)*.5+Math.sin(t*57)*.5)*1.6)*.25;   // 1 px di schermo = .25 logico: niente sfocature
+  gg.save();gg.translate(vx,vy);R(-2,-2,W+4,H+4,'#0a0f12');
+  for(const [x,y,w,h,d] of FIN_TR){gg.save();gg.beginPath();gg.rect(x-1,y-1,w+2,h+2);gg.clip();gg.imageSmoothingEnabled=false;
+    for(const [im,v,al] of [[col,.32,1],[fp,1.15,1]])if(ok(im)){const k=(h+2)/im.naturalHeight,sw=im.naturalWidth*k,off=((t*v*h)%sw+sw)%sw;gg.globalAlpha=al;
+      for(let xx=d<0?x-off:x+off-sw;xx<x+w+1;xx+=sw)gg.drawImage(im,Math.round(xx*4)/4,y-1,sw,h+2)}
+    gg.globalAlpha=.22;R(x-1,y-1,w+2,h+2,'#06121a');gg.globalAlpha=1;   // notte
+    gg.restore();pioggia(gg,x,y,x+w,y+h,70,170,.17,t,.5,d<0?.38:-.38)}
+  bg('treno-interno_t'+n+'_r5');
+  const fu=[0,1,2,3].map(i=>emb('fx_fumo'+i+'_r1'));   // vapore della tazza: i soliti sbuffi, piccoli e molto trasparenti
+  gg.save();gg.imageSmoothingEnabled=false;
+  for(let q=0;q<4;q++){const ph=((t*.42+q/4)%1),im=fu[Math.min(3,Math.floor(ph*4))];if(!ok(im))continue;
+    const sz=4+ph*8,px=99.2+Math.sin(t*1.7+q*2.1)*1.3*ph,py=67-ph*21;gg.globalAlpha=Math.sin(Math.PI*ph)*.2;gg.drawImage(im,px-sz/2,py-sz/2,sz,sz*im.naturalHeight/im.naturalWidth)}
+  gg.restore();gg.restore()}
 primo({id:'f-treno',tema:'fin-treno',pioggia:.3,
-  disegna(){const n=Math.min(3,TR.giro+(TR.fase==='cerca'||TR.fase==='fatto'?1:0));bg(n?'treno-interno_t'+n+'_r4':'treno-interno_t0')},   // (21 dic) t1-t3 ritoccati: valigia piu' vivida e in avanti, simbolo in prospettiva
+  disegna(gg){const n=Math.min(3,TR.giro+(TR.fase==='cerca'||TR.fase==='fatto'?1:0));trenoCorre(gg||g,n)},   // (21 dic) sfondi _r5: finestrini trasparenti, il paesaggio scorre dietro
   attori:[{nome:'controllore-del-treno',etichetta:'CONTROLLORE',x:128,y:100,dir:'S'}],rif:[100,1.5],
   sopra(){velo(TR.buio)},   // (20 dic) niente tasto «galleria»: le gallerie partono da sole
-  entra(s){const f=St();TR.giro=f.giro||0;if(TR.giro>2)TR.giro=0;TR.fase='guarda';TR.buio=0;TR.err=0;scn('treno-interno_t0');for(let i=1;i<4;i++)scn('treno-interno_t'+i+'_r4');scn('treno-arrivo_r2');emb('treno_vapore_r1');fadeTo(0,1.4);suono('treno',.3);
+  entra(s){const f=St();TR.giro=f.giro||0;if(TR.giro>2)TR.giro=0;TR.fase='guarda';TR.buio=0;TR.err=0;for(let i=0;i<4;i++)scn('treno-interno_t'+i+'_r5');emb('fx_treno_colline_r1');emb('fx_treno_primopiano_r1');emb('fx_pioggia_r4');for(let i=0;i<4;i++)emb('fx_fumo'+i+'_r1');scn('treno-arrivo_r2');emb('treno_vapore_r1');fadeTo(0,1.4);suono('treno',.3);
     s.sequenza(async()=>{await pausa(.7);if(TR.giro===0)await dialogo(s,[['CONTROLLORE','Non vi chiederò dei biglietti, ma se sapete vedere dopo il buio.'],['NICK','Era notte e fuori pioveva!']]);   // (20 dic) parole di Graziano
       await pausa(1.2);await galleria(s)})},
   async tocco(s,x,y){
