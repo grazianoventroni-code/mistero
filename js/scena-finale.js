@@ -121,7 +121,7 @@ A.ITEMS.ruota={name:'Ruota col simbolo',spr:()=>'RUOTA',zoom:1,
 A.ITEMS.manoscritto={name:'Pergamena',spr:()=>'MANO',zoom:1,
   ico:()=>({t:tela('pergamena',13,12,c=>{rr(c,2,1,9,10,'#efe0b8');rr(c,0,0,3,12,'#b08a58');rr(c,10,0,3,12,'#b08a58');rr(c,1,1,1,10,'#dcc090');rr(c,11,1,1,10,'#dcc090');for(const y of [3,5,7])rr(c,4,y,5,1,'#7a6038');rr(c,10,5,3,2,'#8a2a20')}),sc:2}),
   paint:()=>{bg('fin-pergamena');return true},
-  text:()=>"La pergamena di Saverio: indica San Pietro a Casaglia, ed è la chiave per leggere il libro blu. In fondo: «Il rosone è velato: tira la fune, e il giorno entrerà. La luce della grande rosa infiamma l'ottone. Là dove nasce il giorno, per primo. Poi nel cielo alto, dove il sole non ha ombra. Poi dove il giorno muore. E infine il buio, ai piedi di tutto.»"};
+  text:()=>"La pergamena di Saverio: indica San Pietro a Casaglia, ed è la chiave per leggere il libro blu. In fondo: «La luce della grande rosa infiamma l'ottone. Là dove nasce il giorno, per primo. Poi nel cielo alto, dove il sole non ha ombra. Poi dove il giorno muore. E infine il buio, ai piedi di tutto.»"};
 /* (19 dic) graffetta di MacGyver: serve a fermare le braccia rotte della bilancia */
 emb('fo_drappo_rosone_r4');emb('fin_graffetta_r2');emb('fx_bagliore_candela_r1');emb('fin_graffetta_aperta_r2');   /* caricata subito: l'icona dell'inventario si disegna una volta sola */
 A.ITEMS.graffetta={name:'Graffetta',spr:()=>'GRAFFETTA',zoom:1,
@@ -599,8 +599,7 @@ primo({id:'f-manoscritto',tema:'fin-torre',
   disegna(){bg('fin-pergamena')},
   entra(s){fadeTo(0,1.4);s.sequenza(async()=>{await pausa(1.2);
     await dialogo(s,[['NICK','Una chiesa. La chiesa nera.'],['LARA','«San Pietro a Casaglia, in Mugello. Lungo la ferrovia faentina, dopo tre gallerie.»'],['NICK','E qui, in fondo, un alfabeto. Con questo si legge il libro blu.'],
-      ['LARA','«Nella chiesa il rosone è velato. Tira la fune, e il giorno entrerà.»'],['NICK','«La luce della grande rosa infiamma l\'ottone.»'],
-      ['LARA','«Là dove nasce il giorno, per primo. Poi nel cielo alto, dove il sole non ha ombra.»'],['NICK','«Poi dove il giorno muore. E infine il buio, ai piedi di tutto.»'],
+      ['LARA','«La luce della grande rosa infiamma l\'ottone. Là dove nasce il giorno, per primo. Poi nel cielo alto, dove il sole non ha ombra.»'],['NICK','«Poi dove il giorno muore. E infine il buio, ai piedi di tutto.»'],
       ['LARA','Si sta facendo buio.'],['INDIANA','Tra poco parte l\'ultimo treno. Se vi sbrigate, fate in tempo a prenderlo.']]);
     St().mano=1;dai('manoscritto');vai(s,'f-stazione',{x:30,y:116,dir:'E'})})}});
 
