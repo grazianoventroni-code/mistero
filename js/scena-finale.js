@@ -610,7 +610,8 @@ luogo({id:'f-stazione',tema:'fin-treno',pioggia:.45,sfondo:'img/scene/treno-staz
   area:[[24,110],[66,98],[94,98],[134,119],[8,119]],rif:[112,1.4],
   punti:[{nome:'TRENO',rect:[128,48,102,60],cammina:{x:112,y:114,dir:'E'},usa:async s=>{await parla(s,'CONTROLLORE','In carrozza. Si parte.');vai(s,'f-treno')}},
     {nome:'OROLOGIO',rect:[84,26,26,26],cammina:{x:70,y:110,dir:'N'},usa:async s=>parla(s,'NICK','Un orologio di stazione. Con due lancette, per fortuna.')}],
-  parla:{'controllore-del-treno':async s=>{await dialogo(s,[['NICK','Fino a Casaglia.'],['CONTROLLORE','Va bene, salite.']])},
+  parla:{'controllore-del-treno':async s=>{await dialogo(s,[['NICK','Questo treno arriva fino a Casaglia?'],['CONTROLLORE','È qui solo per questo.']]);   // (20 dic) poi salgono tutti e si continua con l'enigma del treno
+      const C=s.attori['controllore-del-treno'];await Promise.all([C.vaiA(100,112,false,'E'),cammina(s,[112,114],[104,116],'E')]);await pausa(.4);vai(s,'f-treno')},
     donna:async s=>parla(s,'LARA','Piove anche qui. Saliamo.')},
   entra(s){fadeTo(0,1.2);suono('treno',.25)}});
 
