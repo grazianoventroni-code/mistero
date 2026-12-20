@@ -71,7 +71,7 @@ function scena(cfg){
   const e=cfg.entra,u=cfg.aggiorna;
   cfg.suggerimento='';cfg.senzaEtichette=true;
   if(cfg.pioggia>0&&!cfg.alChiuso){const so=cfg.sopra,pw=cfg.pioggia;   // (21 dic) all'aperto piove davvero, non solo nel disegno
-    cfg.sopra=function(gg,st){so&&so.call(this,gg,st);pioggia(gg,0,0,W,H,Math.floor(40+pw*90),135,.13+pw*.15,A.now())}}
+    cfg.sopra=function(gg,st){so&&so.call(this,gg,st);pioggia(gg,0,0,W,H,Math.floor(22+pw*45),135,.07+pw*.07,A.now())}}
   if(!cfg.ambiente)cfg.ambiente={stanza:.2,vento:0,foglie:0,aria:0,pioggia:cfg.pioggia||0,fuoco:0};
   cfg.entra=function(s){window.__finale.ora=cfg.id;zittisci();libro();s.tok=(s.tok||0)+1;s.uscendo=false;s.tema=cfg.tema;s.t0=0;if(!cfg.tema&&A.musicStop)A.musicStop(1.5);   /* (17 dic) scena senza musica: ferma quella della scena prima */
     document.getElementById('bHint').style.display='none';A.setRain&&A.setRain(cfg.pioggia||0,!!cfg.alChiuso);
