@@ -312,7 +312,8 @@ async function mac(s){const f=St();
     dai('graffetta');f.graffetta=1;await pausa(.6)}
   vai(s,'f-montacarichi')}   // (21 dic) dopo il dialogo si va dritti al montacarichi, senza scelta
 luogo({id:'f-biblioteca',tema:'fin-biblioteca',alChiuso:true,sfondo:'img/scene/biblioteca-interno.png',superficie:'legno',
-  partenza:{x:112,y:117,dir:'N'},attori:[GEO(132,118,'N'),{nome:'macgyver',etichetta:'MACGYVER',x:146,y:105,dir:'S'}],
+  partenza:{x:112,y:117,dir:'N'},attori:[GEO(132,118,'N'),{nome:'macgyver',etichetta:'MACGYVER',x:152,y:116,dir:'S'}],   // (20 dic) piu' vicino al primo piano: piu' grande
+  
   area:[[80,100],[162,100],[176,119],[64,119]],rif:[105,1.35],
   uscite:[{nome:'USCITA',rect:[60,116,120,4],cammina:{x:112,y:119,dir:'S'},verso:'f-bibl-fuori',arrivo:{x:120,y:113,dir:'S'}}],
   punti:[{nome:'MONTACARICHI',rect:[104,64,32,30],cammina:{x:116,y:101,dir:'N'},usa:async s=>{if(St().mac)vai(s,'f-montacarichi');else mac(s)}},
