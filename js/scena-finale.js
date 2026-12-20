@@ -442,7 +442,7 @@ function autoLiscia(gg,nome,x,yb,w){const i=emb(nome);if(!ok(i))return;const h=w
 film({id:'f-viaggio',tema:'fin-torre',
   passi:[
     {disegna:(gg,t)=>{bg('strada-autunno');const [x,y,w]=strada([[176,125,56],[182,108,36],[142,98,20],[136,90,11],[148,86,7]],t/6.5);autoLiscia(gg,'panda_retro_lara_r2',x,y,w)},prima:5.5,dopo:.6},
-    {disegna:(gg,t)=>{bg('strada-castel-san-niccolo');const [x,y,w]=strada([[44,64,5],[50,70,10],[58,80,19],[62,93,31],[60,108,47],[52,125,66]],t/7);gg.save();gg.globalAlpha=Math.min(1,t/.7);autoLiscia(gg,'panda_fronte_lara_r1',x,y,w);gg.restore()},prima:2.5,
+    {disegna:(gg,t)=>{bg('strada-castel-san-niccolo_r2');const [x,y,w]=strada([[44,64,5],[50,70,10],[58,80,19],[62,93,31],[60,108,47],[52,125,66]],t/7);gg.save();gg.globalAlpha=Math.min(1,t/.7);autoLiscia(gg,'panda_fronte_lara_r1',x,y,w);gg.restore()},prima:2.5,
      righe:[['NICK','Non sono mai stato da queste parti.'],['LARA','Lo dici di ogni posto.']],dopo:1},
     {disegna:(gg,t)=>zoomBg(gg,'castel-san-niccolo',1+Math.min(.5,t*.08),.18,.7),prima:1.5,righe:[['NICK','La torre. Con l\'orologio.']],dopo:1.5}],
   fine:s=>vai(s,'f-borgo',{x:184,y:117,dir:'W'})});
