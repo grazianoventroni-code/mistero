@@ -626,7 +626,7 @@ primo({id:'f-treno',tema:'fin-treno',pioggia:.3,
   attori:[{nome:'controllore-del-treno',etichetta:'CONTROLLORE',x:128,y:100,dir:'S'}],rif:[100,1.5],
   sopra(){velo(TR.buio)},   // (20 dic) niente tasto «galleria»: le gallerie partono da sole
   entra(s){const f=St();TR.giro=f.giro||0;if(TR.giro>2)TR.giro=0;TR.fase='guarda';TR.buio=0;TR.err=0;scn('treno-interno_t0');for(let i=1;i<4;i++)scn('treno-interno_t'+i+'_r4');scn('treno-arrivo_r2');emb('treno_vapore_r1');fadeTo(0,1.4);suono('treno',.3);
-    s.sequenza(async()=>{await pausa(.7);if(TR.giro===0)await dialogo(s,[['CONTROLLORE','Non vi chiederò dei biglietti, ma se sapete vedere dopo il buio.']]);   // (20 dic) parole di Graziano
+    s.sequenza(async()=>{await pausa(.7);if(TR.giro===0)await dialogo(s,[['CONTROLLORE','Non vi chiederò dei biglietti, ma se sapete vedere dopo il buio.'],['NICK','Era notte e fuori pioveva!']]);   // (20 dic) parole di Graziano
       await pausa(1.2);await galleria(s)})},
   async tocco(s,x,y){
     if(TR.fase==='guarda'){await parla(s,'NICK','Le valigie, l\'ombrello, il cappello, la mela, i finestrini. Me li devo ricordare.');return}
