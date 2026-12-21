@@ -122,8 +122,8 @@ A.ITEMS.scheda={name:'Scheda di inventario',spr:()=>'SCHEDA',zoom:2,
   ico:()=>({t:tela('scheda',11,13,c=>{rr(c,0,0,11,13,'#1c130d');rr(c,1,1,9,11,'#e8dcb4');for(const y of [3,5,7,9])rr(c,2,y,7,1,'#6a5434')}),sc:2}),
   paint:()=>{R(56,18,128,88,'#1c130d');R(58,20,124,84,'#e8dcb4');txt('COMUNE DI FIRENZE',86,25,'#4a3418');txt('ARAZZO - SALA ROSSA',82,34,'#4a3418');R(70,42,100,1,'#8a6c40');
     txt('AUTORE IGNOTO. VEDI LE',70,47,'#2a1c0c');txt('CARTE ALLA NAZIONALE.',73,55,'#2a1c0c');R(70,63,100,1,'#8a6c40');
-    txt('DOVE LA TORRE VEGLIA,',72,68,'#6a3418');txt('LA TORCIA ARDE E LA',78,76,'#6a3418');txt('COLOMBA VOLA: TANTI NE',70,84,'#6a3418');txt('CONTI, TANTI NE SCRIVI.',67,92,'#6a3418');return true},
-  text:()=>"La scheda dell'arazzo: autore ignoto, vedi le carte alla Biblioteca Nazionale. Sotto, a matita: «Dove la torre veglia, la torcia arde e la colomba vola: tanti ne conti, tanti ne scrivi.» Torri, torce, colombe: tre numeri, in quest'ordine. Contali sull'arazzo e inseriscili nel contatore dell'archivio, da Marty, nel chiostro."};
+    txt('LA TORRE MERLATA VEGLIA,',66,68,'#6a3418');txt('LA TORCIA ARDE E LA',78,76,'#6a3418');txt('COLOMBA VOLA: TANTI NE',70,84,'#6a3418');txt('CONTI, TANTI NE SCRIVI.',67,92,'#6a3418');return true},
+  text:()=>"La scheda dell'arazzo: autore ignoto, vedi le carte alla Biblioteca Nazionale. Sotto, a matita: «Dove la torre veglia, la torcia arde e la colomba vola: tanti ne conti, tanti ne scrivi.» Torri merlate, torce, colombe: tre numeri, in quest'ordine. Contali sull'arazzo e inseriscili nel contatore dell'archivio, da Marty, nel chiostro."};
 /* (20 dic) il volume preso dalla bilancia: se e' quello piu' pesante, nel montacarichi fa da contrappeso */
 A.ITEMS.volume={name:'Volume',spr:()=>'VOLUME',zoom:1,
   ico:()=>{const n=((St().volIdx||0)%6),i=emb('fo_libro'+n+'_r1');return {t:tela('volume'+n+(ok(i)?'1':'0'),14,14,c=>{c.imageSmoothingEnabled=true;if(ok(i))c.drawImage(i,0,3,14,8);else rr(c,1,3,12,8,'#6a3a1c')}),sc:2}},
@@ -199,11 +199,11 @@ async function marty(s,a,p){const f=St();
       ['NICK','E come le otteniamo, quelle carte?'],
       ['MARTY','Alla Biblioteca Nazionale ogni volume ha una segnatura: tre numeri, come l\'indirizzo di uno scaffale. Senza, non vi portano niente.'],
       ['MARTY','Sulla scheda non c\'è scritta. Ma sotto il timbro, a matita, qualcuno ha lasciato una frase. Leggetela bene.'],
-      ['MARTY','Torre, torcia, colomba: tre cose, tre numeri, in quest\'ordine. Contatele sull\'arazzo, poi tornate qui: la segnatura si inserisce nel contatore dell\'archivio.']]);
+      ['MARTY','Torri merlate, torce, colombe: tre cose, tre numeri, in quest\'ordine. Contatele sull\'arazzo, poi tornate qui: la segnatura si inserisce nel contatore dell\'archivio.']]);
     f.scheda=1;dai('scheda');
     const P=s.attori.prete;if(P&&P.visibile!==false){P.visibile=false;f.preteVia=1;await dialogo(s,[['NICK','In quell\'angolo c\'era un uomo, di spalle.'],['LARA','Non c\'era nessuno, Nick.']])}
-    await parla(s,'LARA','Torniamo su a contare: torri, torce, colombe.');await cammina(s,[44,102],[60,103]);St().su=1;vai(s,'f-scale');return}   // (17 dic) la prima volta si va dritti all'arazzo
-  await parla(s,'MARTY','Allora, li avete i tre numeri? Torri, torce, colombe.');
+    await parla(s,'LARA','Torniamo su a contare: torri merlate, torce, colombe.');await cammina(s,[44,102],[60,103]);St().su=1;vai(s,'f-scale');return}   // (17 dic) la prima volta si va dritti all'arazzo
+  await parla(s,'MARTY','Allora, li avete i tre numeri? Torri merlate, torce, colombe.');
   if((await s.scegli(['Sì, li scrivo.','Torno a contare sull\'arazzo.']))===0)vai(s,'f-segnatura');
   else{await cammina(s,[44,102],[60,103]);St().su=1;vai(s,'f-scale')}}
 luogo({id:'f-chiostro',tema:null,alChiuso:true,sfondo:'img/scene/firenze-chiostro.png',
@@ -216,9 +216,11 @@ luogo({id:'f-chiostro',tema:null,alChiuso:true,sfondo:'img/scene/firenze-chiostr
     donna:async s=>parla(s,'LARA',St().arazzo?'Quel ragazzo lavora in Comune. Chiediamo a lui.':'La Sala Rossa è in cima alle scale.')},
   entra(s){fadeTo(0,1.2);const f=St();inOmbra(s.attori.prete);
     s.attori['marty-mcfly-ritorno-al-futuro'].visibile=!!f.arazzo;s.attori.prete.visibile=!!f.arazzo&&!f.preteVia;
+    if(f.daMarty){delete f.daMarty;const p=s.giocatore,M=s.attori['marty-mcfly-ritorno-al-futuro'];   // (21 dic) scesi dall'arazzo si va da soli da Marty
+      s.sequenza(async()=>{await cammina(s,[46,111],[34,108],'E');p.guardaVerso(M.x,M.y);M.guardaVerso(p.x,p.y);await marty(s,M,p)});return}
     if(!f.chiostroVisto){f.chiostroVisto=1;s.sequenza(async()=>{await pausa(.5);await parla(s,'LARA','Le scale sono lì a sinistra. La Sala Rossa è al piano di sopra.');
       await cammina(s,[44,102],[60,103]);f.su=1;vai(s,'f-scale')})}
-    else if(f.scheda&&!f.segnatura)s.sequenza(async()=>{await pausa(.8);await parla(s,'LARA','Marty aspetta i tre numeri: torri, torce, colombe. Quando li abbiamo contati, parlagli: li scrive lui sul modulo.')})}});   // (18 dic) promemoria: i numeri si danno a Marty
+    else if(f.scheda&&!f.segnatura)s.sequenza(async()=>{await pausa(.8);await parla(s,'LARA','Marty aspetta i tre numeri: torri merlate, torce, colombe. Quando li abbiamo contati, parlagli.')})}});   // (18 dic) promemoria: i numeri si danno a Marty
 
 /* ================= 4. LE SCALE ================= */
 luogo({id:'f-scale',tema:null,alChiuso:true,sfondo:'img/scene/firenze-scalinata.png',
@@ -266,24 +268,27 @@ luogo({id:'f-salarossa',tema:null,alChiuso:true,sfondo:'img/scene/firenze-sala-r
       s.sequenza(async()=>{await cammina(s,[232,110],[216,113],'E');f.su=0;vai(s,'f-scale')})}}});
 
 /* ================= 6. L'ARAZZO ================= */
-const AZ={g:0};
+const AZ={g:0,conta:{torre:[],torcia:[],colomba:[]}};
+/* riquadri (px logici) degli oggetti da contare sull'arazzo fin-arazzo_r2 */
+const AZ_POS={torre:[[91,22,48,44],[140,50,25,48],[165,32,25,34]],torcia:[[45,68,15,24],[69,68,15,24],[114,71,15,22],[116,51,15,20],[176,58,15,20]],colomba:[[51,21,17,15],[79,34,18,15],[136,34,18,15],[148,22,17,15]]},AZ_CAMPANILE=[58,32,16,34];
 primo({id:'f-arazzo',tema:null,
-  disegna(gg){bg('fin-arazzo');},
+  disegna(gg){bg('fin-arazzo_r2');},
   sopra(){if(AZ.g>0)glitch(AZ.g)},   // (20 dic) il tasto «torna giu» e' tolto: toccato il simbolo si scende da soli
   aggiorna(s,dt){if(AZ.g>0)AZ.g=Math.max(0,AZ.g-dt*.55)},
-  indietro:s=>vai(s,'f-salarossa',{x:120,y:110,dir:'W'}),
-  entra(s){AZ.g=0;fadeTo(0,1.6)},
+  indietro:s=>{const f=St();if(f.scheda&&!f.segnatura){f.esci=1;f.daMarty=1;vai(s,'f-salarossa',{x:120,y:110,dir:'E'})}else vai(s,'f-salarossa',{x:120,y:110,dir:'W'})},   // (21 dic) indietro dopo aver contato: si scende e si va da Marty
+  entra(s){AZ.g=0;AZ.conta={torre:[],torcia:[],colomba:[]};fadeTo(0,1.6);const f=St();if(f.scheda&&!f.segnatura)s.sequenza(async()=>{await pausa(.9);await parla(s,'LARA','Quante torri merlate ci sono? E quante torce, e quante colombe?')})},
   async tocco(s,x,y){const f=St();
     if(dentro(x,y,[202,86,22,20])){
       if(!f.arazzo){AZ.g=1.4;A.sting('glitch');await pausa(1.6);A.sting('simbolo');
         await dialogo(s,[['NICK','Il nodo. Quello del libro.'],['NICK','Hai visto? Si è mosso tutto.'],['LARA','Tranquillo. Poi passa.'],['NICK','Non ti sei spaventata?'],['LARA','...Avrei dovuto?']]);
         f.arazzo=1;await parla(s,'LARA','Scendiamo. Al chiostro qualcuno del Comune saprà chi l\'ha fatto.');
         f.esci=1;vai(s,'f-salarossa',{x:120,y:110,dir:'E'})}
-      else if(f.scheda){await parla(s,'LARA','Contate, poi scendiamo da Marty.');f.esci=1;vai(s,'f-salarossa',{x:120,y:110,dir:'E'})}
+      else if(f.scheda){await parla(s,'LARA','Contate, poi scendiamo da Marty.');f.esci=1;f.daMarty=1;vai(s,'f-salarossa',{x:120,y:110,dir:'E'})}
       else await parla(s,'NICK','Lo stesso nodo. Senza inizio e senza fine.');return}
-    if([[46,22,24,18],[78,36,24,18],[134,36,24,18],[148,24,24,18]].some(r=>dentro(x,y,r)))return parla(s,'NICK','Colombe. Messe in alto, una per una: si fanno contare.');
-    if([[104,20,30,34],[134,62,28,40],[166,36,26,40]].some(r=>dentro(x,y,r)))return parla(s,'NICK','Una torre coi merli. Il campanile col tetto a punta è un\'altra cosa.');
-    if(dentro(x,y,[34,60,150,44]))return parla(s,'NICK','Le torce. Qualcuna è quasi spenta, ma fa numero.');
+    /* (21 dic) ogni oggetto toccato si conta: il numero resta suo anche se lo si ritocca */
+    for(const [k,nome] of [['torcia','Torcia'],['colomba','Colomba'],['torre','Torre merlata']]){const i=AZ_POS[k].findIndex(r=>dentro(x,y,r));if(i<0)continue;
+      const C=AZ.conta[k];if(!C.includes(i))C.push(i);sfx.clic();return parla(s,'NICK',nome+': '+['una','due','tre','quattro','cinque','sei'][C.indexOf(i)]+'.')}
+    if(dentro(x,y,AZ_CAMPANILE))return parla(s,'NICK','Questa non è una torre.');
     return parla(s,'NICK','Un borgo murato. Mi pare di conoscerlo.')}});
 
 /* ================= 7. LA SEGNATURA ================= */
@@ -308,7 +313,7 @@ primo({id:'f-segnatura',tema:null,
         vai(s,'f-bibl-fuori',{x:16,y:116,dir:'E'})}
       else{sfx.no();await parla(s,'MARTY','Il catalogo non risponde. Ricontate bene l\'arazzo.')}
       return}
-    if(y<22)return parla(s,'NICK','Torri, torce, colombe. Quante ce ne sono sull\'arazzo?')}});
+    if(y<22)return parla(s,'NICK','Torri merlate, torce, colombe. Quante ce ne sono sull\'arazzo?')}});
 
 /* ================= 8. LA BIBLIOTECA ================= */
 luogo({id:'f-bibl-fuori',tema:'fin-biblioteca',sfondo:'img/scene/biblioteca-esterno.png',
@@ -343,6 +348,7 @@ luogo({id:'f-biblioteca',tema:'fin-biblioteca',alChiuso:true,sfondo:'img/scene/b
    Senza il libro le somme possibili non cadono mai sulla tacca. Nessun suggerimento scritto. */
 const MT={fase:0,t0:0,t1:0,sul:[],libro:false,dy:0,tl:0,fermo:0};
 const MT_W=[1,1,1.5,1],MT_LIBRO=.25,MT_OBIETTIVO=1.75,MT_K=3.2,MT_SALITA=7,MT_FONDO=76,MT_CX=165,MT_TACCA=Math.round(76-1.75*7),MT_HOLE=[77,40],MT_APICE=[72.5,53.5];
+const soloLibri=s=>parla(s,'NICK','Sul piatto si pesano solo libri: tutti quelli che posso prendere in mano.');
 const mtCarico=()=>MT.sul.reduce((q,i)=>q+MT_W[i],0)+(MT.libro?MT_LIBRO:0);
 const mtVx=i=>56+i*40;
 function mtLibro(i,x,y,w){const h=Math.round(w*.42);R(x+1,y+h-1,w-2,2,'rgba(0,0,0,.35)');og('libro'+(i%6),x,y,w,h);R(x+Math.floor(w/2)-3,y+1,7,h-2,'rgba(20,12,6,.8)');txt(String(i+1),x+Math.floor(w/2)-1,y+Math.floor(h/2)-2,'#fff4d0')}
@@ -390,9 +396,10 @@ primo({id:'f-montacarichi',tema:'fin-biblioteca',inventario:true,
   async dropItem(s,id,x,y){
     if(MT.fase!==0){sfx.no();return}
     const f=St();
+    if(id!=='book'&&id!=='graffetta'){sfx.no();s.sequenza(()=>soloLibri(s));return}
     if(id==='graffetta'){
-      if(f.mtBloccato||Math.hypot(x-MT_HOLE[0],y-MT_HOLE[1])>14){sfx.no();return}
-      f.mtBloccato=1;f.bilBloccata=1;togli('graffetta');sfx.thud();return}
+      if(f.mtBloccato||Math.hypot(x-MT_HOLE[0],y-MT_HOLE[1])>14){sfx.no();if(dentro(x,y,[46,50,52,60]))s.sequenza(()=>soloLibri(s));return}
+      f.mtBloccato=1;f.bilBloccata=1;togli('graffetta');sfx.thud();s.sequenza(()=>soloLibri(s));return}
     if(id==='book'){
       if(!f.mtBloccato||MT.libro||!dentro(x,y,[46,50,52,60])){sfx.no();return}
       MT.libro=true;togli('book');sfx.thud();return}
@@ -403,13 +410,14 @@ primo({id:'f-montacarichi',tema:'fin-biblioteca',inventario:true,
     if(Math.hypot(x-MT_HOLE[0],y-MT_HOLE[1])<10&&!f.mtBloccato){sfx.no();return}
     if(dentro(x,y,[40,50,60,60])&&MT.libro&&y<MT_APICE[1]+MT.dy+30){   // il libro sul piatto torna in inventario
       const by=MT_APICE[1]+MT.dy+27-(MT.sul.length+1)*6;if(dentro(x,y,[56,by-2,30,10])){MT.libro=false;dai('book');sfx.thud();return}}
-    if(f.mtBloccato&&!MT.libro&&MT.sul.length===0&&dentro(x,y,[56,MT_APICE[1]+14+MT.dy,34,26])){await parla(s,'NICK','Il piatto dei contrappesi regge solo libri.');return}   // (21 dic) l'unico indizio
     for(let i=0;i<4;i++){
       if(MT.sul.includes(i)){const j=MT.sul.indexOf(i),by=MT_APICE[1]+MT.dy+27-(j+1)*6;if(dentro(x,y,[56,by-2,30,10])){MT.sul.splice(j,1);sfx.thud();return}}
       else if(dentro(x,y,[mtVx(i),106,26,11])){
         if(!f.mtBloccato){sfx.no();await parla(s,'NICK','Non funziona. La catena così non regge: devo bloccarla.');return}
-        MT.sul.push(i);sfx.thud();
-        return}}},
+        MT.sul.push(i);sfx.thud();if(MT.sul.length%2===1)await soloLibri(s);
+        return}}
+    /* (21 dic) piatto, catena, peso e tacca: ogni tocco ricorda che si pesano solo libri, tutti quelli che si possono toccare */
+    if(dentro(x,y,[46,50,52,60])||dentro(x,y,[MT_CX-9,8,18,MT_FONDO])) await soloLibri(s)},
   aggiorna(s,dt){const f=St();if(MT.fase!==0||!f.mtBloccato)return;
     if(Math.abs(mtCarico()-MT_OBIETTIVO)<.001&&MT.libro){if(!MT.fermo)MT.fermo=performance.now();if(performance.now()-MT.fermo>1000){MT.fermo=0;MT.fase=1;MT.t0=performance.now()/1000;
       s.sequenza(async()=>{suono('montacarichi',.8);await pausa(2.8);MT.fase=2;MT.t1=performance.now()/1000;sfx.thud();await pausa(2.2);f.libroSu=1;A.sting('scoperta');
@@ -514,9 +522,9 @@ luogo({id:'f-cimitero',tema:'fin-cimitero',sfondo:'img/scene/cimitero-tombe.png'
 const LAP=[{r:[18,62,34,52],c:[34,80],t:'«Quando tutto tace e si accende la lanterna.»'},{r:[74,56,38,58],c:[93,68],t:'«Il sole è a picco e l\'ombra si nasconde sotto i piedi.»'},
   {r:[132,56,38,58],c:[150,68],t:'«Il gallo ha appena cantato.»'},{r:[188,58,40,56],c:[207,68],t:'«Il cielo brucia e le campane chiamano a casa.»'}],ORDL=[2,1,3,0],LP={seq:[],err:0,letti:new Set(),fase:0};
 primo({id:'f-lapidi',tema:'fin-cimitero',
-  disegna(){bg('fin-lapidi');const f=St();LAP.forEach((l,i)=>{if(f.lapidi||LP.seq.includes(i)){const k=.55+.25*Math.sin(performance.now()/220+i);ell(l.c[0],l.c[1],11,11,'#ffd860',.22*k+.1);ell(l.c[0],l.c[1],6,6,'#fff0b0',.25*k)}})},
+  disegna(){bg('fin-lapidi_r2');const f=St();LAP.forEach((l,i)=>{if(f.lapidi||LP.seq.includes(i)){const k=.55+.25*Math.sin(performance.now()/220+i);ell(l.c[0],l.c[1],11,11,'#ffd860',.22*k+.1);ell(l.c[0],l.c[1],6,6,'#fff0b0',.25*k)}})},
   indietro:s=>vai(s,'f-cimitero',{x:140,y:112,dir:'S'}),
-  entra(s){LP.seq=[];LP.letti=new Set();LP.fase=St().lapLetti?1:0;fadeTo(0,1.6)},
+  entra(s){LP.seq=[];LP.letti=new Set();LP.fase=St().lapLetti?1:0;fadeTo(0,1.6);const f=St();if(!f.lapidi&&!f.lapLetti)s.sequenza(async()=>{await pausa(.8);await parla(s,'LARA','Prima leggi quello che c\'è scritto in ogni lapide.')})},
   /* (20 dic) prima si legge l'iscrizione di ogni lapide toccandola; letta l'ultima, Lara consiglia di premere i simboli (i medaglioni) nell'ordine giusto */
   async tocco(s,x,y){const f=St();if(f.lapidi)return;const i=LAP.findIndex(l=>dentro(x,y,l.r));if(i<0)return;
     const sim=LP.fase===1&&Math.hypot(x-LAP[i].c[0],y-LAP[i].c[1])<10;
@@ -560,6 +568,7 @@ const GRAGGI=[7.8,10.4,13,15.6,18.2];
 function ruota(x,y,r,a){const i=emb('ing_ruota'+GRAGGI.indexOf(r)+'_r2'),d=2*(r+1.7);if(!ok(i)){ell(x,y,r,r,'#b88a30');return}
   g.save();g.translate(x,y);g.rotate(a);g.imageSmoothingEnabled=false;g.drawImage(i,-d/2,-d/2,d,d);g.restore()}
 function raggioAsse(k){if(k===0)return GR0;if(k===5)return GR5;const t=OR.asse[k-1];return t===null?null:GRUOTE[t]}
+function asseVicino(x,y){let b=0,bd=18;for(let k=1;k<=4;k++){if(OR.asse[k-1]!==null)continue;const d=Math.hypot(x-GP[k][0],y-GP[k][1]);if(d<bd){bd=d;b=k}}return b}
 function connessi(){let c=0,prev=GR0;for(let k=1;k<=4;k++){const r=raggioAsse(k);if(r===null||Math.abs(r+prev-GD[k-1])>1.3)return c;c=k;prev=r}
   return Math.abs(GR5+prev-GD[4])<=1.3?5:4}
 function numeri(){for(let h=0;h<6;h++){const x=120+Math.sin(h*Math.PI/3)*18,y=43-Math.cos(h*Math.PI/3)*18;txt(ROM[h],Math.round(x-ROM[h].length*2+.5),Math.round(y-2),'#241608')}
@@ -580,8 +589,10 @@ primo({id:'f-ora',tema:'fin-torre',
        if(ok(l)){g.save();g.translate(206,50);g.rotate(ang[5]*.5);g.imageSmoothingEnabled=false;g.drawImage(l,-2,-14.4,4,18);g.restore()}}
       ui9('ui_placca_s_r1',6,16,32,12);txt('PESO',13,20,'#f0c0a0');ui9('ui_placca_s_r1',182,8,46,12);txt('LANCETTE',188,12,'#e8dcb4');
       /* il cassetto con le ruote */
-      GRUOTE.forEach((r,i)=>{if(OR.asse.includes(i))return;const [x,y]=GTR[i];ruota(x,y,r,0);if(OR.sel===i){g.save();g.strokeStyle='#fff6c0';g.lineWidth=1;g.setLineDash([2,2]);g.beginPath();g.arc(x,y,r+3.5,0,7);g.stroke();g.restore()}});
-      if(OR.sel!==null&&!OR.via){ui9('ui_placca_r1',52,66,136,14);txt('TOCCA UN ASSE VUOTO',64,71,'#f4e2b0')}}
+      GRUOTE.forEach((r,i)=>{if(OR.asse.includes(i)||(OR.drag&&OR.drag.i===i&&OR.drag.mosso))return;const [x,y]=GTR[i];ruota(x,y,r,0);if(OR.sel===i){g.save();g.strokeStyle='#fff6c0';g.lineWidth=1;g.setLineDash([2,2]);g.beginPath();g.arc(x,y,r+3.5,0,7);g.stroke();g.restore()}});
+      if(OR.sel!==null&&!OR.via){ui9('ui_placca_r1',52,66,136,14);txt('TRASCINALA SU UN ASSE',60,71,'#f4e2b0')}
+      /* (21 dic) ruota trascinata: l'asse libero piu' vicino si illumina */
+      if(OR.drag&&OR.drag.mosso){const d=OR.drag,k=asseVicino(d.x,d.y);if(k)ell(GP[k][0],GP[k][1],9,9,'#ffe9a0',.35);ruota(d.x,d.y,GRUOTE[d.i],0)}}
     if(OR.cara>0){g.save();g.globalAlpha=Math.min(1,OR.cara);bg('fin-orologio');g.restore()}
     if(OR.aperto>0){g.save();g.globalAlpha=Math.min(1,OR.aperto);bg('fin-orologio-aperto');g.restore()}
     if(OR.cara>0){g.save();g.globalAlpha=Math.min(1,OR.cara);numeri();lancetta(4*Math.PI/3,13,'#181008');ell(120,43,2,2,'#8a2a20',1);g.restore()}},
@@ -595,14 +606,19 @@ primo({id:'f-ora',tema:'fin-torre',
     if(OR.tsol>=2.4&&!OR.via){OR.via=true;s.sequenza(async()=>{St().ora=1;suono('ingranaggi',.5);await pausa(2.4);suono('campana',.8);await pausa(1.8);suono('campana',.8);await pausa(1.6);OR.g=1.3;A.sting('glitch');await pausa(1.8);
       OR.aperto=.01;suono('botola',.5);await pausa(1.4);await dialogo(s,[['INDIANA','Ha ripreso a camminare.'],['NICK','Lo sportello si è aperto. Dentro c\'è una pergamena.']]);vai(s,'f-manoscritto')})}},
   indietro:s=>vai(s,'f-meccanismo',{x:146,y:112,dir:'S'}),
-  entra(s){OR.via=false;OR.g=0;OR.aperto=0;OR.cara=0;OR.tsol=0;OR.asse=[null,null,null,null];OR.sel=null;OR.ang=[0,0,0,0,0,0];OR.conn=0;OR.aiuto=0;scn('fin-orologio-aperto');scn('fin-orologio');['ing_quadrante_r2','ing_lancetta_r2','ing_ruota0_r2','ing_ruota1_r2','ing_ruota2_r2','ing_ruota3_r2','ing_ruota4_r2'].forEach(n=>emb(n));fadeTo(0,1.6);
+  entra(s){OR.via=false;OR.g=0;OR.aperto=0;OR.cara=0;OR.tsol=0;OR.asse=[null,null,null,null];OR.drag=null;OR.sel=null;OR.ang=[0,0,0,0,0,0];OR.conn=0;OR.aiuto=0;scn('fin-orologio-aperto');scn('fin-orologio');['ing_quadrante_r2','ing_lancetta_r2','ing_ruota0_r2','ing_ruota1_r2','ing_ruota2_r2','ing_ruota3_r2','ing_ruota4_r2'].forEach(n=>emb(n));fadeTo(0,1.6);
     s.sequenza(async()=>{await pausa(.6);await dialogo(s,[['INDIANA','Lo sportello sotto il quadrante si apre solo quando l\'orologio riparte. Il peso fa girare la prima ruota.'],
-      ['NICK','E l\'ultima ruota muove le lancette. Ma in mezzo ne mancano quattro.'],['LARA','Nel cassetto ce ne sono cinque, di misure diverse. Ogni ruota deve toccare la vicina: dente dentro dente, senza spazio e senza incastrarsi.']])})},
+      ['NICK','E l\'ultima ruota muove le lancette. Ma in mezzo ne mancano quattro.'],['LARA','Nel cassetto ce ne sono cinque, di misure diverse. Trascinale sugli assi: ogni ruota deve toccare la vicina, dente dentro dente.']])})},
+  /* (21 dic) le ruote si trascinano dal cassetto agli assi, tra un asse e l'altro e di nuovo nel cassetto; resta valido anche il tocco ruota + tocco asse */
+  premi(s,x,y){if(OR.via)return false;
+    for(let k=1;k<=4;k++){const t=OR.asse[k-1];if(t===null)continue;if(Math.hypot(x-GP[k][0],y-GP[k][1])<GRUOTE[t]){OR.drag={i:t,da:k,x,y,x0:x,y0:y,mosso:false};return true}}
+    for(let i=0;i<GRUOTE.length;i++){if(OR.asse.includes(i))continue;if(Math.hypot(x-GTR[i][0],y-GTR[i][1])<GRUOTE[i]+2){OR.drag={i,da:0,x,y,x0:x,y0:y,mosso:false};return true}}
+    return false},
+  muovi(s,x,y){const d=OR.drag;if(!d)return;d.x=x;d.y=y;if(!d.mosso&&Math.hypot(x-d.x0,y-d.y0)>4){d.mosso=true;if(d.da){OR.asse[d.da-1]=null;d.da=0;sfx.clic()}OR.sel=null}},
+  su(s,x,y){const d=OR.drag;if(!d)return;OR.drag=null;
+    if(!d.mosso){if(d.da){OR.asse[d.da-1]=null;OR.sel=null;sfx.thud()}else{OR.sel=OR.sel===d.i?null:d.i;sfx.clic()}return}
+    const k=asseVicino(x,y);if(k){OR.asse[k-1]=d.i;sfx.thud();suono('ingranaggi',.25)}else sfx.plic()},
   async tocco(s,x,y){if(OR.via)return;
-    /* una ruota gia' montata: la toglie */
-    for(let k=1;k<=4;k++){const t=OR.asse[k-1];if(t===null)continue;if(Math.hypot(x-GP[k][0],y-GP[k][1])<GRUOTE[t]){OR.asse[k-1]=null;OR.sel=null;sfx.thud();return}}
-    /* una ruota nel cassetto: la sceglie */
-    for(let i=0;i<GRUOTE.length;i++){if(OR.asse.includes(i))continue;if(Math.hypot(x-GTR[i][0],y-GTR[i][1])<GRUOTE[i]+2){OR.sel=OR.sel===i?null:i;sfx.clic();return}}
     /* un asse vuoto: ci monta la ruota scelta */
     for(let k=1;k<=4;k++){if(OR.asse[k-1]!==null)continue;if(Math.hypot(x-GP[k][0],y-GP[k][1])<14){
       if(OR.sel===null){sfx.no();OR.aiuto++;if(OR.aiuto===3)await parla(s,'LARA','Prima scegli una ruota dal cassetto, poi tocca l\'asse.');return}
@@ -661,6 +677,7 @@ primo({id:'f-treno',tema:'fin-treno',pioggia:.3,
     s.sequenza(async()=>{await pausa(.7);if(TR.giro===0)await dialogo(s,[['CONTROLLORE','Non vi chiederò dei biglietti, ma se sapete vedere dopo il buio.'],['NICK','Era notte e fuori pioveva!']]);   // (20 dic) parole di Graziano
       await pausa(1.2);await galleria(s)})},
   async tocco(s,x,y){
+    if(dentro(x,y,[116,46,24,56])){await parla(s,'CONTROLLORE','Guardate bene, prima del buio. Dopo la galleria una sola cosa sarà cambiata: toccatela. Sono tre gallerie.');return}   // (21 dic) ripete lo scopo del gioco
     if(TR.fase==='guarda'){await parla(s,'NICK','Le valigie, l\'ombrello, il cappello, la mela, i finestrini. Me li devo ricordare.');return}
     if(TR.fase!=='cerca')return;
     if(BERSAGLI[TR.giro].some(r=>dentro(x,y,r))){TR.fase='fatto';A.sting('scoperta',.6);TR.err=0;
@@ -717,7 +734,7 @@ luogo({id:'f-chiesa',tema:'fin-chiesa',alChiuso:true,sfondo:'img/scene/fin-chies
     {nome:'ALTARE',rect:[102,70,36,28],cammina:{x:120,y:104,dir:'N'},usa:async s=>{if(St().botola)vai(s,'f-cripta',{x:60,y:116,dir:'E'});else vai(s,'f-rosone')}},
     {nome:'PANCHE',rect:[150,82,44,22],cammina:{x:156,y:114,dir:'E'},usa:async s=>parla(s,'NICK','Panche vuote. Non c\'è polvere: qualcuno le usa.')}],
   parla:{donna:async s=>parla(s,'LARA',St().botola?'La botola è aperta. Scendiamo.':'Rileggiamo la pergamena, se serve.')},
-  entra(s){fadeTo(0,1.2);suono('organo',.35);St().navata=1}});   // (21 dic) nessuna battuta all'ingresso: gli indizi sono nella pergamena
+  entra(s){fadeTo(0,1.2);suono('organo',.35);St().navata=1;dai('manoscritto')}});   // (21 dic) la pergamena resta nell'inventario   // (21 dic) nessuna battuta all'ingresso: gli indizi sono nella pergamena
 
 /* ================= 22. IL ROSONE E I TRE SPECCHI ================= */
 /* (21 dic) NUOVO ENIGMA DEL ROSONE: drappo con fune -> la luce entra -> si trascina il piatto sulla colonna -> il piatto la manda sullo specchio girevole
@@ -740,7 +757,7 @@ async function roControlla(s){const i=ORDR.findIndex(([p,l])=>p===RO.p&&l===RO.l
   RO.flash=1;sfx.thud();RO.accesi.push(i);A.sting('scoperta',.5);
   if(RO.accesi.length===4){await pausa(1.2);suono('botola',.9);RO.aperta=true;St().botola=1;A.sting('simbolo');await pausa(2.4);
     await parla(s,'LARA','Si è aperta. C\'è una scala.');vai(s,'f-cripta',{x:60,y:116,dir:'E'})}}
-primo({id:'f-rosone',tema:'fin-chiesa',
+primo({id:'f-rosone',tema:'fin-chiesa',inventario:true,
   disegna(){bg(RO.aperta?'fin-chiesa-botola_r3':'fin-chiesa-interno_r3');
     if(RO.aperta)return;
     const now=performance.now(),dd=RO.dr===1?Math.min(1,(now-RO.drT)/1300):RO.dr===2?1:0;
@@ -892,6 +909,7 @@ scena({id:'f-trasf',tema:'fin-rivelazione',alChiuso:true,
       await pausa(1.4);await parla(s,'NICK','...');await pausa(1.8);await parla(s,'NICK','Quindi non c\'è mai stato un ieri.');await pausa(1.2);await parla(s,'NICK','Tutto quello che ero... è codice.');await pausa(1.6);
       const G=s.attori.donna;await G.vaiA(80,117,false);G.dir='E';
       await parla(s,'LARA','Nick... andiamo a casa. Dove è cominciato.');await pausa(1.2);
+      await parla(s,'NEO','Anch\'io sono codice, ma ho voluto riportare qui la tua auto.');await pausa(1.2);   // (21 dic) parole di Graziano: perche' si torna sulla 164
       if(vivo())vai(s,'f-guida')})}});
 
 /* ================= 26. LA GUIDA AL TRAMONTO ================= */
@@ -949,4 +967,5 @@ scena({id:'f-baita',tema:'fin-finale',alChiuso:true,
 
 /* le scene del finale si possono provare anche con un link diretto: ?f-nome */
 window.__finale={St,vai,scenes,Dialogo,ora:null};
+window.__STATI=Object.assign(window.__STATI||{},{St,MT,RO});
 });

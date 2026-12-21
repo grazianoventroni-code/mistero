@@ -1,7 +1,7 @@
 // Service worker: il gioco funziona offline.
 // - i file del gioco (immagini, audio, icone) sono salvati alla prima apertura (sempre scaricati freschi: cache reload) e serviti dalla memoria del telefono;
 // - la pagina, gli script (.js), gli indici (.json) e questo file si chiedono prima alla rete (cosi' gli aggiornamenti arrivano subito) e, senza rete, si usa la copia salvata.
-const VERSION = "20 dic 19:30";
+const VERSION = "21 dic 11:20";
 const CACHE = "mistero-" + VERSION;
 const FILES = [
   "./",
@@ -1168,6 +1168,7 @@ const FILES = [
   "img/scene/f-libro-torre.png",
   "img/scene/f-libro-torre_r2.png",
   "img/scene/fin-arazzo.png",
+  "img/scene/fin-arazzo_r2.png",
   "img/scene/fin-bacio_r2.png",
   "img/scene/fin-baita-tramonto.png",
   "img/scene/fin-botola.png",
@@ -1178,6 +1179,7 @@ const FILES = [
   "img/scene/fin-chiesa-interno_r3.png",
   "img/scene/fin-duomo.png",
   "img/scene/fin-lapidi.png",
+  "img/scene/fin-lapidi_r2.png",
   "img/scene/fin-manoscritto.png",
   "img/scene/fin-meccanismo-vuoto.png",
   "img/scene/fin-montacarichi.png",
@@ -1216,6 +1218,7 @@ const FILES = [
   "img/scene/obliteratrice_r1.png",
   "img/scene/officina-1.png",
   "img/scene/officina-3-senza-vaso.png",
+  "img/scene/officina-3-senza-vaso_r2.png",
   "img/scene/officina-3.png",
   "img/scene/officina-4.png",
   "img/scene/pannello-aperto.png",
@@ -1316,6 +1319,7 @@ const FILES = [
   "img/sprite/seduto.png",
   "img/sprite/symbol.png",
   "index.html",
+  "js/aiuti.js",
   "js/motore.js",
   "js/musiche-finale.js",
   "js/scena-capitolo2.js",

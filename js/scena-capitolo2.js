@@ -1131,7 +1131,7 @@ function ofPanda(s){const p=s.giocatore,M=s.attori.marco,L=s.attori.leonardo,F={
     p.dir='W';await pausa(2.4);   // Nick guarda lontano, verso la piazza
     await p.vaiA(2,109,false,'W');await pausa(.2);s.vaiScena('c2-medaglie')})}   // se ne va verso sinistra
 registraScena({
-  id:'c2-officina',inventario:true,sfondo:'img/scene/officina-3-senza-vaso.png',
+  id:'c2-officina',inventario:true,sfondo:'img/scene/officina-3-senza-vaso_r2.png',
   giocatore:'protagonista-esterno',nomeGiocatore:'NICK',partenza:{x:252,y:110,dir:'W'},
   attori:[{nome:'leonardo',etichetta:'LEONARDO',x:266,y:112,dir:'W',vel:24,k:.88},{nome:'marco',etichetta:'MARCO',x:100,y:108,dir:'E',visibile:false},{nome:'piero',etichetta:'PIERO',x:119,y:108,dir:'E',visibile:false}],
   area:[[0,101],[240,101],[240,119],[0,119]],ostacoli:[],rif:[108,1.23],audioPassi:false,ambiente:{stanza:0,vento:.15,pioggia:0,fuoco:0},suggerimento:'',senzaEtichette:true,
@@ -1140,7 +1140,7 @@ registraScena({
     {nome:'',rect:[34,101,118,9],cammina:{x:112,y:111,dir:'W'},visibile:()=>OF.fase==='indagine',usa:async(s,p)=>s.dici(p,'Impronte di gatto, sporche d\'olio! Vanno verso il palazzo accanto.',{frontale:false})},
     {nome:'',rect:[26,46,13,13],cammina:{x:36,y:110,dir:'N'},visibile:()=>OF.fase==='indagine'&&OF.ciuffo,usa:async(s,p)=>ofCiuffo(s,p)},
     {nome:'',rect:[38,14,14,88],cammina:{x:46,y:110,dir:'N'},visibile:()=>OF.fase==='indagine',usa:async(s,p)=>s.dici(p,'Le impronte salgono sul muro, fino al balcone!',{frontale:false})},
-    {nome:'',rect:[56,0,30,14],cammina:{x:68,y:110,dir:'N'},visibile:()=>OF.fase==='indagine',usa:async(s,p)=>ofVaso(s,p)},
+    {nome:'',rect:[52,0,58,30],cammina:{x:68,y:110,dir:'N'},visibile:()=>OF.fase==='indagine',usa:async(s,p)=>ofVaso(s,p)},
     {nome:'',rect:[157,46,14,60],cammina:{x:160,y:110,dir:'E'},visibile:()=>OF.fase==='indagine'&&!OF.bastone,usa:async(s,p)=>{OF.bastone=true;try{A.sfx.take&&A.sfx.take()}catch(e){}await s.dici(p,'Un lungo bastone di ferro. Mi sarà utile!',{frontale:false})}}],
   entra(s){try{A.loadChar('khora')}catch(e){}OF.t=0;OF.fase='arrivo';OF.lite=true;OF.ltFine=false;OF.k={st:'nascosta',t:0,x:78,y:10.6};OF.pezzo=null;OF.vaso='giu';OF.bastone=false;OF.nposa=null;OF.p=s.giocatore;OF.ciuffo=true;OF.cu=-1;OF.cuF=-1;OF.nm=null;OF.pa=null;OF.pm=null;OF.sogno=-1;
     if(C2.panda||/[?&]panda/.test(location.search)){C2.panda=false;ofPanda(s);return}   // (6 dic) si esce dall'officina: arriva la Panda
@@ -1226,7 +1226,9 @@ function lkSegno(gg,g){if(!g.col)return;const k=g.k||.9,tr=LK_TRATTI[g.d];let q=
   gg.save();if(g.terra){gg.translate(g.x-1.5*k,g.y-2.5*k*.34);gg.scale(k,k*.34);gg.transform(1,0,-.35,1,1.5,0)}else{gg.translate(g.x-1.5*k,g.y-2.5*k);gg.scale(k,k);gg.transform(1,0,-.14,1,.5,0)}gg.strokeStyle=g.col;gg.fillStyle=g.col;gg.lineCap='round';gg.lineJoin='round';
   const pass=g.tipo==='gesso'?3:1;for(let p=0;p<pass;p++){gg.lineWidth=g.tipo==='gesso'?.42:.62;gg.globalAlpha=g.tipo==='gesso'?.62:1;const ox=g.tipo==='gesso'?rnd()*.3:0,oy=g.tipo==='gesso'?rnd()*.3:0;
     for(const t of tr){gg.beginPath();t.forEach(([x,y],i)=>{const X=x+ox+rnd()*.12,Y=y+oy+rnd()*.12;i?gg.lineTo(X,Y):gg.moveTo(X,Y)});gg.stroke()}
-    for(let i=0;i<g.n;i++){gg.beginPath();gg.arc(1.5-(g.n-1)*.6+i*1.2+rnd()*.15+ox,7+rnd()*.2+oy,.4,0,Math.PI*2);gg.fill()}}
+    }
+  /* (21 dic) i pallini dell'ordine: piu' grandi e piu' marcati, con un bordo chiaro, per vederli bene */
+  gg.globalAlpha=1;for(let i=0;i<g.n;i++){const px=1.5-(g.n-1)*1.05+i*2.1;gg.beginPath();gg.arc(px,7.3,1.02,0,Math.PI*2);gg.fillStyle='rgba(255,244,214,.85)';gg.fill();gg.beginPath();gg.arc(px,7.3,.72,0,Math.PI*2);gg.fillStyle='#24140f';gg.fill()}
   gg.restore()}
 function lkBox(ap){const c=LK.img.chiuso,o=LK.img.aperto,ih=92,iw=c.naturalWidth?ih*c.naturalWidth/c.naturalHeight:62,b={x:(W-iw)/2,y:(H-ih)/2+4,w:iw,h:ih};   // il corpo resta della stessa misura quando l'arco si apre
   if(!ap)return b;const h=104,w=o.naturalWidth?h*o.naturalWidth/o.naturalHeight:86;return {x:b.x,y:b.y+ih-h,w,h}}
@@ -1911,7 +1913,7 @@ function panCoperchio(gg,s,dy){gg.save();gg.translate(0,dy);
   for(const v of PAN.viti){if(v.st===2){gg.beginPath();gg.arc(v.x,v.y,4.6,0,Math.PI*2);gg.fillStyle='#101216';gg.fill();continue}
     const sh=v.sh>0?Math.sin(v.sh*60)*1.2:0,a=v.st===1?v.a:0;gg.save();gg.globalAlpha=1-a*.5;gg.translate(v.x+sh,v.y-a*5);gg.scale(1+a*.5,1+a*.5);gg.rotate(a*Math.PI*5);panTesta(gg,v.t,0,0,4.8,'#9aa0ab','#16181d');gg.restore()}
   gg.restore()}
-function panBuio(gg,l){const gr=gg.createRadialGradient(l.x,l.y,7,l.x,l.y,31);gr.addColorStop(0,'rgba(4,5,9,0)');gr.addColorStop(1,'rgba(4,5,9,.97)');gg.fillStyle=gr;gg.fillRect(0,0,W,H)}
+function panBuio(gg,l){const gr=gg.createRadialGradient(l.x,l.y,16,l.x,l.y,54);gr.addColorStop(0,'rgba(4,5,9,0)');gr.addColorStop(1,'rgba(4,5,9,.97)');gg.fillStyle=gr;gg.fillRect(0,0,W,H)}
 function panViteFail(x,y){for(const v of PAN.viti){v.st=0;v.a=0}PAN.nv=0;PAN.fl=1;PAN.esito=false;A.sfx.no();for(let n=0;n<30;n++)PAN.sp.push({x,y,vx:(Math.random()-.5)*80,vy:-Math.random()*40,t:0,c:Math.random()<.5?'#ffe27a':'#ffffff'})}
 const panBitIdx=(x,y)=>{if(y<96)return -1;for(let k=0;k<6;k++)if(Math.abs(x-panBitX(k))<10)return k;return -1};
 function panViteProva(x,y,bit){let b=null,bd=10;for(const v of PAN.viti){if(v.st)continue;const d=Math.hypot(x-v.x,y-v.y);if(d<bd){bd=d;b=v}}if(!b){A.sfx.plic();return}
@@ -1947,7 +1949,7 @@ registraScena({
     // simboli accanto alle prese di destra
     for(let j=0;j<4;j++)panSim(gg,P.presa[j],203,PAN.ys[j],3.6,ok?'#7be07b':'#e9e0bd','#14100a');
     // prova 3: buio, si vede solo dove punta la torcia (il dito)
-    if(P.buio&&!ok){const l=PAN.luce,gr=gg.createRadialGradient(l.x,l.y,12,l.x,l.y,43);gr.addColorStop(0,'rgba(4,5,9,0)');gr.addColorStop(1,'rgba(4,5,9,.975)');gg.fillStyle=gr;gg.fillRect(0,0,W,H)}
+    if(P.buio&&!ok){const l=PAN.luce,gr=gg.createRadialGradient(l.x,l.y,22,l.x,l.y,68);gr.addColorStop(0,'rgba(4,5,9,0)');gr.addColorStop(1,'rgba(4,5,9,.975)');gg.fillStyle=gr;gg.fillRect(0,0,W,H)}
     // anelli colorati delle prese di sinistra (da dove partono i cavi)
     for(let i=0;i<4;i++)pdraw(gg,'pan_presa'+i,PAN.lx,PAN.ys[i],21)
     // presa di destra evidenziata quando una spina e' vicina
@@ -2280,5 +2282,6 @@ function assicuraLibro(){const S=A.S;if(S&&S.inv&&!S.inv.includes('book')){S.inv
 for(const id of ['capitolo2','c2-esterno','c2-auto','c2-strada','c2-ponte','c2-ponte-vista','c2-ponte-film','c2-scale','c2-ritorno','c2-capra','c2-simbolo','c2-primopiano']){const sc=scenes[id];if(sc&&sc.cfg){const e=sc.cfg.entra;sc.cfg.entra=function(s){assicuraLibro();if(id==='c2-primopiano'||(C2.finale&&(id==='c2-capra'||id==='c2-ritorno')))A.musicStart&&A.musicStart('mystery',2);   // (19 nov) la musica della rivelazione continua dopo la spirale, fino al furgone
       return e?e.call(this,s):undefined}}}
 /* da fine capitolo 1 (sogno) al capitolo 2 */
+window.__STATI=Object.assign(window.__STATI||{},{PAN,OF,LK,AT,NOV,TRM,CAPS,C2});   // (21 dic) per il tasto aiuto
 window.__capitolo2=A.capitolo2=()=>{for(const k in C2)C2[k]=typeof C2[k]==='boolean'?false:0;fadeTo(1,1.8,()=>{setScene('capitolo2');fadeTo(0,9)})};   // (14 nov) la velocita' e' al secondo: 9 = schiarita in un decimo di secondo (prima 0,01: nero per minuti)
 });
